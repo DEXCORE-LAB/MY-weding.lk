@@ -50,6 +50,13 @@
   min-width: 0;
 }
 
+.forum-sidebar-wrapper {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 20px;
+  align-self: start;
+}
+
 .forum-empty-state {
   display: flex;
   flex-direction: column;
@@ -84,6 +91,7 @@
   line-height: 1.55;
 }
 
+/* Responsive adjustments */
 @media (max-width: 1024px) {
   .forum-grid {
     grid-template-columns: minmax(0, 1fr) 230px;
@@ -106,6 +114,7 @@
   }
 
   .forum-sidebar-wrapper {
+    position: static;
     order: -1;
   }
 }

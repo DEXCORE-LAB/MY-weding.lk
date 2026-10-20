@@ -1,8 +1,49 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import NavigationBar from "../components/NavigationBar/NavigationBar";
 import PostCard, { type ForumPost } from "../components/forum/PostCard";
 import ForumSidebar, { type QueryFilter } from "../components/forum/ForumSidebar";
 import "./ForumPage.css";
+
+// Hardcoded mock posts data
+const MOCK_FORUM_POSTS: ForumPost[] = [
+  {
+    id: "post-1",
+    authorName: "Kavindu Laskhan",
+    authorAvatar: "",
+    authorRole: "@Couple",
+    timestamp: "2026.10.20 13:00",
+    title: "Error When Confirming Booking Calendar Slot",
+    content:
+      'When I Try To Select A Booking Slot For My Venue On October 12th, The System Freezes And Shows A "Date Unavailable" Error, Even Though The Vendor\'s Availability Calendar Shows It As Open. Additionally, As A Suggestion, It Would Be Great To Add A "Refresh Calendar" Button On The Booking Page So We Don\'t Have To Reload The Entire Site When Checking For New Slots.\n\nWe also noticed that this happens consistently across both mobile and desktop browsers after selecting the evening reception timeframe. Has anyone experienced a similar issue with calendar slot synchronization, or know if the vendor receives our tentative slot hold on their dashboard?',
+    commentCount: "25+",
+    category: "couple",
+  },
+  {
+    id: "post-2",
+    authorName: "Ravindu silva",
+    authorAvatar: "",
+    authorRole: "@vendor",
+    timestamp: "2026.10.20 13:00",
+    title: "Error When Confirming Booking Calendar Slot",
+    content:
+      'When I Try To Select A Booking Slot For My Venue On October 12th, The System Freezes And Shows A "Date Unavailable" Error, Even Though The Vendor\'s Availability Calendar Shows It As Open. Additionally, As A Suggestion, It Would Be Great To Add A "Refresh Calendar" Button On The Booking Page So We Don\'t Have To Reload The Entire Site When Checking For New Slots.\n\nWe also noticed that this happens consistently across both mobile and desktop browsers after selecting the evening reception timeframe. Has anyone experienced a similar issue with calendar slot synchronization, or know if the vendor receives our tentative slot hold on their dashboard?',
+    commentCount: "25+",
+    category: "vendor",
+  },
+  {
+    id: "post-3",
+    authorName: "akalanka perera",
+    authorAvatar: "",
+    authorRole: "@common",
+    timestamp: "2026.10.20 13:00",
+    title: "Error When Confirming Booking Calendar Slot",
+    content:
+      'When I Try To Select A Booking Slot For My Venue On October 12th, The System Freezes And Shows A "Date Unavailable" Error, Even Though The Vendor\'s Availability Calendar Shows It As Open. Additionally, As A Suggestion, It Would Be Great To Add A "Refresh Calendar" Button On The Booking Page So We Don\'t Have To Reload The Entire Site When Checking For New Slots.\n\nWe also noticed that this happens consistently across both mobile and desktop browsers after selecting the evening reception timeframe. Has anyone experienced a similar issue with calendar slot synchronization, or know if the vendor receives our tentative slot hold on their dashboard?',
+    commentCount: "25+",
+    category: "common",
+  },
+];
 
 export interface ForumPageProps {
   posts?: ForumPost[];
@@ -15,7 +56,7 @@ export interface ForumPageProps {
 }
 
 export default function ForumPage({
-  posts = [],
+  posts,
   filters,
   onCreatePost,
   onUpvote,
@@ -23,12 +64,40 @@ export default function ForumPage({
   onCommentClick,
   onFilterChange,
 }: ForumPageProps) {
-  const [selectedFilter, setSelectedFilter] = useState<string | undefined>();
+  const [forumPosts, setForumPosts] = useState<ForumPost[]>(
+    posts && posts.length > 0 ? posts : MOCK_FORUM_POSTS
+  );
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedFilter = searchParams.get("query") || undefined;
 
   const handleFilterSelect = (filterId: string) => {
-    const newFilter = selectedFilter === filterId ? undefined : filterId;
-    setSelectedFilter(newFilter);
-    onFilterChange?.(filterId);
+    if (selectedFilter === filterId) {
+      searchParams.delete("query");
+      setSearchParams(searchParams);
+      onFilterChange?.("");
+    } else {
+      setSearchParams({ query: filterId });
+      onFilterChange?.(filterId);
+    }
+  };
+
+  const handleUpvote = (postId: string) => {
+    setForumPosts((prev) =>
+      prev.map((p) =>
+        p.id === postId ? { ...p, upvotes: (p.upvotes ?? 0) + 1 } : p
+      )
+    );
+    onUpvote?.(postId);
+  };
+
+  const handleDownvote = (postId: string) => {
+    setForumPosts((prev) =>
+      prev.map((p) =>
+        p.id === postId ? { ...p, downvotes: (p.downvotes ?? 0) + 1 } : p
+      )
+    );
+    onDownvote?.(postId);
   };
 
   const handleCreatePost = () => {
@@ -38,6 +107,13 @@ export default function ForumPage({
       console.log("Create new post clicked");
     }
   };
+
+  const displayedPosts = selectedFilter
+    ? forumPosts.filter(
+        (post) =>
+          post.category?.toLowerCase() === selectedFilter.toLowerCase()
+      )
+    : forumPosts;
 
   return (
     <div className="forum-page">
@@ -59,13 +135,13 @@ export default function ForumPage({
         <div className="forum-grid">
           {/* Main Feed Column */}
           <section className="forum-feed" aria-label="Discussion Feeds">
-            {posts.length > 0 ? (
-              posts.map((post) => (
+            {displayedPosts.length > 0 ? (
+              displayedPosts.map((post) => (
                 <PostCard
                   key={post.id}
                   post={post}
-                  onUpvote={onUpvote}
-                  onDownvote={onDownvote}
+                  onUpvote={handleUpvote}
+                  onDownvote={handleDownvote}
                   onCommentClick={onCommentClick}
                 />
               ))
@@ -83,16 +159,15 @@ export default function ForumPage({
                 >
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
-                <h3 className="forum-empty-title">No Discussions Loaded Yet</h3>
+                <h3 className="forum-empty-title">No Discussions Found</h3>
                 <p className="forum-empty-text">
-                  The forum feed is set up and ready to display discussion posts.
-                  Post details will be added in the next step.
+                  No posts match the selected filter. Try clicking the filter button again to clear it, or pick another category.
                 </p>
               </div>
             )}
           </section>
 
-          {/* Sidebar Column */}
+          {/* Sticky / Fixed Sidebar Column */}
           <div className="forum-sidebar-wrapper">
             <ForumSidebar
               filters={filters}
