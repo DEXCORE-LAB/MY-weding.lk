@@ -1,0 +1,120 @@
+.forum-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.create-post-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  background-color: #b98f88;
+  color: #ffffff;
+  border: none;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(185, 143, 136, 0.3);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.create-post-btn:hover {
+  background-color: #a87e77;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(185, 143, 136, 0.4);
+}
+
+.create-post-btn:active {
+  transform: translateY(0);
+}
+
+.create-post-icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* Loving Community Card */
+.community-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 14px 18px;
+  text-align: center;
+  box-shadow: 0 3px 14px rgba(80, 16, 22, 0.04);
+  box-sizing: border-box;
+}
+
+.community-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 9999px;
+  background: #ead8cc;
+  color: #501016;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+
+.community-description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #3b1116;
+}
+
+/* Query Filters Section */
+.forum-filters-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.forum-filters-title {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #6b3e45;
+}
+
+.filter-pills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  background-color: #b98f88;
+  color: #ffffff;
+  border: none;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.filter-pill-btn:hover {
+  background-color: #a87e77;
+  transform: translateY(-1px);
+}
+
+.filter-pill-btn.active {
+  background-color: #8f465a;
+  box-shadow: 0 3px 10px rgba(143, 70, 90, 0.35);
+}
+
+.filter-pill-btn:active {
+  transform: scale(0.98);
+}

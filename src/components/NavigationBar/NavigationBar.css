@@ -9,30 +9,33 @@
   --navbar-font-family: "Poppins", Arial, sans-serif;
 }
 
+/* Outer wrapper for positioning within page layouts */
 .navbar-wrapper {
   width: 100%;
   box-sizing: border-box;
-  padding: 16px 24px;
+  padding: 12px 20px;
 }
 
+/* The floating pill navigation bar container */
 .navbar-container {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 1440px;
-  min-height: 68px;
+  max-width: 1280px;
+  min-height: 54px;
   margin: 0 auto;
-  padding: 10px 32px;
+  padding: 6px 24px;
   background-color: var(--navbar-bg);
   border-radius: 9999px;
   box-sizing: border-box;
   position: relative;
-  box-shadow: 0 4px 18px rgba(80, 16, 22, 0.08);
+  box-shadow: 0 4px 16px rgba(80, 16, 22, 0.06);
   font-family: var(--navbar-font-family);
-  gap: 16px;
+  gap: 14px;
 }
 
+/* Brand Section (Left) */
 .navbar-brand-section {
   display: flex;
   align-items: center;
@@ -42,9 +45,9 @@
 .navbar-brand {
   margin: 0;
   font-family: var(--navbar-font-family);
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--navbar-brand-color);
   text-transform: uppercase;
   background: none;
@@ -65,10 +68,11 @@
 
 .navbar-brand:focus-visible {
   outline: 2px solid var(--navbar-brand-color);
-  outline-offset: 4px;
+  outline-offset: 3px;
   border-radius: 4px;
 }
 
+/* Nav Links Pill Container (Center) */
 .navbar-menu-container {
   display: flex;
   align-items: center;
@@ -81,22 +85,23 @@
   align-items: center;
   background-color: var(--navbar-pill-bg);
   border-radius: 9999px;
-  padding: 5px 6px;
-  gap: 4px;
+  padding: 4px;
+  gap: 3px;
   box-sizing: border-box;
   max-width: 100%;
 }
 
+/* Individual Nav Item / Tab */
 .navbar-nav-item {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 22px;
+  padding: 6px 16px;
   font-family: var(--navbar-font-family);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--navbar-text-color);
   background: transparent;
@@ -106,8 +111,8 @@
   white-space: nowrap;
   user-select: none;
   text-decoration: none;
-  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-              color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+  transition: background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
               transform 0.15s ease,
               box-shadow 0.2s ease;
 }
@@ -124,7 +129,8 @@
 .navbar-nav-item.active {
   background-color: var(--navbar-active-bg);
   color: var(--navbar-active-text);
-  box-shadow: 0 2px 8px rgba(143, 70, 90, 0.25);
+  padding: 6px 18px;
+  box-shadow: 0 2px 6px rgba(143, 70, 90, 0.25);
 }
 
 .navbar-nav-item:focus-visible {
@@ -146,7 +152,7 @@
   justify-content: center;
   background: transparent;
   border: none;
-  padding: 4px;
+  padding: 2px;
   margin: 0;
   cursor: pointer;
   color: var(--navbar-icon-color);
@@ -166,39 +172,40 @@
 
 .navbar-profile-btn:focus-visible {
   outline: 2px solid var(--navbar-icon-color);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .navbar-profile-icon {
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   display: block;
 }
 
-@media (max-width: 1100px) {
+/* Responsive adjustments */
+@media (max-width: 1024px) {
   .navbar-container {
-    padding: 8px 24px;
+    padding: 6px 18px;
   }
 
   .navbar-nav-item {
-    padding: 7px 16px;
-    font-size: 12px;
+    padding: 5px 13px;
+    font-size: 11.5px;
   }
 
   .navbar-brand {
-    font-size: 16px;
+    font-size: 14px;
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 820px) {
   .navbar-wrapper {
-    padding: 12px 14px;
+    padding: 10px 14px;
   }
 
   .navbar-container {
-    padding: 8px 16px;
-    border-radius: 36px;
-    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    gap: 8px;
   }
 
   .navbar-pill-track {
@@ -206,7 +213,7 @@
     max-width: 100%;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    padding: 4px 6px;
+    padding: 3px;
   }
 
   .navbar-pill-track::-webkit-scrollbar {
@@ -214,24 +221,24 @@
   }
 
   .navbar-nav-item {
-    padding: 6px 14px;
-    font-size: 12px;
+    padding: 5px 12px;
+    font-size: 11px;
   }
 
   .navbar-brand {
-    font-size: 15px;
+    font-size: 13.5px;
   }
 
   .navbar-profile-icon {
-    width: 34px;
-    height: 34px;
+    width: 28px;
+    height: 28px;
   }
 }
 
 @media (max-width: 600px) {
   .navbar-container {
-    border-radius: 24px;
-    padding: 10px 14px;
+    border-radius: 20px;
+    padding: 8px 12px;
     flex-wrap: wrap;
     justify-content: space-between;
   }
@@ -247,7 +254,7 @@
   .navbar-menu-container {
     order: 3;
     width: 100%;
-    margin-top: 8px;
+    margin-top: 6px;
   }
 
   .navbar-pill-track {
@@ -256,8 +263,8 @@
   }
 
   .navbar-nav-item {
-    padding: 6px 10px;
-    font-size: 11px;
+    padding: 5px 8px;
+    font-size: 10.5px;
     flex: 1;
     text-align: center;
   }

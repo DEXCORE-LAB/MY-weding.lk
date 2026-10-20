@@ -1,0 +1,186 @@
+.forum-post-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 22px 26px;
+  margin-bottom: 16px;
+  box-shadow: 0 3px 14px rgba(80, 16, 22, 0.04);
+  box-sizing: border-box;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.forum-post-card:hover {
+  box-shadow: 0 6px 20px rgba(80, 16, 22, 0.07);
+}
+
+.post-author-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.post-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ead8cc;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #501016;
+}
+
+.post-avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ead8cc;
+  color: #501016;
+}
+
+.post-author-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.post-author-top-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.post-author-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1a0507;
+  line-height: 1.2;
+}
+
+.post-author-divider {
+  color: #9a7370;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.post-timestamp {
+  font-size: 12px;
+  color: #7a5257;
+  font-weight: 500;
+}
+
+.post-author-role {
+  font-size: 11.5px;
+  color: #7a5257;
+  font-weight: 500;
+}
+
+/* Post title */
+.post-title {
+  margin: 0 0 8px 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #1a0507;
+  line-height: 1.35;
+}
+
+/* Post content */
+.post-content {
+  margin: 0 0 16px 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #2b1114;
+  white-space: pre-line;
+}
+
+/* Actions footer */
+.post-actions-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.post-vote-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.post-vote-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #9a7370;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.post-vote-btn:hover {
+  background: #8f465a;
+  transform: translateY(-1px);
+}
+
+.post-vote-btn:active {
+  transform: scale(0.95);
+}
+
+.post-vote-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.post-comment-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  background: #ead8cc;
+  border: none;
+  color: #4d0e13;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.post-comment-btn:hover {
+  background: #e0cbbe;
+  transform: translateY(-1px);
+}
+
+.post-comment-btn:active {
+  transform: scale(0.97);
+}
+
+.post-comment-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 600px) {
+  .forum-post-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .post-title {
+    font-size: 15.5px;
+  }
+
+  .post-content {
+    font-size: 12.5px;
+  }
+}
