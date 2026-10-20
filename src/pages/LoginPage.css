@@ -1,0 +1,63 @@
+
+.login-page {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  background: #ead8cc;
+}
+
+.login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  width: 100%;
+  max-width: 1440px;
+  min-height: 620px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #ead8cc;
+}
+
+@media (min-width: 1000px) {
+  .login-layout {
+    min-height: min(760px, calc(100dvh - 48px));
+  }
+}
+
+@media (max-width: 760px) {
+  .login-page {
+    padding: 16px;
+    align-items: flex-start;
+  }
+
+  .login-layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+  }
+
+  .brand-panel {
+    min-height: 300px;
+  }
+
+  .login-section {
+    padding: 40px 24px;
+  }
+}
+
+@media (max-width: 420px) {
+  .login-page {
+    padding: 0;
+  }
+
+  .login-layout {
+    border-radius: 0;
+  }
+
+  .brand-panel {
+    min-height: 240px;
+    border-radius: 0 0 12px 12px;
+  }
+}
