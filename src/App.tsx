@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import NavigationBar from "./components/NavigationBar/NavigationBar";
 import LoginPage from "./pages/LoginPage";
 import ForumPage from "./pages/ForumPage";
+import MarketplacePage from "./pages/MarketplacePage";
 
 function App() {
   return (
@@ -12,6 +13,10 @@ function App() {
 
         {/* Community Forum Route */}
         <Route path="/forum" element={<ForumPage />} />
+
+        {/* Vendor Marketplace Route */}
+        <Route path="/marketplace" element={<MarketplacePage />} />
+        <Route path="/vendors" element={<MarketplacePage />} />
 
         {/* Default / Home Route */}
         <Route

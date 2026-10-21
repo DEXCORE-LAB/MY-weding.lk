@@ -1,0 +1,162 @@
+.category-pills-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 0 20px 16px;
+}
+
+.category-pills-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #4a151e;
+  margin: 0 0 14px 0;
+  letter-spacing: -0.01em;
+}
+
+/* Category Pills Track */
+.category-pills-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-bottom: 22px;
+}
+
+.category-pill-btn {
+  background-color: #ffffff;
+  color: #4a151e;
+  border: 1px solid #d9c7bd;
+  border-radius: 9999px;
+  padding: 7px 18px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.category-pill-btn:hover {
+  background-color: #fcf8f6;
+  border-color: #b98f88;
+  transform: translateY(-1px);
+}
+
+.category-pill-btn.active {
+  background-color: #4a151e;
+  color: #ffffff;
+  border-color: #4a151e;
+  box-shadow: 0 3px 10px rgba(74, 21, 30, 0.2);
+}
+
+/* Meta Bar: Counts & Sort */
+.category-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(185, 143, 136, 0.25);
+  margin-bottom: 24px;
+}
+
+.category-meta-counts {
+  font-size: 13px;
+  color: #725d55;
+}
+
+.counts-highlight {
+  color: #4a151e;
+  font-weight: 600;
+}
+
+/* Sort Dropdown */
+.category-sort-wrapper {
+  position: relative;
+}
+
+.category-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #ffffff;
+  color: #4a151e;
+  border: 1px solid #d9c7bd;
+  border-radius: 9999px;
+  padding: 6px 16px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.category-sort-btn:hover {
+  background-color: #fbf7f5;
+  border-color: #b98f88;
+}
+
+.sort-chevron-icon {
+  width: 14px;
+  height: 14px;
+  stroke: #4a151e;
+  transition: transform 0.2s ease;
+}
+
+.sort-chevron-icon.open {
+  transform: rotate(180deg);
+}
+
+.category-sort-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background-color: #ffffff;
+  border: 1px solid #ebdcd5;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(74, 21, 30, 0.14);
+  padding: 6px;
+  min-width: 190px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sort-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #4a151e;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.sort-menu-item:hover {
+  background-color: #f6ece7;
+}
+
+.sort-menu-item.selected {
+  font-weight: 600;
+  background-color: #efe3dc;
+  color: #4a151e;
+}
+
+.sort-item-check {
+  width: 14px;
+  height: 14px;
+  stroke: #4a151e;
+}
+
+@media (max-width: 680px) {
+  .category-meta-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
