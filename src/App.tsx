@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import NavigationBar from "./components/NavigationBar/NavigationBar";
 import LoginPage from "./pages/LoginPage";
 import ForumPage from "./pages/ForumPage";
+import WeddingGalleryPage from "./pages/WeddingGalleryPage";
 
 function App() {
   return (
@@ -12,6 +13,25 @@ function App() {
 
         {/* Community Forum Route */}
         <Route path="/forum" element={<ForumPage />} />
+
+        {/* Wedding Gallery Routes (Couple Dashboard - Wedding Gallery) */}
+        <Route path="/gallery" element={<WeddingGalleryPage />} />
+        <Route
+          path="/gallery/add-review"
+          element={<WeddingGalleryPage initialAddReviewOpen={true} />}
+        />
+        <Route
+          path="/couple-dashboard/gallery"
+          element={<WeddingGalleryPage />}
+        />
+        <Route
+          path="/couple-dashboard/gallery/add-review"
+          element={<WeddingGalleryPage initialAddReviewOpen={true} />}
+        />
+        <Route
+          path="/wedding-gallery"
+          element={<Navigate to="/gallery" replace />}
+        />
 
         {/* Default / Home Route */}
         <Route

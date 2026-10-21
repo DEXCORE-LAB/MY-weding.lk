@@ -1,0 +1,161 @@
+.wedding-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-radius: 22px;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 18px rgba(80, 16, 22, 0.05);
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  break-inside: avoid;
+  margin-bottom: 20px;
+}
+
+.wedding-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(80, 16, 22, 0.12);
+}
+
+.wedding-card:focus-visible {
+  outline: 2px solid #8d3c45;
+  outline-offset: 3px;
+}
+
+/* Photo box */
+.wedding-card-photo-box {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #dfcbbe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease;
+}
+
+.wedding-card-photo-box.standard {
+  height: 230px;
+}
+
+.wedding-card-photo-box.tall {
+  height: 310px;
+}
+
+.wedding-card-photo-box.compact {
+  height: 190px;
+}
+
+.wedding-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wedding-card-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #dfcbbe;
+}
+
+.wedding-placeholder-icon {
+  color: #b38c82;
+  opacity: 0.85;
+}
+
+/* Hover overlay */
+.wedding-card-hover-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(56, 18, 22, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  backdrop-filter: blur(1.5px);
+}
+
+.wedding-card:hover .wedding-card-hover-overlay {
+  opacity: 1;
+}
+
+.wedding-card-view-btn {
+  background-color: #ffffff;
+  color: #381216;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(4px);
+  transition: transform 0.2s ease;
+}
+
+.wedding-card:hover .wedding-card-view-btn {
+  transform: translateY(0);
+}
+
+/* Footer below image */
+.wedding-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 2px 4px 4px 4px;
+  gap: 10px;
+}
+
+.wedding-card-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wedding-card-names {
+  margin: 0 0 3px 0;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #381216;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.01em;
+}
+
+.wedding-card-location-date {
+  margin: 0;
+  font-size: 12px;
+  color: #7b5358;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Rating badge */
+.wedding-card-rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #f7ebe6;
+  color: #381216;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.wedding-rating-star {
+  color: #381216;
+}
