@@ -21,10 +21,40 @@ export const ROUTES = {
   RESET_PASSWORD: '/reset-password',
   VERIFY_EMAIL: '/verify-email',
 
-  // Protected areas
+  // Couple
   COUPLE: '/couple',
+  COUPLE_TASKS: '/couple/tasks',
+  COUPLE_TASK_DETAIL: '/couple/tasks/:taskId',
+  COUPLE_VENDORS: '/couple/vendors',
+  COUPLE_VENDOR_DETAIL: '/couple/vendors/:id',
+  COUPLE_GUESTS: '/couple/guests',
+  COUPLE_INVITATIONS: '/couple/invitations',
+  COUPLE_RSVP: '/couple/rsvp',
+  COUPLE_PAYMENTS: '/couple/payments',
+  COUPLE_FORUM: '/couple/forum',
+  COUPLE_FORUM_THREAD: '/couple/forum/:id',
+  COUPLE_GALLERY: '/couple/gallery',
+  COUPLE_GALLERY_POST: '/couple/gallery/:postId',
+  COUPLE_PROFILE: '/couple/profile',
+  COUPLE_SUPPORT: '/couple/support',
+
+  // Vendor
   VENDOR: '/vendor',
+  VENDOR_BUSINESS_PROFILE: '/vendor/profile',
+  VENDOR_PACKAGES: '/vendor/packages',
+  VENDOR_BOOKINGS: '/vendor/bookings',
+  VENDOR_CALENDAR: '/vendor/calendar',
+  VENDOR_MESSAGES: '/vendor/messages',
+  VENDOR_SUBSCRIPTION: '/vendor/subscription',
+  VENDOR_SUPPORT: '/vendor/support',
+
+  // Admin
   ADMIN: '/admin',
+  ADMIN_VENDOR_APPROVALS: '/admin/vendor-approvals',
+  ADMIN_USERS: '/admin/users',
+  ADMIN_PAYOUTS: '/admin/payouts',
+  ADMIN_MODERATION: '/admin/moderation',
+  ADMIN_SUPPORT: '/admin/support',
 
   // 404
   NOT_FOUND: '*',
@@ -34,4 +64,9 @@ export const ROUTES = {
   galleryPost: (postId: string | number) => `/gallery/${encodeURIComponent(postId)}`,
   forumThread: (id: string | number) => `/forum/${encodeURIComponent(id)}`,
   rsvp: (token: string) => `/rsvp/${encodeURIComponent(token)}`,
+  coupleTaskDetail: (taskId: string | number) => `/couple/tasks/${encodeURIComponent(taskId)}`,
+  coupleVendorDetail: (id: string | number) => `/couple/vendors/${encodeURIComponent(id)}`,
+  coupleForumThread: (id: string | number) => `/couple/forum/${encodeURIComponent(id)}`,
+  coupleGalleryPost: (postId: string | number) =>
+    `/couple/gallery/${encodeURIComponent(postId)}`,
 } as const

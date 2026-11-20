@@ -31,10 +31,34 @@ import ForgotPasswordPage from '../../features/auth/pages/ForgotPasswordPage'
 import ResetPasswordPage from '../../features/auth/pages/ResetPasswordPage'
 import VerifyEmailPage from '../../features/auth/pages/VerifyEmailPage'
 
-// Dashboard pages
-import CoupleDashboardPage from '../../features/budget/pages/CoupleDashboardPage'
-import VendorDashboardPage from '../../features/vendors/pages/VendorDashboardPage'
-import AdminDashboardPage from '../../features/admin/pages/AdminDashboardPage'
+// Couple pages
+import CoupleOverviewPage from '../../features/tasks/pages/CoupleOverviewPage'
+import TasksPage from '../../features/tasks/pages/TasksPage'
+import TaskDetailsPage from '../../features/tasks/pages/TaskDetailsPage'
+import GuestManagementPage from '../../features/guests/pages/GuestManagementPage'
+import InvitationsPage from '../../features/invitations/pages/InvitationsPage'
+import RsvpManagementPage from '../../features/invitations/pages/RsvpManagementPage'
+import PaymentsPage from '../../features/payments/pages/PaymentsPage'
+import CoupleProfilePage from '../../features/auth/pages/CoupleProfilePage'
+import CoupleSupportPage from '../../features/support/pages/CoupleSupportPage'
+
+// Vendor pages
+import VendorOverviewPage from '../../features/vendors/pages/VendorOverviewPage'
+import BusinessProfilePage from '../../features/vendors/pages/BusinessProfilePage'
+import PackagesPage from '../../features/vendors/pages/PackagesPage'
+import VendorBookingsPage from '../../features/bookings/pages/VendorBookingsPage'
+import VendorCalendarPage from '../../features/bookings/pages/VendorCalendarPage'
+import VendorMessagesPage from '../../features/messaging/pages/VendorMessagesPage'
+import SubscriptionPage from '../../features/subscription/pages/SubscriptionPage'
+import VendorSupportPage from '../../features/support/pages/VendorSupportPage'
+
+// Admin pages
+import AdminOverviewPage from '../../features/admin/pages/AdminOverviewPage'
+import VendorApprovalsPage from '../../features/admin/pages/VendorApprovalsPage'
+import UserAccountsPage from '../../features/admin/pages/UserAccountsPage'
+import PayoutsPage from '../../features/admin/pages/PayoutsPage'
+import ContentModerationPage from '../../features/admin/pages/ContentModerationPage'
+import SupportCenterPage from '../../features/admin/pages/SupportCenterPage'
 
 // Shared file — add paths to ROUTES first
 export const router = createBrowserRouter([
@@ -52,6 +76,8 @@ export const router = createBrowserRouter([
       { path: ROUTES.GALLERY_POST, element: <GalleryPostPage /> },
       { path: ROUTES.FORUM, element: <ForumPage /> },
       { path: ROUTES.FORUM_THREAD, element: <ForumThreadPage /> },
+      // TODO(M1): add * inside each dashboard layout once sidebars exist
+      { path: ROUTES.NOT_FOUND, element: <NotFoundPage /> },
     ],
   },
 
@@ -69,14 +95,30 @@ export const router = createBrowserRouter([
   // Standalone guest page, no layout
   { path: ROUTES.RSVP, element: <RsvpPage /> },
 
-  // Protected: guard -> layout -> index page
+  // Protected: guard -> layout -> pages
   {
     path: ROUTES.COUPLE,
     element: <ProtectedRoute allowedRoles={['COUPLE']} />,
     children: [
       {
         element: <CoupleLayout />,
-        children: [{ index: true, element: <CoupleDashboardPage /> }],
+        children: [
+          { index: true, element: <CoupleOverviewPage /> },
+          { path: ROUTES.COUPLE_TASKS, element: <TasksPage /> },
+          { path: ROUTES.COUPLE_TASK_DETAIL, element: <TaskDetailsPage /> },
+          { path: ROUTES.COUPLE_VENDORS, element: <VendorDirectoryPage /> },
+          { path: ROUTES.COUPLE_VENDOR_DETAIL, element: <VendorProfilePage /> },
+          { path: ROUTES.COUPLE_GUESTS, element: <GuestManagementPage /> },
+          { path: ROUTES.COUPLE_INVITATIONS, element: <InvitationsPage /> },
+          { path: ROUTES.COUPLE_RSVP, element: <RsvpManagementPage /> },
+          { path: ROUTES.COUPLE_PAYMENTS, element: <PaymentsPage /> },
+          { path: ROUTES.COUPLE_FORUM, element: <ForumPage /> },
+          { path: ROUTES.COUPLE_FORUM_THREAD, element: <ForumThreadPage /> },
+          { path: ROUTES.COUPLE_GALLERY, element: <GalleryPage /> },
+          { path: ROUTES.COUPLE_GALLERY_POST, element: <GalleryPostPage /> },
+          { path: ROUTES.COUPLE_PROFILE, element: <CoupleProfilePage /> },
+          { path: ROUTES.COUPLE_SUPPORT, element: <CoupleSupportPage /> },
+        ],
       },
     ],
   },
@@ -86,7 +128,16 @@ export const router = createBrowserRouter([
     children: [
       {
         element: <VendorLayout />,
-        children: [{ index: true, element: <VendorDashboardPage /> }],
+        children: [
+          { index: true, element: <VendorOverviewPage /> },
+          { path: ROUTES.VENDOR_BUSINESS_PROFILE, element: <BusinessProfilePage /> },
+          { path: ROUTES.VENDOR_PACKAGES, element: <PackagesPage /> },
+          { path: ROUTES.VENDOR_BOOKINGS, element: <VendorBookingsPage /> },
+          { path: ROUTES.VENDOR_CALENDAR, element: <VendorCalendarPage /> },
+          { path: ROUTES.VENDOR_MESSAGES, element: <VendorMessagesPage /> },
+          { path: ROUTES.VENDOR_SUBSCRIPTION, element: <SubscriptionPage /> },
+          { path: ROUTES.VENDOR_SUPPORT, element: <VendorSupportPage /> },
+        ],
       },
     ],
   },
@@ -96,11 +147,15 @@ export const router = createBrowserRouter([
     children: [
       {
         element: <AdminLayout />,
-        children: [{ index: true, element: <AdminDashboardPage /> }],
+        children: [
+          { index: true, element: <AdminOverviewPage /> },
+          { path: ROUTES.ADMIN_VENDOR_APPROVALS, element: <VendorApprovalsPage /> },
+          { path: ROUTES.ADMIN_USERS, element: <UserAccountsPage /> },
+          { path: ROUTES.ADMIN_PAYOUTS, element: <PayoutsPage /> },
+          { path: ROUTES.ADMIN_MODERATION, element: <ContentModerationPage /> },
+          { path: ROUTES.ADMIN_SUPPORT, element: <SupportCenterPage /> },
+        ],
       },
     ],
   },
-
-  // 404
-  { path: ROUTES.NOT_FOUND, element: <NotFoundPage /> },
 ])
