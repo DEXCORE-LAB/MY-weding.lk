@@ -27,17 +27,20 @@ export default function Input({
         aria-invalid={ariaInvalid ?? (field?.invalid || undefined)}
         aria-describedby={ariaDescribedBy ?? field?.describedBy}
         className={cn(
-          'h-14 w-full rounded-input border-2 border-line-strong bg-surface px-5 text-body-lg text-fg',
+          // 16px on mobile stops iPhone zoom
+          'h-11 w-full rounded-input border-2 border-line-strong bg-surface px-4 text-body-lg text-fg sm:text-body',
           'placeholder:text-fg-tertiary',
           'focus:outline-2 focus:outline-offset-2 focus:outline-line-secondary',
           'aria-invalid:border-error aria-invalid:focus:outline-error',
           'disabled:cursor-not-allowed disabled:bg-subtle disabled:text-fg-tertiary',
-          hasRightSlot && 'pr-14',
+          hasRightSlot && 'pr-11',
         )}
         {...props}
       />
       {hasRightSlot && (
-        <div className="absolute inset-y-0 right-2 flex items-center">{rightSlot}</div>
+        <div className="absolute inset-y-0 right-1.5 flex items-center [&_svg]:size-4.5">
+          {rightSlot}
+        </div>
       )}
     </div>
   )

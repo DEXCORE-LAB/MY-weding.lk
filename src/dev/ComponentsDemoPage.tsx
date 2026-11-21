@@ -93,30 +93,22 @@ export default function ComponentsDemoPage() {
         </Button>
       </header>
 
-      <Section title="Button — variants (md)">
-        <div className="flex flex-wrap gap-3">
-          <Button>Primary</Button>
-          <Button variant="outline">Outline</Button>
-          <Button variant="secondary">Secondary</Button>
-          <Button variant="danger" leftIcon={<Trash />}>
-            Delete
-          </Button>
-        </div>
-      </Section>
-
-      <Section title="Button — variants (lg)">
-        <div className="flex flex-wrap gap-3">
-          <Button size="lg">Primary</Button>
-          <Button size="lg" variant="outline">
-            Outline
-          </Button>
-          <Button size="lg" variant="secondary">
-            Secondary
-          </Button>
-          <Button size="lg" variant="danger">
-            Delete
-          </Button>
-        </div>
+      <Section title="Button — variants × sizes">
+        {(['sm', 'md', 'lg'] as const).map((size) => (
+          <div key={size} className="flex flex-wrap items-center gap-3">
+            <span className="w-8 text-label text-fg-secondary uppercase">{size}</span>
+            <Button size={size}>Primary</Button>
+            <Button size={size} variant="outline">
+              Outline
+            </Button>
+            <Button size={size} variant="secondary">
+              Secondary
+            </Button>
+            <Button size={size} variant="danger" leftIcon={<Trash />}>
+              Delete
+            </Button>
+          </div>
+        ))}
       </Section>
 
       <Section title="Button — states">
@@ -148,7 +140,7 @@ export default function ComponentsDemoPage() {
           <FormField label="Right slot">
             <Input
               placeholder="Search vendors"
-              rightSlot={<Search className="size-5 text-fg-secondary" aria-hidden="true" />}
+              rightSlot={<Search className="mr-2 text-fg-secondary" aria-hidden="true" />}
             />
           </FormField>
           <FormField label="Password">

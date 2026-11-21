@@ -19,7 +19,7 @@ export default function FormField({ label, error, hint, children, className }: F
 
   return (
     <FormFieldContext value={{ id, describedBy, invalid: Boolean(error) }}>
-      <div className={cn('flex flex-col gap-2', className)}>
+      <div className={cn('flex flex-col gap-1.5', className)}>
         <label htmlFor={id} className="text-body font-semibold text-fg">
           {label}
         </label>

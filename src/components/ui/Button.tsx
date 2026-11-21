@@ -3,7 +3,7 @@ import { LoaderCircle } from 'lucide-react'
 import { cn } from '../../utils/cn'
 
 type ButtonVariant = 'primary' | 'outline' | 'secondary' | 'danger'
-type ButtonSize = 'md' | 'lg'
+type ButtonSize = 'sm' | 'md' | 'lg'
 
 type ButtonProps = ComponentProps<'button'> & {
   variant?: ButtonVariant
@@ -21,9 +21,11 @@ const variantClasses: Record<ButtonVariant, string> = {
   danger: 'bg-danger text-on-action enabled:hover:brightness-90',
 }
 
+// Icon (and spinner) size follows the button size
 const sizeClasses: Record<ButtonSize, string> = {
-  md: 'h-12 px-6 text-button font-semibold',
-  lg: 'h-14 px-8 text-body-lg font-semibold',
+  sm: 'h-8 px-3 text-button [&_svg]:size-4',
+  md: 'h-10 px-4 text-button font-semibold [&_svg]:size-4.5',
+  lg: 'h-12 px-6 text-body-lg font-semibold [&_svg]:size-5',
 }
 
 export default function Button({
@@ -48,7 +50,7 @@ export default function Button({
       className={cn(
         'inline-flex items-center justify-center gap-2 rounded-pill transition',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary',
-        '[&_svg]:size-5 [&_svg]:shrink-0',
+        '[&_svg]:shrink-0',
         variantClasses[variant],
         sizeClasses[size],
         fullWidth && 'w-full',

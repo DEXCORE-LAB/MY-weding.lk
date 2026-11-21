@@ -25,9 +25,12 @@ export default function FormAlert({ variant = 'error', children, className }: Fo
   const { box, icon, Icon, role } = variants[variant]
 
   return (
-    <div role={role} className={cn('flex items-start gap-3 rounded-card-sm border p-4', box, className)}>
-      <Icon className={cn('size-5 shrink-0', icon)} aria-hidden="true" />
-      <p className="text-body-lg font-semibold text-fg">{children}</p>
+    <div
+      role={role}
+      className={cn('flex items-start gap-3 rounded-card-sm border px-4 py-3', box, className)}
+    >
+      <Icon className={cn('mt-px size-4.5 shrink-0', icon)} aria-hidden="true" />
+      <p className="text-body font-semibold text-fg">{children}</p>
     </div>
   )
 }

@@ -18,9 +18,9 @@ export default function PasswordInput(props: PasswordInputProps) {
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
           disabled={props.disabled}
-          className="flex size-10 items-center justify-center rounded-pill text-fg-secondary hover:bg-subtle focus-visible:outline-2 focus-visible:outline-line-secondary disabled:cursor-not-allowed"
+          className="flex size-8 items-center justify-center rounded-pill text-fg-secondary hover:bg-subtle focus-visible:outline-2 focus-visible:outline-line-secondary disabled:cursor-not-allowed"
         >
-          <Icon className="size-5" aria-hidden="true" />
+          <Icon className="size-4.5" aria-hidden="true" />
         </button>
       }
     />
