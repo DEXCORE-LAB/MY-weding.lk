@@ -2,8 +2,8 @@
 export default function VerifyEmailPage() {
   return (
     <section className="p-8">
-      <h1 className="text-2xl font-semibold text-primary">Verify Email</h1>
-      <p className="mt-2 text-secondary">Coming soon</p>
+      <h1 className="text-h2 font-semibold text-fg">Verify Email</h1>
+      <p className="mt-2 text-fg-secondary">Coming soon</p>
     </section>
   )
 }

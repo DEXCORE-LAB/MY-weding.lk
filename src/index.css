@@ -1,11 +1,143 @@
 @import "tailwindcss";
 
-/* Theme tokens */
-@theme {
-  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+/* dark: variant follows the .dark class on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
 
+/* Design tokens from Figma — light values */
+@theme {
+  /* Fonts */
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --font-script: 'Great Vibes', cursive; /* logo + invitations only */
+
+  /* Typography */
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 1.2;
+  --text-h1--font-weight: 600;
+  --text-h2: 1.75rem;
+  --text-h2--line-height: 1.2;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.2;
+  --text-h3--font-weight: 600;
+  --text-h4: 1rem;
+  --text-h4--line-height: 1.2;
+  --text-h4--font-weight: 600;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.5;
+  --text-body-lg--font-weight: 400;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.5;
+  --text-body--font-weight: 400;
+  --text-button: 0.875rem;
+  --text-button--line-height: 1.5;
+  --text-button--font-weight: 500;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1.5;
+  --text-small--font-weight: 400;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.5;
+  --text-label--font-weight: 700;
+  --text-label--letter-spacing: 0.05em;
+  --text-script: 3rem;
+  --text-script--line-height: 1.2;
+
+  /* Radius */
+  --radius-pill: 9999px;
+  --radius-input: 1rem;
+  --radius-card-sm: 1rem;
+  --radius-card: 1.5rem;
+  --radius-card-lg: 2rem;
+
+  /* Shadow */
+  --shadow-popup: 0 12px 32px 0 rgba(59, 23, 77, 0.22);
+
+  /* Brand */
   --color-primary: #3b174d;
   --color-secondary: #633a78;
   --color-tertiary: #9b709f;
   --color-accent: #b9955b;
+
+  /* Backgrounds */
+  --color-canvas: #f4eaf2;
+  --color-surface: #ffffff;
+  --color-subtle: #f4eaf2;
+  --color-soft: #d8c5e1;
+
+  /* Text */
+  --color-fg: #000000;
+  --color-fg-secondary: #633a78;
+  --color-fg-tertiary: #9b709f;
+  --color-fg-accent: #b9955b;
+  --color-on-brand: #ffffff;
+  --color-on-brand-soft: #f4eaf2;
+
+  /* Borders */
+  --color-line-subtle: #f4eaf2;
+  --color-line-default: #9b709f;
+  --color-line-secondary: #633a78;
+  --color-line-strong: #3b174d;
+  --color-line-surface: #ffffff;
+
+  /* Status */
+  --color-success: #6f8a71;
+  --color-success-bg: #e4ebe2;
+  --color-warning: #c27c1f;
+  --color-warning-bg: #fbefdc;
+  --color-error: #b3384a;
+  --color-error-bg: #f8e3e6;
+
+  /* Actions */
+  --color-danger: #dc2626;
+  --color-update: #2563eb;
+  --color-on-action: #ffffff;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  /* Dark values — same token names */
+  .dark {
+    color-scheme: dark;
+
+    --color-primary: #5a2f70;
+    --color-secondary: #8d62a3;
+    --color-tertiary: #a985ad;
+    --color-accent: #c9a66b;
+
+    --color-canvas: #120b17;
+    --color-surface: #1c1223;
+    --color-subtle: #281a31;
+    --color-soft: #3a2547;
+
+    --color-fg: #f6eef5;
+    --color-fg-secondary: #cdb6d6;
+    --color-fg-tertiary: #9f86a8;
+    --color-fg-accent: #c9a66b;
+    --color-on-brand: #ffffff;
+    --color-on-brand-soft: #eadcf0;
+
+    --color-line-subtle: #2f2039;
+    --color-line-default: #463052;
+    --color-line-secondary: #8d62a3;
+    --color-line-strong: #6a4a7c;
+    --color-line-surface: #2f2039;
+
+    --color-success: #8fb796;
+    --color-success-bg: #1f2e24;
+    --color-warning: #e0a95a;
+    --color-warning-bg: #36281a;
+    --color-error: #e07a88;
+    --color-error-bg: #3a1820;
+
+    --color-danger: #ef4444;
+    --color-update: #3b82f6;
+    --color-on-action: #ffffff;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+  }
 }
