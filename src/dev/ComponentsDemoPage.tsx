@@ -1,0 +1,163 @@
+import { useState, type ReactNode } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { LogIn, Moon, Plus, Search, Sun, Trash } from 'lucide-react'
+import Button from '../components/ui/Button'
+import Input from '../components/form/Input'
+import PasswordInput from '../components/form/PasswordInput'
+import FormField from '../components/form/FormField'
+import FormError from '../components/form/FormError'
+import FormAlert from '../components/form/FormAlert'
+
+// Dev-only: every shared component + a sample RHF + Zod form
+
+const loginSchema = z.object({
+  email: z.email('Enter a valid email address'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
+})
+
+type LoginValues = z.infer<typeof loginSchema>
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4 rounded-card bg-surface p-6">
+      <h2 className="text-h3 text-fg">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+function SampleLoginForm() {
+  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) })
+
+  const onSubmit = async (values: LoginValues) => {
+    setResult(null)
+    await new Promise((resolve) => setTimeout(resolve, 1000)) // fake API call
+    if (values.email === 'wrong@example.com') {
+      setResult({ ok: false, message: 'Incorrect email or password.' })
+    } else {
+      setResult({ ok: true, message: `Signed in as ${values.email} (demo).` })
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex max-w-md flex-col gap-5">
+      {result && (
+        <FormAlert variant={result.ok ? 'success' : 'error'}>{result.message}</FormAlert>
+      )}
+      <FormField label="Email" error={errors.email?.message}>
+        <Input
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          {...register('email')}
+        />
+      </FormField>
+      <FormField label="Password" error={errors.password?.message}>
+        <PasswordInput
+          autoComplete="current-password"
+          placeholder="Your password"
+          {...register('password')}
+        />
+      </FormField>
+      <Button type="submit" size="lg" fullWidth isLoading={isSubmitting} leftIcon={<LogIn />}>
+        Log in
+      </Button>
+      <p className="text-small text-fg-secondary">
+        Tip: use wrong@example.com to see the error alert.
+      </p>
+    </form>
+  )
+}
+
+export default function ComponentsDemoPage() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+
+  const toggleDark = () => {
+    document.documentElement.classList.toggle('dark', !dark)
+    setDark(!dark)
+  }
+
+  return (
+    <main className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-h1 text-fg">Components</h1>
+        <Button variant="secondary" onClick={toggleDark} leftIcon={dark ? <Sun /> : <Moon />}>
+          {dark ? 'Light mode' : 'Dark mode'}
+        </Button>
+      </header>
+
+      <Section title="Button — variants × sizes">
+        {(['sm', 'md', 'lg'] as const).map((size) => (
+          <div key={size} className="flex flex-wrap items-center gap-3">
+            <span className="w-8 text-label text-fg-secondary uppercase">{size}</span>
+            <Button size={size}>Primary</Button>
+            <Button size={size} variant="outline">
+              Outline
+            </Button>
+            <Button size={size} variant="secondary">
+              Secondary
+            </Button>
+            <Button size={size} variant="danger" leftIcon={<Trash />}>
+              Delete
+            </Button>
+          </div>
+        ))}
+      </Section>
+
+      <Section title="Button — states">
+        <div className="flex flex-wrap gap-3">
+          <Button leftIcon={<Plus />}>With icon</Button>
+          <Button isLoading>Saving</Button>
+          <Button disabled>Disabled</Button>
+          <Button variant="outline" disabled>
+            Disabled outline
+          </Button>
+        </div>
+        <Button fullWidth>Full width</Button>
+      </Section>
+
+      <Section title="Input + FormField">
+        <div className="grid gap-5 md:grid-cols-2">
+          <FormField label="Name">
+            <Input placeholder="Placeholder text" />
+          </FormField>
+          <FormField label="With hint" hint="We never share your email.">
+            <Input type="email" placeholder="you@example.com" />
+          </FormField>
+          <FormField label="With error" error="This field is required">
+            <Input defaultValue="Wrong value" />
+          </FormField>
+          <FormField label="Disabled">
+            <Input disabled defaultValue="Can't edit this" />
+          </FormField>
+          <FormField label="Right slot">
+            <Input
+              placeholder="Search vendors"
+              rightSlot={<Search className="mr-2 text-fg-secondary" aria-hidden="true" />}
+            />
+          </FormField>
+          <FormField label="Password">
+            <PasswordInput placeholder="Your password" />
+          </FormField>
+        </div>
+      </Section>
+
+      <Section title="FormError + FormAlert">
+        <FormError>Standalone field error</FormError>
+        <FormAlert>Incorrect email or password.</FormAlert>
+        <FormAlert variant="success">Your password has been reset.</FormAlert>
+      </Section>
+
+      <Section title="Sample form (React Hook Form + Zod)">
+        <SampleLoginForm />
+      </Section>
+    </main>
+  )
+}

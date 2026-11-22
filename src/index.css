@@ -10,11 +10,11 @@
   --font-script: 'Great Vibes', cursive; /* logo + invitations only */
 
   /* Typography */
-  --text-h1: 2.5rem;
+  --text-h1: 2rem;
   --text-h1--line-height: 1.2;
   --text-h1--font-weight: 600;
-  --text-h2: 1.75rem;
-  --text-h2--line-height: 1.2;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.25;
   --text-h2--font-weight: 600;
   --text-h3: 1.25rem;
   --text-h3--line-height: 1.2;
@@ -43,7 +43,7 @@
 
   /* Radius */
   --radius-pill: 9999px;
-  --radius-input: 1rem;
+  --radius-input: 0.75rem;
   --radius-card-sm: 1rem;
   --radius-card: 1.5rem;
   --radius-card-lg: 2rem;

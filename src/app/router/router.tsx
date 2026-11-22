@@ -62,6 +62,18 @@ import SupportCenterPage from '../../features/admin/pages/SupportCenterPage'
 
 // Shared file — add paths to ROUTES first
 export const router = createBrowserRouter([
+  // Dev only, left out of production builds
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: ROUTES.DEV_COMPONENTS,
+          lazy: async () => ({
+            Component: (await import('../../dev/ComponentsDemoPage')).default,
+          }),
+        },
+      ]
+    : []),
+
   {
     element: <PublicLayout />,
     children: [

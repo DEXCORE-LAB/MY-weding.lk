@@ -59,6 +59,9 @@ export const ROUTES = {
   // 404
   NOT_FOUND: '*',
 
+  // Dev only
+  DEV_COMPONENTS: '/dev/components',
+
   // Build URLs for param routes
   vendorDetail: (id: string | number) => `/vendors/${encodeURIComponent(id)}`,
   galleryPost: (postId: string | number) => `/gallery/${encodeURIComponent(postId)}`,
