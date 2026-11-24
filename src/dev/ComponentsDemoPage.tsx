@@ -9,6 +9,7 @@ import PasswordInput from '../components/form/PasswordInput'
 import FormField from '../components/form/FormField'
 import FormError from '../components/form/FormError'
 import FormAlert from '../components/form/FormAlert'
+import Select from '../components/form/Select'
 
 // Dev-only: every shared component + a sample RHF + Zod form
 
@@ -18,6 +19,21 @@ const loginSchema = z.object({
 })
 
 type LoginValues = z.infer<typeof loginSchema>
+
+// Sample data for the demo only
+const sampleDistricts = [
+  { value: 'colombo', label: 'Colombo' },
+  { value: 'gampaha', label: 'Gampaha' },
+  { value: 'kandy', label: 'Kandy' },
+  { value: 'galle', label: 'Galle' },
+  { value: 'jaffna', label: 'Jaffna' },
+]
+
+const districtSchema = z.object({
+  district: z.string().min(1, 'Choose a district'),
+})
+
+type DistrictValues = z.infer<typeof districtSchema>
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -72,6 +88,34 @@ function SampleLoginForm() {
       <p className="text-small text-fg-secondary">
         Tip: use wrong@example.com to see the error alert.
       </p>
+    </form>
+  )
+}
+
+function SampleSelectForm() {
+  const [chosen, setChosen] = useState<string | null>(null)
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<DistrictValues>({ resolver: zodResolver(districtSchema) })
+
+  const onSubmit = (values: DistrictValues) => {
+    const label = sampleDistricts.find((d) => d.value === values.district)?.label
+    setChosen(label ?? values.district)
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex max-w-md flex-col gap-5">
+      {chosen && <FormAlert variant="success">You chose {chosen}.</FormAlert>}
+      <FormField label="District" error={errors.district?.message}>
+        <Select
+          options={sampleDistricts}
+          placeholder="Select a district"
+          {...register('district')}
+        />
+      </FormField>
+      <Button type="submit">Submit</Button>
     </form>
   )
 }
@@ -147,6 +191,25 @@ export default function ComponentsDemoPage() {
             <PasswordInput placeholder="Your password" />
           </FormField>
         </div>
+      </Section>
+
+      <Section title="Select + FormField">
+        <div className="grid gap-5 md:grid-cols-2">
+          <FormField label="Plain">
+            <Select options={sampleDistricts} />
+          </FormField>
+          <FormField label="With placeholder">
+            <Select options={sampleDistricts} placeholder="Select a district" />
+          </FormField>
+          <FormField label="Disabled">
+            <Select options={sampleDistricts} defaultValue="kandy" disabled />
+          </FormField>
+          <FormField label="With error" error="Choose a district">
+            <Select options={sampleDistricts} placeholder="Select a district" />
+          </FormField>
+        </div>
+        <h3 className="text-h4 text-fg">Required select (React Hook Form + Zod)</h3>
+        <SampleSelectForm />
       </Section>
 
       <Section title="FormError + FormAlert">
