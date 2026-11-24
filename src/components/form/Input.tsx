@@ -28,8 +28,8 @@ export default function Input({
         aria-describedby={ariaDescribedBy ?? field?.describedBy}
         className={cn(
           // 16px on mobile stops iPhone zoom
-          'h-11 w-full rounded-input border-2 border-line-strong bg-surface px-4 text-body-lg text-fg sm:text-body',
-          'placeholder:text-fg-tertiary',
+          'h-9 w-full rounded-input border border-line-strong bg-surface px-4 text-body-lg text-fg sm:text-body',
+          'placeholder:text-fg-placeholder',
           'focus:outline-2 focus:outline-offset-2 focus:outline-line-secondary',
           'aria-invalid:border-error aria-invalid:focus:outline-error',
           'disabled:cursor-not-allowed disabled:bg-subtle disabled:text-fg-tertiary',

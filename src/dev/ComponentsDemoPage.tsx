@@ -82,7 +82,13 @@ function SampleLoginForm() {
           {...register('password')}
         />
       </FormField>
-      <Button type="submit" size="lg" fullWidth isLoading={isSubmitting} leftIcon={<LogIn />}>
+      <Button
+        type="submit"
+        variant="gradient"
+        fullWidth
+        isLoading={isSubmitting}
+        leftIcon={<LogIn />}
+      >
         Log in
       </Button>
       <p className="text-small text-fg-secondary">
@@ -132,27 +138,25 @@ export default function ComponentsDemoPage() {
     <main className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-h1 text-fg">Components</h1>
-        <Button variant="secondary" onClick={toggleDark} leftIcon={dark ? <Sun /> : <Moon />}>
-          {dark ? 'Light mode' : 'Dark mode'}
+        <Button
+          variant="secondary"
+          onClick={toggleDark}
+          aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
         </Button>
       </header>
 
-      <Section title="Button — variants × sizes">
-        {(['sm', 'md', 'lg'] as const).map((size) => (
-          <div key={size} className="flex flex-wrap items-center gap-3">
-            <span className="w-8 text-label text-fg-secondary uppercase">{size}</span>
-            <Button size={size}>Primary</Button>
-            <Button size={size} variant="outline">
-              Outline
-            </Button>
-            <Button size={size} variant="secondary">
-              Secondary
-            </Button>
-            <Button size={size} variant="danger" leftIcon={<Trash />}>
-              Delete
-            </Button>
-          </div>
-        ))}
+      <Section title="Button — variants (one size, 36px)">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button>Primary</Button>
+          <Button variant="gradient">Gradient</Button>
+          <Button variant="outline">Outline</Button>
+          <Button variant="secondary">Secondary</Button>
+          <Button variant="danger" leftIcon={<Trash />}>
+            Delete
+          </Button>
+        </div>
       </Section>
 
       <Section title="Button — states">
@@ -165,6 +169,17 @@ export default function ComponentsDemoPage() {
           </Button>
         </div>
         <Button fullWidth>Full width</Button>
+      </Section>
+
+      <Section title="Auth button (gradient + fullWidth, auth pages only)">
+        <div className="flex max-w-md flex-col gap-3">
+          <Button variant="gradient" fullWidth leftIcon={<LogIn />}>
+            Log in
+          </Button>
+          <Button variant="gradient" fullWidth isLoading>
+            Creating account
+          </Button>
+        </div>
       </Section>
 
       <Section title="Input + FormField">
@@ -216,6 +231,10 @@ export default function ComponentsDemoPage() {
         <FormError>Standalone field error</FormError>
         <FormAlert>Incorrect email or password.</FormAlert>
         <FormAlert variant="success">Your password has been reset.</FormAlert>
+        <FormAlert className="max-w-xl">
+          We couldn't save your changes because the server took too long to respond. Please
+          check your connection and try again.
+        </FormAlert>
       </Section>
 
       <Section title="Sample form (React Hook Form + Zod)">
