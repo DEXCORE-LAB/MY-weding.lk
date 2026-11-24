@@ -10,6 +10,14 @@ import FormField from '../components/form/FormField'
 import FormError from '../components/form/FormError'
 import FormAlert from '../components/form/FormAlert'
 import Select from '../components/form/Select'
+import Pagination from '../components/ui/Pagination'
+import VendorCard from '../features/vendors/components/VendorCard'
+import FilterSidebar from '../features/vendors/components/FilterSidebar'
+import type {
+  VendorCategory,
+  VendorFilters,
+  VendorSummary,
+} from '../features/vendors/types/vendor'
 
 // Dev-only: every shared component + a sample RHF + Zod form
 
@@ -34,6 +42,96 @@ const districtSchema = z.object({
 })
 
 type DistrictValues = z.infer<typeof districtSchema>
+
+const sampleCategories: VendorCategory[] = [
+  { id: 1, code: 'PHOTOGRAPHY', name: 'Photography' },
+  { id: 2, code: 'CATERING', name: 'Catering' },
+  { id: 3, code: 'DECORATION', name: 'Decoration' },
+  { id: 4, code: 'WEDDING_ASTROLOGER', name: 'Wedding Astrologer' },
+]
+
+const sampleVendors: VendorSummary[] = [
+  {
+    id: 1,
+    businessName: 'Lotus Lens Studio',
+    category: sampleCategories[0],
+    district: 'COLOMBO',
+    shortDescription: 'Candid and traditional wedding photography across the island.',
+    startingPrice: 150000,
+    coverImageUrl: '/favicon.svg',
+    averageRating: 4.6,
+    reviewCount: 23,
+  },
+  {
+    id: 2,
+    businessName: 'Nuwara Feasts',
+    category: sampleCategories[1],
+    district: 'NUWARA_ELIYA',
+    shortDescription: 'Hill-country menus for up to 500 guests.',
+    startingPrice: null,
+    coverImageUrl: null,
+    averageRating: 5,
+    reviewCount: 1,
+  },
+  {
+    id: 3,
+    businessName: 'Auspicious Times by Pandith Wijesinghe',
+    category: sampleCategories[3],
+    district: 'KANDY',
+    shortDescription: 'Nekath readings and horoscope matching.',
+    startingPrice: 15000,
+    coverImageUrl: null,
+    averageRating: null,
+    reviewCount: 0,
+  },
+  {
+    id: 4,
+    businessName:
+      'The Very Long Named Golden Lotus Wedding Decoration and Floral Design Company of Galle',
+    category: sampleCategories[2],
+    district: 'GALLE',
+    shortDescription:
+      'Full venue decoration, poruwa design, table centrepieces, fresh and artificial floral arrangements, lighting and stage backdrops for weddings, homecomings and engagement parties anywhere in the Southern Province and beyond.',
+    startingPrice: 275000,
+    coverImageUrl: null,
+    averageRating: 4.2,
+    reviewCount: 148,
+  },
+]
+
+function FilterSidebarDemo() {
+  const [filters, setFilters] = useState<VendorFilters>({})
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-3">
+      <FilterSidebar
+        value={filters}
+        onChange={setFilters}
+        onReset={() => setFilters({})}
+        categories={sampleCategories}
+      />
+      <pre className="overflow-auto rounded-card-sm bg-subtle p-4 text-small text-fg lg:col-span-2">
+        {JSON.stringify(filters, null, 2)}
+      </pre>
+    </div>
+  )
+}
+
+function PaginationDemo() {
+  const [manyPage, setManyPage] = useState(6)
+  const [fewPage, setFewPage] = useState(0)
+
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-small text-fg-secondary">20 pages (0-based page = {manyPage})</p>
+      <Pagination page={manyPage} totalPages={20} onPageChange={setManyPage} />
+      <p className="text-small text-fg-secondary">3 pages</p>
+      <Pagination page={fewPage} totalPages={3} onPageChange={setFewPage} />
+      <p className="text-small text-fg-secondary">1 page (renders nothing below)</p>
+      <Pagination page={0} totalPages={1} onPageChange={() => {}} />
+    </div>
+  )
+}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -239,6 +337,22 @@ export default function ComponentsDemoPage() {
 
       <Section title="Sample form (React Hook Form + Zod)">
         <SampleLoginForm />
+      </Section>
+
+      <Section title="VendorCard (features/vendors)">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {sampleVendors.map((vendor) => (
+            <VendorCard key={vendor.id} vendor={vendor} />
+          ))}
+        </div>
+      </Section>
+
+      <Section title="FilterSidebar (features/vendors)">
+        <FilterSidebarDemo />
+      </Section>
+
+      <Section title="Pagination">
+        <PaginationDemo />
       </Section>
     </main>
   )
