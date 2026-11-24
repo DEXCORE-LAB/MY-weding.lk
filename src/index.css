@@ -28,7 +28,7 @@
   --text-body: 0.875rem;
   --text-body--line-height: 1.5;
   --text-body--font-weight: 400;
-  --text-button: 0.875rem;
+  --text-button: 0.8125rem;
   --text-button--line-height: 1.5;
   --text-button--font-weight: 500;
   --text-small: 0.75rem;
@@ -67,6 +67,7 @@
   --color-fg: #000000;
   --color-fg-secondary: #633a78;
   --color-fg-tertiary: #9b709f;
+  --color-fg-placeholder: #737373; /* 4.74:1 on surface */
   --color-fg-accent: #b9955b;
   --color-on-brand: #ffffff;
   --color-on-brand-soft: #f4eaf2;
@@ -114,6 +115,7 @@
     --color-fg: #f6eef5;
     --color-fg-secondary: #cdb6d6;
     --color-fg-tertiary: #9f86a8;
+    --color-fg-placeholder: #8e8e93; /* 5.55:1 on surface */
     --color-fg-accent: #c9a66b;
     --color-on-brand: #ffffff;
     --color-on-brand-soft: #eadcf0;

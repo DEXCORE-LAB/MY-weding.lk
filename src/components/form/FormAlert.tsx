@@ -27,10 +27,20 @@ export default function FormAlert({ variant = 'error', children, className }: Fo
   return (
     <div
       role={role}
-      className={cn('flex items-start gap-3 rounded-card-sm border px-4 py-3', box, className)}
+      // One line = 36px like inputs; longer messages grow
+      className={cn(
+        'flex min-h-9 items-center rounded-card-sm border px-4 py-1.5 text-body',
+        box,
+        className,
+      )}
     >
-      <Icon className={cn('mt-px size-4.5 shrink-0', icon)} aria-hidden="true" />
-      <p className="text-body font-semibold text-fg">{children}</p>
+      <div className="flex items-start gap-3">
+        {/* Icon box is one line tall, so it lines up with the first line */}
+        <span className="flex h-lh shrink-0 items-center">
+          <Icon className={cn('size-4.5', icon)} aria-hidden="true" />
+        </span>
+        <p className="font-semibold text-fg">{children}</p>
+      </div>
     </div>
   )
 }
