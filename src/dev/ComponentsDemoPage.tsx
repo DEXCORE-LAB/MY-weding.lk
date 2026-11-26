@@ -32,6 +32,7 @@ import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
 import Modal from '../components/ui/Modal'
 import ConfirmModal from '../components/ui/ConfirmModal'
+import { notify } from '../lib/notify'
 import type { ErrorResponse } from '../types/api'
 import VendorCard from '../features/vendors/components/VendorCard'
 import FilterSidebar from '../features/vendors/components/FilterSidebar'
@@ -436,6 +437,47 @@ function ConfirmModalDemo() {
   )
 }
 
+function ToastDemo() {
+  const fakeSave = () =>
+    new Promise<string>((resolve) => setTimeout(() => resolve('Lotus Lens Studio'), 1500))
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap gap-3">
+        <Button variant="outline" onClick={() => notify.success('Your changes were saved.')}>
+          Success
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => notify.info('New vendors were added in your district.')}
+        >
+          Info
+        </Button>
+        <Button variant="outline" onClick={() => notify.error(backendError)}>
+          Backend error
+        </Button>
+        <Button variant="outline" onClick={() => notify.error(networkError)}>
+          Network error
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            notify.promise(fakeSave(), {
+              loading: 'Saving vendor…',
+              success: (name) => `${name} was added to your list.`,
+            })
+          }
+        >
+          Promise
+        </Button>
+      </div>
+      <p className="text-small text-fg-secondary">
+        Bottom-right on desktop, top-centre on mobile. Alt+T moves focus to the toasts.
+      </p>
+    </div>
+  )
+}
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4 rounded-card bg-surface p-6">
@@ -717,6 +759,10 @@ export default function ComponentsDemoPage() {
 
       <Section title="ConfirmModal">
         <ConfirmModalDemo />
+      </Section>
+
+      <Section title="Toast (notify)">
+        <ToastDemo />
       </Section>
     </main>
   )
