@@ -13,6 +13,7 @@ export default function ThemeToggle({ className }: ThemeToggleProps) {
   return (
     <Button
       variant="secondary"
+      iconOnly
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       className={className}

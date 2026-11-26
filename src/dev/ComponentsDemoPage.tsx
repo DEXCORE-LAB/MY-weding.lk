@@ -376,6 +376,32 @@ export default function ComponentsDemoPage() {
         <Button fullWidth>Full width</Button>
       </Section>
 
+      <Section title="Button — iconOnly (36×36, aria-label required)">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button iconOnly aria-label="Add">
+            <Plus aria-hidden="true" />
+          </Button>
+          <Button iconOnly variant="gradient" aria-label="Log in">
+            <LogIn aria-hidden="true" />
+          </Button>
+          <Button iconOnly variant="outline" aria-label="Search">
+            <Search aria-hidden="true" />
+          </Button>
+          <Button iconOnly variant="secondary" aria-label="Open messages">
+            <MessagesSquare aria-hidden="true" />
+          </Button>
+          <Button iconOnly variant="danger" aria-label="Delete">
+            <Trash aria-hidden="true" />
+          </Button>
+          <Button iconOnly isLoading aria-label="Saving">
+            <Plus aria-hidden="true" />
+          </Button>
+          <Button iconOnly disabled aria-label="Add (disabled)">
+            <Plus aria-hidden="true" />
+          </Button>
+        </div>
+      </Section>
+
       <Section title="Auth button (gradient + fullWidth, auth pages only)">
         <div className="flex max-w-md flex-col gap-3">
           <Button variant="gradient" fullWidth leftIcon={<LogIn />}>
