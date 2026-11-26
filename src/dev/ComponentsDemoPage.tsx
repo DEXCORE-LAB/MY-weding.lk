@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { AxiosError, AxiosHeaders } from 'axios'
 import { Link } from 'react-router'
 import { LogIn, MessagesSquare, Moon, Plus, Search, SearchX, Sun, Trash } from 'lucide-react'
 import { ROUTES } from '../constants/routes'
@@ -16,6 +17,8 @@ import Pagination from '../components/ui/Pagination'
 import Loader from '../components/ui/Loader'
 import Skeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
+import ErrorState from '../components/ui/ErrorState'
+import type { ErrorResponse } from '../types/api'
 import VendorCard from '../features/vendors/components/VendorCard'
 import FilterSidebar from '../features/vendors/components/FilterSidebar'
 import type {
@@ -178,6 +181,71 @@ function EmptyStateDemo() {
               Go to the forum
             </Link>
           }
+        />
+      </div>
+    </div>
+  )
+}
+
+// Fake errors shaped like the ones useQuery would give us
+const demoConfig = { headers: new AxiosHeaders() }
+
+const backendBody: ErrorResponse = {
+  timestamp: '2026-11-26T10:00:00Z',
+  status: 404,
+  error: 'Not Found',
+  message: 'Vendor not found',
+  path: '/api/v1/vendors/999',
+}
+
+const backendError = new AxiosError(
+  'Request failed with status code 404',
+  'ERR_BAD_REQUEST',
+  demoConfig,
+  undefined,
+  { data: backendBody, status: 404, statusText: 'Not Found', headers: {}, config: demoConfig },
+)
+
+const networkError = new AxiosError('Network Error', 'ERR_NETWORK', demoConfig)
+
+const unknownError = new TypeError("Cannot read properties of undefined (reading 'map')")
+
+function ErrorStateDemo() {
+  const [isRetrying, setIsRetrying] = useState(false)
+
+  const fakeRefetch = async () => {
+    setIsRetrying(true)
+    await new Promise((resolve) => setTimeout(resolve, 1500)) // fake request
+    setIsRetrying(false)
+  }
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <div className="rounded-card-sm border border-line-subtle">
+        <p className="px-4 pt-4 text-small text-fg-secondary">Backend ErrorResponse (404)</p>
+        <ErrorState
+          error={backendError}
+          onRetry={fakeRefetch}
+          isRetrying={isRetrying}
+          titleAs="h3"
+        />
+      </div>
+      <div className="rounded-card-sm border border-line-subtle">
+        <p className="px-4 pt-4 text-small text-fg-secondary">Network error (no response)</p>
+        <ErrorState error={networkError} onRetry={fakeRefetch} titleAs="h3" />
+      </div>
+      <div className="rounded-card-sm border border-line-subtle">
+        <p className="px-4 pt-4 text-small text-fg-secondary">
+          Any other error (raw text hidden), no onRetry
+        </p>
+        <ErrorState error={unknownError} titleAs="h3" />
+      </div>
+      <div className="rounded-card-sm border border-line-subtle">
+        <p className="px-4 pt-4 text-small text-fg-secondary">Custom title + message</p>
+        <ErrorState
+          title="Couldn't load forum posts"
+          message="The forum is taking a break. Please come back soon."
+          titleAs="h3"
         />
       </div>
     </div>
@@ -453,6 +521,10 @@ export default function ComponentsDemoPage() {
 
       <Section title="EmptyState">
         <EmptyStateDemo />
+      </Section>
+
+      <Section title="ErrorState">
+        <ErrorStateDemo />
       </Section>
     </main>
   )
