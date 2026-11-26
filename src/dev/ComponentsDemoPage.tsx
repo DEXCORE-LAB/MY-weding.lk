@@ -2,7 +2,10 @@ import { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { LogIn, Moon, Plus, Search, Sun, Trash } from 'lucide-react'
+import { AxiosError, AxiosHeaders } from 'axios'
+import { Link } from 'react-router'
+import { LogIn, MessagesSquare, Moon, Plus, Search, SearchX, Sun, Trash } from 'lucide-react'
+import { ROUTES } from '../constants/routes'
 import Button from '../components/ui/Button'
 import Input from '../components/form/Input'
 import PasswordInput from '../components/form/PasswordInput'
@@ -11,6 +14,11 @@ import FormError from '../components/form/FormError'
 import FormAlert from '../components/form/FormAlert'
 import Select from '../components/form/Select'
 import Pagination from '../components/ui/Pagination'
+import Loader from '../components/ui/Loader'
+import Skeleton from '../components/ui/Skeleton'
+import EmptyState from '../components/ui/EmptyState'
+import ErrorState from '../components/ui/ErrorState'
+import type { ErrorResponse } from '../types/api'
 import VendorCard from '../features/vendors/components/VendorCard'
 import FilterSidebar from '../features/vendors/components/FilterSidebar'
 import type {
@@ -129,6 +137,117 @@ function PaginationDemo() {
       <Pagination page={fewPage} totalPages={3} onPageChange={setFewPage} />
       <p className="text-small text-fg-secondary">1 page (renders nothing below)</p>
       <Pagination page={0} totalPages={1} onPageChange={() => {}} />
+    </div>
+  )
+}
+
+function EmptyStateDemo() {
+  const [cleared, setCleared] = useState(0)
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <div className="rounded-card-sm border border-line-subtle">
+        <EmptyState
+          icon={SearchX}
+          title="No vendors found"
+          description="Try a different category or district, or clear your filters."
+          titleAs="h3"
+          action={{ label: 'Clear filters', onClick: () => setCleared((n) => n + 1) }}
+        />
+        {cleared > 0 && (
+          <p className="pb-4 text-center text-small text-fg-secondary">
+            Filters cleared {cleared}×
+          </p>
+        )}
+      </div>
+      <div className="rounded-card-sm border border-line-subtle">
+        <EmptyState
+          icon={MessagesSquare}
+          title="No forum posts yet"
+          description="When couples start a discussion, it will show up here."
+          titleAs="h3"
+        />
+      </div>
+      <div className="rounded-card-sm border border-line-subtle md:col-span-2">
+        <EmptyState
+          icon={MessagesSquare}
+          title="No forum posts yet (actionSlot with a Link)"
+          titleAs="h3"
+          actionSlot={
+            <Link
+              to={ROUTES.FORUM}
+              className="rounded-pill text-body font-semibold text-fg-secondary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+            >
+              Go to the forum
+            </Link>
+          }
+        />
+      </div>
+    </div>
+  )
+}
+
+// Fake errors shaped like the ones useQuery would give us
+const demoConfig = { headers: new AxiosHeaders() }
+
+const backendBody: ErrorResponse = {
+  timestamp: '2026-11-26T10:00:00Z',
+  status: 404,
+  error: 'Not Found',
+  message: 'Vendor not found',
+  path: '/api/v1/vendors/999',
+}
+
+const backendError = new AxiosError(
+  'Request failed with status code 404',
+  'ERR_BAD_REQUEST',
+  demoConfig,
+  undefined,
+  { data: backendBody, status: 404, statusText: 'Not Found', headers: {}, config: demoConfig },
+)
+
+const networkError = new AxiosError('Network Error', 'ERR_NETWORK', demoConfig)
+
+const unknownError = new TypeError("Cannot read properties of undefined (reading 'map')")
+
+function ErrorStateDemo() {
+  const [isRetrying, setIsRetrying] = useState(false)
+
+  const fakeRefetch = async () => {
+    setIsRetrying(true)
+    await new Promise((resolve) => setTimeout(resolve, 1500)) // fake request
+    setIsRetrying(false)
+  }
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <div className="rounded-card-sm border border-line-subtle">
+        <p className="px-4 pt-4 text-small text-fg-secondary">Backend ErrorResponse (404)</p>
+        <ErrorState
+          error={backendError}
+          onRetry={fakeRefetch}
+          isRetrying={isRetrying}
+          titleAs="h3"
+        />
+      </div>
+      <div className="rounded-card-sm border border-line-subtle">
+        <p className="px-4 pt-4 text-small text-fg-secondary">Network error (no response)</p>
+        <ErrorState error={networkError} onRetry={fakeRefetch} titleAs="h3" />
+      </div>
+      <div className="rounded-card-sm border border-line-subtle">
+        <p className="px-4 pt-4 text-small text-fg-secondary">
+          Any other error (raw text hidden), no onRetry
+        </p>
+        <ErrorState error={unknownError} titleAs="h3" />
+      </div>
+      <div className="rounded-card-sm border border-line-subtle">
+        <p className="px-4 pt-4 text-small text-fg-secondary">Custom title + message</p>
+        <ErrorState
+          title="Couldn't load forum posts"
+          message="The forum is taking a break. Please come back soon."
+          titleAs="h3"
+        />
+      </div>
     </div>
   )
 }
@@ -353,6 +472,59 @@ export default function ComponentsDemoPage() {
 
       <Section title="Pagination">
         <PaginationDemo />
+      </Section>
+
+      <Section title="Loader">
+        <p className="text-small text-fg-secondary">sm / md / lg (label hidden, read by screen readers)</p>
+        <div className="flex flex-wrap items-center gap-6">
+          <Loader size="sm" />
+          <Loader />
+          <Loader size="lg" />
+        </div>
+        <p className="text-small text-fg-secondary">Visible label</p>
+        <div className="flex flex-wrap items-center gap-6">
+          <Loader size="sm" showLabel />
+          <Loader showLabel label="Loading vendors…" />
+          <Loader size="lg" showLabel />
+        </div>
+        <p className="text-small text-fg-secondary">Centred (fills its area)</p>
+        <div className="flex h-48 flex-col rounded-card-sm border border-line-default">
+          <Loader size="lg" centered showLabel label="Loading forum posts…" />
+        </div>
+      </Section>
+
+      <Section title="Skeleton">
+        <p className="text-small text-fg-secondary">Card placeholders</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="flex flex-col gap-3 rounded-card-sm border border-line-subtle p-3">
+              <Skeleton className="aspect-video w-full rounded-input" />
+              <Skeleton className="h-4 w-3/4 rounded-pill" />
+              <Skeleton className="h-3 w-1/2 rounded-pill" />
+            </div>
+          ))}
+        </div>
+        <p className="text-small text-fg-secondary">List placeholders (with a hidden Loader for screen readers)</p>
+        <div className="flex flex-col gap-3">
+          <Loader className="sr-only" label="Loading posts…" />
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="flex items-center gap-3">
+              <Skeleton className="size-10 shrink-0 rounded-pill" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-4 w-2/3 rounded-pill" />
+                <Skeleton className="h-3 w-1/3 rounded-pill" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="EmptyState">
+        <EmptyStateDemo />
+      </Section>
+
+      <Section title="ErrorState">
+        <ErrorStateDemo />
       </Section>
     </main>
   )
