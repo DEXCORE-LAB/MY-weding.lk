@@ -2,7 +2,9 @@ import { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { LogIn, Moon, Plus, Search, Sun, Trash } from 'lucide-react'
+import { Link } from 'react-router'
+import { LogIn, MessagesSquare, Moon, Plus, Search, SearchX, Sun, Trash } from 'lucide-react'
+import { ROUTES } from '../constants/routes'
 import Button from '../components/ui/Button'
 import Input from '../components/form/Input'
 import PasswordInput from '../components/form/PasswordInput'
@@ -13,6 +15,7 @@ import Select from '../components/form/Select'
 import Pagination from '../components/ui/Pagination'
 import Loader from '../components/ui/Loader'
 import Skeleton from '../components/ui/Skeleton'
+import EmptyState from '../components/ui/EmptyState'
 import VendorCard from '../features/vendors/components/VendorCard'
 import FilterSidebar from '../features/vendors/components/FilterSidebar'
 import type {
@@ -131,6 +134,52 @@ function PaginationDemo() {
       <Pagination page={fewPage} totalPages={3} onPageChange={setFewPage} />
       <p className="text-small text-fg-secondary">1 page (renders nothing below)</p>
       <Pagination page={0} totalPages={1} onPageChange={() => {}} />
+    </div>
+  )
+}
+
+function EmptyStateDemo() {
+  const [cleared, setCleared] = useState(0)
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <div className="rounded-card-sm border border-line-subtle">
+        <EmptyState
+          icon={SearchX}
+          title="No vendors found"
+          description="Try a different category or district, or clear your filters."
+          titleAs="h3"
+          action={{ label: 'Clear filters', onClick: () => setCleared((n) => n + 1) }}
+        />
+        {cleared > 0 && (
+          <p className="pb-4 text-center text-small text-fg-secondary">
+            Filters cleared {cleared}×
+          </p>
+        )}
+      </div>
+      <div className="rounded-card-sm border border-line-subtle">
+        <EmptyState
+          icon={MessagesSquare}
+          title="No forum posts yet"
+          description="When couples start a discussion, it will show up here."
+          titleAs="h3"
+        />
+      </div>
+      <div className="rounded-card-sm border border-line-subtle md:col-span-2">
+        <EmptyState
+          icon={MessagesSquare}
+          title="No forum posts yet (actionSlot with a Link)"
+          titleAs="h3"
+          actionSlot={
+            <Link
+              to={ROUTES.FORUM}
+              className="rounded-pill text-body font-semibold text-fg-secondary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+            >
+              Go to the forum
+            </Link>
+          }
+        />
+      </div>
     </div>
   )
 }
@@ -400,6 +449,10 @@ export default function ComponentsDemoPage() {
             </div>
           ))}
         </div>
+      </Section>
+
+      <Section title="EmptyState">
+        <EmptyStateDemo />
       </Section>
     </main>
   )
