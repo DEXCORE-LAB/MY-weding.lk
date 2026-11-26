@@ -11,6 +11,17 @@
       rel="stylesheet"
     />
     <title>start-my-wedding-frontend</title>
+    <script>
+      // Apply the saved or system theme before React loads, so there's no light flash (admin stays light)
+      ;(function () {
+        try {
+          if (/^\/admin(\/|$)/.test(location.pathname)) return
+          var saved = localStorage.getItem('smw-theme')
+          var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+          if (dark) document.documentElement.classList.add('dark')
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

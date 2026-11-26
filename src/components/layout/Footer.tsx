@@ -1,0 +1,102 @@
+import { Link } from 'react-router'
+import { ExternalLink, Mail } from 'lucide-react'
+import { ROUTES } from '../../constants/routes'
+import { SITE_CONTACT_EMAIL, SOCIAL_LINKS } from '../../constants/site'
+import { cn } from '../../utils/cn'
+
+const LINK_GROUPS = [
+  {
+    title: 'Explore',
+    links: [
+      { to: ROUTES.VENDORS, label: 'Vendors' },
+      { to: ROUTES.GALLERY, label: 'Gallery' },
+      { to: ROUTES.FORUM, label: 'Forum' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { to: ROUTES.ABOUT, label: 'About' },
+      { to: ROUTES.CONTACT, label: 'Contact' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { to: ROUTES.PRIVACY, label: 'Privacy Policy' },
+      { to: ROUTES.TERMS, label: 'Terms' },
+    ],
+  },
+]
+
+const linkClasses = cn(
+  'inline-flex items-center gap-1.5 text-body text-fg-secondary underline-offset-4 transition hover:text-fg hover:underline',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary',
+  '[&_svg]:size-3.5 [&_svg]:shrink-0',
+)
+
+export default function Footer() {
+  const year = new Date().getFullYear()
+
+  return (
+    <footer className="border-t border-line-subtle bg-surface">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-5">
+        <div className="flex flex-col gap-4 sm:col-span-2">
+          <Link
+            to={ROUTES.HOME}
+            className="self-start font-script text-h1 font-normal leading-none text-fg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+          >
+            Start My Wedding
+          </Link>
+          <p className="max-w-sm text-body text-fg">
+            Plan your Sri Lankan wedding in one place. Find trusted vendors, keep track of tasks
+            and budget, and share the day with your guests.
+          </p>
+          <a href={`mailto:${SITE_CONTACT_EMAIL}`} className={cn(linkClasses, 'self-start')}>
+            <Mail aria-hidden="true" />
+            {SITE_CONTACT_EMAIL}
+          </a>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {SOCIAL_LINKS.map((social) => (
+              <li key={social.label}>
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Start My Wedding on ${social.label} (opens in a new tab)`}
+                  className={linkClasses}
+                >
+                  {social.label}
+                  <ExternalLink aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <nav aria-label="Footer" className="grid gap-8 sm:col-span-2 sm:grid-cols-3 lg:col-span-3">
+          {LINK_GROUPS.map((group) => (
+            <div key={group.title} className="flex flex-col gap-3">
+              <h2 className="text-label uppercase text-fg">{group.title}</h2>
+              <ul className="flex flex-col gap-2">
+                {group.links.map((link) => (
+                  <li key={link.to}>
+                    <Link to={link.to} className={linkClasses}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      <div className="border-t border-line-subtle">
+        <p className="mx-auto max-w-6xl px-4 py-4 text-small text-fg-secondary sm:px-6">
+          © {year} Start My Wedding. All rights reserved.
+        </p>
+      </div>
+    </footer>
+  )
+}
