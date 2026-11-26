@@ -11,6 +11,8 @@ import FormError from '../components/form/FormError'
 import FormAlert from '../components/form/FormAlert'
 import Select from '../components/form/Select'
 import Pagination from '../components/ui/Pagination'
+import Loader from '../components/ui/Loader'
+import Skeleton from '../components/ui/Skeleton'
 import VendorCard from '../features/vendors/components/VendorCard'
 import FilterSidebar from '../features/vendors/components/FilterSidebar'
 import type {
@@ -353,6 +355,51 @@ export default function ComponentsDemoPage() {
 
       <Section title="Pagination">
         <PaginationDemo />
+      </Section>
+
+      <Section title="Loader">
+        <p className="text-small text-fg-secondary">sm / md / lg (label hidden, read by screen readers)</p>
+        <div className="flex flex-wrap items-center gap-6">
+          <Loader size="sm" />
+          <Loader />
+          <Loader size="lg" />
+        </div>
+        <p className="text-small text-fg-secondary">Visible label</p>
+        <div className="flex flex-wrap items-center gap-6">
+          <Loader size="sm" showLabel />
+          <Loader showLabel label="Loading vendors…" />
+          <Loader size="lg" showLabel />
+        </div>
+        <p className="text-small text-fg-secondary">Centred (fills its area)</p>
+        <div className="flex h-48 flex-col rounded-card-sm border border-line-default">
+          <Loader size="lg" centered showLabel label="Loading forum posts…" />
+        </div>
+      </Section>
+
+      <Section title="Skeleton">
+        <p className="text-small text-fg-secondary">Card placeholders</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="flex flex-col gap-3 rounded-card-sm border border-line-subtle p-3">
+              <Skeleton className="aspect-video w-full rounded-input" />
+              <Skeleton className="h-4 w-3/4 rounded-pill" />
+              <Skeleton className="h-3 w-1/2 rounded-pill" />
+            </div>
+          ))}
+        </div>
+        <p className="text-small text-fg-secondary">List placeholders (with a hidden Loader for screen readers)</p>
+        <div className="flex flex-col gap-3">
+          <Loader className="sr-only" label="Loading posts…" />
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="flex items-center gap-3">
+              <Skeleton className="size-10 shrink-0 rounded-pill" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-4 w-2/3 rounded-pill" />
+                <Skeleton className="h-3 w-1/3 rounded-pill" />
+              </div>
+            </div>
+          ))}
+        </div>
       </Section>
     </main>
   )
