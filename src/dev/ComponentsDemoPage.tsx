@@ -7,6 +7,7 @@ import { Link } from 'react-router'
 import {
   CalendarPlus,
   FileText,
+  Send,
   LogIn,
   MessagesSquare,
   Moon,
@@ -30,6 +31,7 @@ import Skeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
 import Modal from '../components/ui/Modal'
+import ConfirmModal from '../components/ui/ConfirmModal'
 import type { ErrorResponse } from '../types/api'
 import VendorCard from '../features/vendors/components/VendorCard'
 import FilterSidebar from '../features/vendors/components/FilterSidebar'
@@ -377,6 +379,63 @@ function ModalDemo() {
   )
 }
 
+function ConfirmModalDemo() {
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [publishOpen, setPublishOpen] = useState(false)
+  const [shouldFail, setShouldFail] = useState(false)
+  const [result, setResult] = useState<string | null>(null)
+
+  const fakeDelete = async () => {
+    await new Promise((resolve) => setTimeout(resolve, 1500)) // fake API call
+    if (shouldFail) throw networkError
+    setResult('Post deleted.')
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="danger" leftIcon={<Trash />} onClick={() => setDeleteOpen(true)}>
+          Delete post
+        </Button>
+        <Button leftIcon={<Send />} onClick={() => setPublishOpen(true)}>
+          Publish post
+        </Button>
+        <label className="flex items-center gap-2 text-body text-fg">
+          <input
+            type="checkbox"
+            checked={shouldFail}
+            onChange={(event) => setShouldFail(event.target.checked)}
+            className="size-4 accent-secondary"
+          />
+          Make delete fail (network error)
+        </label>
+      </div>
+      {result && <FormAlert variant="success">{result}</FormAlert>}
+
+      <ConfirmModal
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        variant="danger"
+        title="Delete this post?"
+        message="Your post and all its replies will be removed. This can't be undone."
+        confirmLabel="Delete"
+        cancelLabel="Keep post"
+        onConfirm={fakeDelete}
+      />
+
+      <ConfirmModal
+        open={publishOpen}
+        onClose={() => setPublishOpen(false)}
+        icon={Send}
+        title="Publish this post?"
+        message="Everyone on the forum will be able to see it."
+        confirmLabel="Publish"
+        onConfirm={() => setResult('Post published.')}
+      />
+    </div>
+  )
+}
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4 rounded-card bg-surface p-6">
@@ -654,6 +713,10 @@ export default function ComponentsDemoPage() {
 
       <Section title="Modal">
         <ModalDemo />
+      </Section>
+
+      <Section title="ConfirmModal">
+        <ConfirmModalDemo />
       </Section>
     </main>
   )
