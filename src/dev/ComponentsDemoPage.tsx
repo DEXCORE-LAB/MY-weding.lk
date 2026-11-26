@@ -7,6 +7,7 @@ import { Link } from 'react-router'
 import { LogIn, MessagesSquare, Plus, Search, SearchX, Trash } from 'lucide-react'
 import { ROUTES } from '../constants/routes'
 import Button from '../components/ui/Button'
+import ButtonLink from '../components/ui/ButtonLink'
 import ThemeToggle from '../components/layout/ThemeToggle'
 import Input from '../components/form/Input'
 import PasswordInput from '../components/form/PasswordInput'
@@ -400,6 +401,29 @@ export default function ComponentsDemoPage() {
             <Plus aria-hidden="true" />
           </Button>
         </div>
+      </Section>
+
+      <Section title="ButtonLink — links that look like buttons">
+        <div className="flex flex-wrap items-center gap-3">
+          <ButtonLink to={ROUTES.LOGIN} variant="outline">
+            Login
+          </ButtonLink>
+          <ButtonLink to={ROUTES.REGISTER} variant="gradient">
+            Register
+          </ButtonLink>
+          <ButtonLink to={ROUTES.VENDORS} variant="secondary" leftIcon={<Search />}>
+            Browse vendors
+          </ButtonLink>
+          <ButtonLink to={ROUTES.HOME} iconOnly aria-label="Go to home page">
+            <LogIn aria-hidden="true" />
+          </ButtonLink>
+          <ButtonLink href="https://example.com" variant="outline">
+            External (new tab)
+          </ButtonLink>
+        </div>
+        <ButtonLink to={ROUTES.REGISTER} variant="gradient" fullWidth>
+          Full width link
+        </ButtonLink>
       </Section>
 
       <Section title="Auth button (gradient + fullWidth, auth pages only)">
