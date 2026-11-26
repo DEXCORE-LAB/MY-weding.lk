@@ -4,7 +4,18 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { Link } from 'react-router'
-import { LogIn, MessagesSquare, Moon, Plus, Search, SearchX, Sun, Trash } from 'lucide-react'
+import {
+  CalendarPlus,
+  FileText,
+  LogIn,
+  MessagesSquare,
+  Moon,
+  Plus,
+  Search,
+  SearchX,
+  Sun,
+  Trash,
+} from 'lucide-react'
 import { ROUTES } from '../constants/routes'
 import Button from '../components/ui/Button'
 import Input from '../components/form/Input'
@@ -18,6 +29,7 @@ import Loader from '../components/ui/Loader'
 import Skeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
+import Modal from '../components/ui/Modal'
 import type { ErrorResponse } from '../types/api'
 import VendorCard from '../features/vendors/components/VendorCard'
 import FilterSidebar from '../features/vendors/components/FilterSidebar'
@@ -247,6 +259,119 @@ function ErrorStateDemo() {
           message="The forum is taking a break. Please come back soon."
           titleAs="h3"
         />
+      </div>
+    </div>
+  )
+}
+
+function ModalDemo() {
+  const [formOpen, setFormOpen] = useState(false)
+  const [longOpen, setLongOpen] = useState(false)
+  const [nestedOpen, setNestedOpen] = useState(false)
+  const [savedTask, setSavedTask] = useState<string | null>(null)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-3">
+        <Button leftIcon={<CalendarPlus />} onClick={() => setFormOpen(true)}>
+          Open form modal
+        </Button>
+        <Button variant="outline" leftIcon={<FileText />} onClick={() => setLongOpen(true)}>
+          Open long modal
+        </Button>
+      </div>
+      {savedTask && <FormAlert variant="success">Task added: {savedTask}</FormAlert>}
+      <p className="text-small text-fg-secondary">
+        Long text below so you can check the page doesn't scroll behind an open modal.
+      </p>
+
+      <Modal
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        title="Add a task"
+        description="Tasks show up on your wedding checklist."
+        icon={CalendarPlus}
+        size="sm"
+        footerStart={
+          <button
+            type="button"
+            onClick={() => setFormOpen(false)}
+            className="rounded-pill font-semibold text-fg-secondary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+          >
+            Skip for now
+          </button>
+        }
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setFormOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" form="demo-task-form">
+              Add task
+            </Button>
+          </>
+        }
+      >
+        <form
+          id="demo-task-form"
+          noValidate
+          className="flex flex-col gap-4 pb-1"
+          onSubmit={(event) => {
+            event.preventDefault()
+            const name = new FormData(event.currentTarget).get('task')
+            setSavedTask(typeof name === 'string' && name.trim() ? name : 'Untitled task')
+            setFormOpen(false)
+          }}
+        >
+          <FormField label="Task name">
+            <Input name="task" placeholder="Book the photographer" data-autofocus />
+          </FormField>
+          <FormField label="District">
+            <Select options={sampleDistricts} placeholder="Select a district" />
+          </FormField>
+        </form>
+      </Modal>
+
+      <Modal
+        open={longOpen}
+        onClose={() => setLongOpen(false)}
+        title="Terms for vendors"
+        description="Scroll to read everything."
+        icon={FileText}
+        size="lg"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setNestedOpen(true)}>
+              Second modal
+            </Button>
+            <Button onClick={() => setLongOpen(false)}>I agree</Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3 text-fg-secondary">
+          {Array.from({ length: 14 }, (_, i) => (
+            <p key={i}>
+              {i + 1}. Vendors must keep their packages, prices and availability up to date, reply
+              to couples within two working days, and honour every confirmed booking unless both
+              sides agree to cancel it.
+            </p>
+          ))}
+        </div>
+      </Modal>
+
+      <Modal
+        open={nestedOpen}
+        onClose={() => setNestedOpen(false)}
+        title="Second modal"
+        description="Close this one; the first stays open and the page stays locked."
+        size="sm"
+        footer={<Button onClick={() => setNestedOpen(false)}>Close</Button>}
+      />
+
+      <div className="flex flex-col gap-2 text-small text-fg-tertiary">
+        {Array.from({ length: 6 }, (_, i) => (
+          <p key={i}>Filler line {i + 1} to make the page taller.</p>
+        ))}
       </div>
     </div>
   )
@@ -525,6 +650,10 @@ export default function ComponentsDemoPage() {
 
       <Section title="ErrorState">
         <ErrorStateDemo />
+      </Section>
+
+      <Section title="Modal">
+        <ModalDemo />
       </Section>
     </main>
   )
