@@ -4,9 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { Link } from 'react-router'
-import { LogIn, MessagesSquare, Moon, Plus, Search, SearchX, Sun, Trash } from 'lucide-react'
+import { LogIn, MessagesSquare, Plus, Search, SearchX, Trash } from 'lucide-react'
 import { ROUTES } from '../constants/routes'
 import Button from '../components/ui/Button'
+import ThemeToggle from '../components/layout/ThemeToggle'
 import Input from '../components/form/Input'
 import PasswordInput from '../components/form/PasswordInput'
 import FormField from '../components/form/FormField'
@@ -344,24 +345,11 @@ function SampleSelectForm() {
 }
 
 export default function ComponentsDemoPage() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
-
-  const toggleDark = () => {
-    document.documentElement.classList.toggle('dark', !dark)
-    setDark(!dark)
-  }
-
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-h1 text-fg">Components</h1>
-        <Button
-          variant="secondary"
-          onClick={toggleDark}
-          aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-        </Button>
+        <ThemeToggle />
       </header>
 
       <Section title="Button — variants (one size, 36px)">
