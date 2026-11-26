@@ -7,18 +7,18 @@ import { Link } from 'react-router'
 import {
   CalendarPlus,
   FileText,
-  Send,
   LogIn,
   MessagesSquare,
-  Moon,
   Plus,
   Search,
   SearchX,
-  Sun,
+  Send,
   Trash,
 } from 'lucide-react'
 import { ROUTES } from '../constants/routes'
 import Button from '../components/ui/Button'
+import ButtonLink from '../components/ui/ButtonLink'
+import ThemeToggle from '../components/layout/ThemeToggle'
 import Input from '../components/form/Input'
 import PasswordInput from '../components/form/PasswordInput'
 import FormField from '../components/form/FormField'
@@ -570,24 +570,11 @@ function SampleSelectForm() {
 }
 
 export default function ComponentsDemoPage() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
-
-  const toggleDark = () => {
-    document.documentElement.classList.toggle('dark', !dark)
-    setDark(!dark)
-  }
-
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-h1 text-fg">Components</h1>
-        <Button
-          variant="secondary"
-          onClick={toggleDark}
-          aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-        </Button>
+        <ThemeToggle />
       </header>
 
       <Section title="Button — variants (one size, 36px)">
@@ -612,6 +599,55 @@ export default function ComponentsDemoPage() {
           </Button>
         </div>
         <Button fullWidth>Full width</Button>
+      </Section>
+
+      <Section title="Button — iconOnly (36×36, aria-label required)">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button iconOnly aria-label="Add">
+            <Plus aria-hidden="true" />
+          </Button>
+          <Button iconOnly variant="gradient" aria-label="Log in">
+            <LogIn aria-hidden="true" />
+          </Button>
+          <Button iconOnly variant="outline" aria-label="Search">
+            <Search aria-hidden="true" />
+          </Button>
+          <Button iconOnly variant="secondary" aria-label="Open messages">
+            <MessagesSquare aria-hidden="true" />
+          </Button>
+          <Button iconOnly variant="danger" aria-label="Delete">
+            <Trash aria-hidden="true" />
+          </Button>
+          <Button iconOnly isLoading aria-label="Saving">
+            <Plus aria-hidden="true" />
+          </Button>
+          <Button iconOnly disabled aria-label="Add (disabled)">
+            <Plus aria-hidden="true" />
+          </Button>
+        </div>
+      </Section>
+
+      <Section title="ButtonLink — links that look like buttons">
+        <div className="flex flex-wrap items-center gap-3">
+          <ButtonLink to={ROUTES.LOGIN} variant="outline">
+            Login
+          </ButtonLink>
+          <ButtonLink to={ROUTES.REGISTER} variant="gradient">
+            Register
+          </ButtonLink>
+          <ButtonLink to={ROUTES.VENDORS} variant="secondary" leftIcon={<Search />}>
+            Browse vendors
+          </ButtonLink>
+          <ButtonLink to={ROUTES.HOME} iconOnly aria-label="Go to home page">
+            <LogIn aria-hidden="true" />
+          </ButtonLink>
+          <ButtonLink href="https://example.com" variant="outline">
+            External (new tab)
+          </ButtonLink>
+        </div>
+        <ButtonLink to={ROUTES.REGISTER} variant="gradient" fullWidth>
+          Full width link
+        </ButtonLink>
       </Section>
 
       <Section title="Auth button (gradient + fullWidth, auth pages only)">
