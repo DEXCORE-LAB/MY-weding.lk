@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { X, type LucideIcon } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import Button from './Button'
 
 type ModalSize = 'sm' | 'md' | 'lg'
 type ModalVariant = 'default' | 'danger'
@@ -157,15 +158,17 @@ export default function Modal({
                 </p>
               )}
             </div>
-            <button
-              type="button"
+            <Button
+              iconOnly
+              variant="outline"
               aria-label="Close"
               onClick={onClose}
               disabled={!dismissible}
-              className="flex size-9 shrink-0 items-center justify-center rounded-pill border border-line-default text-fg-secondary hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary disabled:cursor-not-allowed disabled:opacity-50"
+              // Long titles must not squeeze it
+              className="shrink-0"
             >
-              <X className="size-4.5" aria-hidden="true" />
-            </button>
+              <X aria-hidden="true" />
+            </Button>
           </header>
 
           {children && (
