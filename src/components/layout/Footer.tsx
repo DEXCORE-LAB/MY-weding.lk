@@ -3,6 +3,7 @@ import { ExternalLink, Mail } from 'lucide-react'
 import { ROUTES } from '../../constants/routes'
 import { SITE_CONTACT_EMAIL, SOCIAL_LINKS } from '../../constants/site'
 import { cn } from '../../utils/cn'
+import PageContainer from './PageContainer'
 
 const LINK_GROUPS = [
   {
@@ -40,7 +41,7 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-line-subtle bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-5">
+      <PageContainer className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-5">
         <div className="flex flex-col gap-4 sm:col-span-2">
           <Link
             to={ROUTES.HOME}
@@ -90,12 +91,14 @@ export default function Footer() {
             </div>
           ))}
         </nav>
-      </div>
+      </PageContainer>
 
       <div className="border-t border-line-subtle">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-small text-fg-secondary sm:px-6">
-          © {year} Start My Wedding. All rights reserved.
-        </p>
+        <PageContainer className="py-4">
+          <p className="text-small text-fg-secondary">
+            © {year} Start My Wedding. All rights reserved.
+          </p>
+        </PageContainer>
       </div>
     </footer>
   )

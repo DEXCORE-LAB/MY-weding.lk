@@ -5,6 +5,7 @@ import { ROUTES } from '../../constants/routes'
 import Button from '../ui/Button'
 import ButtonLink from '../ui/ButtonLink'
 import ThemeToggle from './ThemeToggle'
+import PageContainer from './PageContainer'
 import { cn } from '../../utils/cn'
 
 const NAV_LINKS = [
@@ -89,7 +90,7 @@ export default function Navbar() {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-line-subtle bg-surface">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <PageContainer className="flex h-16 items-center justify-between gap-4">
         <Link
           to={ROUTES.HOME}
           className={cn('font-script text-h1 font-normal leading-none text-fg-secondary', focusRing)}
@@ -139,7 +140,7 @@ export default function Navbar() {
             {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </Button>
         </div>
-      </div>
+      </PageContainer>
 
       {/* Mobile menu */}
       {menuOpen && (
@@ -155,7 +156,7 @@ export default function Navbar() {
         hidden={!menuOpen}
         className="absolute inset-x-0 top-full border-b border-line-subtle bg-surface shadow-popup md:hidden"
       >
-        <nav aria-label="Main" className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+        <PageContainer as="nav" aria-label="Main" className="py-4">
           <ul className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>
@@ -181,7 +182,7 @@ export default function Navbar() {
           <div className="mt-4 flex flex-col gap-2 border-t border-line-subtle pt-4">
             <AuthButtons fullWidth />
           </div>
-        </nav>
+        </PageContainer>
       </div>
     </header>
   )

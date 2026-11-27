@@ -19,6 +19,7 @@ import { ROUTES } from '../constants/routes'
 import Button from '../components/ui/Button'
 import ButtonLink from '../components/ui/ButtonLink'
 import ThemeToggle from '../components/layout/ThemeToggle'
+import PageContainer from '../components/layout/PageContainer'
 import Input from '../components/form/Input'
 import PasswordInput from '../components/form/PasswordInput'
 import FormField from '../components/form/FormField'
@@ -799,6 +800,20 @@ export default function ComponentsDemoPage() {
 
       <Section title="Toast (notify)">
         <ToastDemo />
+      </Section>
+
+      <Section title="PageContainer (components/layout)">
+        <p className="text-small text-fg-secondary">
+          Same width and side padding as the Navbar and Footer (max-w-6xl, px-4 / sm:px-6). This
+          demo page is narrower, so only the padding shows here.
+        </p>
+        <div className="rounded-card-sm bg-subtle">
+          <PageContainer className="py-6">
+            <div className="rounded-input border-2 border-dashed border-line-default p-4 text-body text-fg">
+              Page content lines up with the navbar logo and the footer text.
+            </div>
+          </PageContainer>
+        </div>
       </Section>
     </main>
   )
