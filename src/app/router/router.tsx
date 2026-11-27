@@ -1,8 +1,9 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 import { ROUTES } from '../../constants/routes'
 import ProtectedRoute from './guards/ProtectedRoute'
 
 // Layouts
+import RootLayout from '../../layouts/RootLayout'
 import PublicLayout from '../../layouts/PublicLayout'
 import AuthLayout from '../../layouts/AuthLayout'
 import CoupleLayout from '../../layouts/CoupleLayout'
@@ -61,7 +62,7 @@ import ContentModerationPage from '../../features/admin/pages/ContentModerationP
 import SupportCenterPage from '../../features/admin/pages/SupportCenterPage'
 
 // Shared file — add paths to ROUTES first
-export const router = createBrowserRouter([
+const appRoutes: RouteObject[] = [
   // Dev only, left out of production builds
   ...(import.meta.env.DEV
     ? [
@@ -170,4 +171,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+]
+
+// RootLayout wraps every route (scroll restoration), no path of its own
+export const router = createBrowserRouter([{ element: <RootLayout />, children: appRoutes }])
