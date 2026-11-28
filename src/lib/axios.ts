@@ -27,7 +27,57 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// TODO(M1): on 401, refresh once and retry (SMW-49 step 2)
+declare module 'axios' {
+  interface InternalAxiosRequestConfig {
+    // Set after one 401 retry, so a request is never retried twice
+    _retried?: boolean
+  }
+}
+
+// These must never trigger a refresh (a 401 here means wrong password, bad cookie…)
+const NO_REFRESH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']
+
+function isNoRefreshPath(url?: string) {
+  return url !== undefined && NO_REFRESH_PATHS.some((path) => url.startsWith(path))
+}
+
+let sessionExpiredHandler: (() => void) | null = null
+
+// AuthProvider sets this to log the user out when a refresh fails
+export function setSessionExpiredHandler(handler: (() => void) | null) {
+  sessionExpiredHandler = handler
+}
+
+// The last failed refresh we reported, so 5 queued requests show one "expired" message
+let reportedRefresh: Promise<string> | null = null
+
+// 401 = access token expired: refresh once, then retry the request with the new token
+api.interceptors.response.use(undefined, async (error: unknown) => {
+  if (!axios.isAxiosError(error) || error.response?.status !== 401 || !error.config) throw error
+
+  const config = error.config
+  const sentAuth = config.headers.Authorization
+  // No token sent = not logged in, nothing to refresh
+  if (config._retried || isNoRefreshPath(config.url) || !sentAuth) throw error
+  config._retried = true
+
+  // Another request already refreshed while this one was on its way
+  const current = getAccessToken()
+  if (current && sentAuth !== `Bearer ${current}`) return api(config)
+
+  // Every 401 that arrives meanwhile waits on this same refresh
+  const refreshing = refreshSession()
+  try {
+    await refreshing
+  } catch {
+    if (reportedRefresh !== refreshing) {
+      reportedRefresh = refreshing
+      sessionExpiredHandler?.()
+    }
+    throw error
+  }
+  return api(config)
+})
 
 let refreshPromise: Promise<string> | null = null
 

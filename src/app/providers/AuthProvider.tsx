@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { getAccessToken, setAccessToken, subscribeAccessToken } from '../../lib/accessToken'
+import { setSessionExpiredHandler } from '../../lib/axios'
+import { notify } from '../../lib/notify'
 import * as authApi from '../../features/auth/api/authApi'
 import type { LoginRequest } from '../../features/auth/types/auth'
 import type { AuthStatus, AuthUser } from '../../types/auth'
@@ -52,6 +54,16 @@ export default function AuthProvider({ children }: AuthProviderProps) {
       active = false
     }
   }, [])
+
+  // Refresh failed mid-session: ProtectedRoute then sends the user to login
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      queryClient.clear()
+      setSession(ANONYMOUS)
+      notify.info('Your session has expired. Please log in again.')
+    })
+    return () => setSessionExpiredHandler(null)
+  }, [queryClient])
 
   const login = useCallback(async (credentials: LoginRequest) => {
     const data = await authApi.login(credentials)
