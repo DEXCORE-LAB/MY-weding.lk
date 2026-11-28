@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ROUTES } from '../../../constants/routes'
@@ -17,22 +17,37 @@ import AuthCard from '../components/AuthCard'
 import { authLinkClasses } from '../components/authLinkClasses'
 import { loginSchema, type LoginFormValues } from '../schemas/loginSchema'
 
+// Register sends { email } in the navigation state (kept out of the URL)
+function emailFromState(state: unknown) {
+  if (typeof state === 'object' && state !== null && 'email' in state) {
+    return typeof state.email === 'string' ? state.email : ''
+  }
+  return ''
+}
+
 // SMW-49
 export default function LoginPage() {
   const { user, login } = useAuth()
   const [searchParams] = useSearchParams()
   const redirect = safeRedirect(searchParams.get('redirect'))
+  const prefilledEmail = emailFromState(useLocation().state)
   const [formError, setFormError] = useState<string | null>(null)
 
   const {
     register,
     handleSubmit,
     setError,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: prefilledEmail, password: '' },
   })
+
+  // Coming from Register: email is filled in, so start on the password
+  useEffect(() => {
+    if (prefilledEmail) setFocus('password')
+  }, [prefilledEmail, setFocus])
 
   // Logged in (also right after a successful submit): go back where they came from,
   // else to their own dashboard. ProtectedRoute bounces a redirect to another role's area
