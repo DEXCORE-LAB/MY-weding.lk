@@ -1,3 +1,11 @@
+import type { Role } from '../types/role'
+
+const DASHBOARDS: Record<Role, string> = {
+  COUPLE: '/couple',
+  VENDOR: '/vendor',
+  ADMIN: '/admin',
+}
+
 // Use ROUTES for all paths and links
 export const ROUTES = {
   // Public
@@ -72,4 +80,9 @@ export const ROUTES = {
   coupleForumThread: (id: string | number) => `/couple/forum/${encodeURIComponent(id)}`,
   coupleGalleryPost: (postId: string | number) =>
     `/couple/gallery/${encodeURIComponent(postId)}`,
+
+  // Login that comes back to `redirect` (a path like /couple/tasks) afterwards
+  loginWithRedirect: (redirect: string) => `/login?${new URLSearchParams({ redirect })}`,
+  // Each role's own dashboard home
+  dashboardFor: (role: Role) => DASHBOARDS[role],
 } as const

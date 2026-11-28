@@ -6,6 +6,8 @@ import Button from '../ui/Button'
 import ButtonLink from '../ui/ButtonLink'
 import ThemeToggle from './ThemeToggle'
 import PageContainer from './PageContainer'
+import UserMenu from './UserMenu'
+import { useAuth } from '../../hooks/useAuth'
 import { cn } from '../../utils/cn'
 
 const NAV_LINKS = [
@@ -24,7 +26,10 @@ const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary'
 
 function AuthButtons({ fullWidth = false }: { fullWidth?: boolean }) {
-  // TODO(M1): show the user menu here when logged in (SMW-49)
+  const { user } = useAuth()
+  // Logged in: name + menu (inline in the mobile panel)
+  if (user) return <UserMenu user={user} inline={fullWidth} />
+
   return (
     <>
       <ButtonLink to={ROUTES.LOGIN} variant="outline" fullWidth={fullWidth}>
