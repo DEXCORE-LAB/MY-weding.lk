@@ -22,7 +22,7 @@ export default function Button({
   children,
   ...props
 }: ButtonProps) {
-  const spinner = <LoaderCircle className="animate-spin" aria-hidden="true" />
+  const spinner = <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />
 
   return (
     <button
