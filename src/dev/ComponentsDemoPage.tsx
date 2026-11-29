@@ -26,6 +26,7 @@ import FormField from '../components/form/FormField'
 import FormError from '../components/form/FormError'
 import FormAlert from '../components/form/FormAlert'
 import Select from '../components/form/Select'
+import Textarea from '../components/form/Textarea'
 import Pagination from '../components/ui/Pagination'
 import Loader from '../components/ui/Loader'
 import Skeleton from '../components/ui/Skeleton'
@@ -705,6 +706,23 @@ export default function ComponentsDemoPage() {
         </div>
         <h3 className="text-h4 text-fg">Required select (React Hook Form + Zod)</h3>
         <SampleSelectForm />
+      </Section>
+
+      <Section title="Textarea + FormField">
+        <div className="grid gap-5 md:grid-cols-2">
+          <FormField label="Plain">
+            <Textarea placeholder="Write your message" />
+          </FormField>
+          <FormField label="With hint" hint="At least 10 characters.">
+            <Textarea placeholder="Write your message" />
+          </FormField>
+          <FormField label="With error" error="Use at least 10 characters">
+            <Textarea defaultValue="Too short" />
+          </FormField>
+          <FormField label="Disabled">
+            <Textarea disabled defaultValue="Can't edit this" />
+          </FormField>
+        </div>
       </Section>
 
       <Section title="FormError + FormAlert">
