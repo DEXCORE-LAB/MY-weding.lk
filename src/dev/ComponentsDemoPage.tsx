@@ -13,6 +13,7 @@ import {
   Search,
   SearchX,
   Send,
+  Sparkles,
   Trash,
 } from 'lucide-react'
 import { ROUTES } from '../constants/routes'
@@ -32,6 +33,7 @@ import Loader from '../components/ui/Loader'
 import Skeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
+import PromoBanner from '../components/ui/PromoBanner'
 import Modal from '../components/ui/Modal'
 import ConfirmModal from '../components/ui/ConfirmModal'
 import { notify } from '../lib/notify'
@@ -806,6 +808,21 @@ export default function ComponentsDemoPage() {
 
       <Section title="ErrorState">
         <ErrorStateDemo />
+      </Section>
+
+      <Section title="PromoBanner">
+        <PromoBanner
+          eyebrow="Wedding gallery"
+          title="Real weddings, real feedback"
+          description="Photos shared by couples who planned on Start My Wedding."
+          action={{ label: 'Share your wedding', to: ROUTES.GALLERY, icon: Sparkles }}
+        />
+        <PromoBanner
+          title="No eyebrow, action without an icon"
+          description="Shorter banner to check the circles and the stacked mobile layout."
+          action={{ label: 'Browse vendors', to: ROUTES.VENDORS }}
+        />
+        <PromoBanner title="Title only, no action" />
       </Section>
 
       <Section title="Modal">
