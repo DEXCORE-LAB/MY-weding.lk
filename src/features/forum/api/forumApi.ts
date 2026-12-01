@@ -1,10 +1,12 @@
-import { AxiosError } from 'axios'
+import { AxiosError, AxiosHeaders } from 'axios'
+import type { ErrorResponse } from '../../../types/api'
 import type { PageResponse } from '../../../types/page'
 import type { ForumPostListParams, ForumPostSummary } from '../types/forum'
 import { MOCK_FORUM_POSTS } from './mockForumPosts'
 
 const MOCK_DELAY_MS = 400
 const MOCK_SLOW_DELAY_MS = 3000
+const MAX_PAGE_SIZE = 50
 
 type MockMode = 'error' | 'empty' | 'slow'
 
@@ -33,6 +35,26 @@ function wait(ms: number, signal?: AbortSignal) {
       },
       { once: true },
     )
+  })
+}
+
+// Same 400 the backend sends for a bad @Min/@Max param
+function validationError(field: string, message: string) {
+  const config = { headers: new AxiosHeaders() }
+  const data: ErrorResponse = {
+    timestamp: new Date().toISOString(),
+    status: 400,
+    error: 'Bad Request',
+    message: 'Validation failed',
+    path: '/api/v1/forum/posts',
+    fieldErrors: [{ field, message }],
+  }
+  return new AxiosError('Request failed with status code 400', AxiosError.ERR_BAD_REQUEST, config, null, {
+    data,
+    status: 400,
+    statusText: 'Bad Request',
+    headers: {},
+    config,
   })
 }
 
@@ -65,6 +87,8 @@ export async function getForumPosts(
 
   // Looks like the server is down
   if (mode === 'error') throw new AxiosError('Network Error', AxiosError.ERR_NETWORK)
+  if (size < 1) throw validationError('size', 'must be greater than or equal to 1')
+  if (size > MAX_PAGE_SIZE) throw validationError('size', 'must be less than or equal to 50')
   if (mode === 'empty') return toPage([], page, size)
 
   const search = q?.trim() ?? ''

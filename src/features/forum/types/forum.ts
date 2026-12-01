@@ -27,5 +27,6 @@ export type ForumPostListParams = {
   q?: string
   // 0-based
   page: number
+  // Max size 50
   size: number
 }
