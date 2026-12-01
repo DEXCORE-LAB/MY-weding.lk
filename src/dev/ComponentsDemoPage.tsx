@@ -823,6 +823,22 @@ export default function ComponentsDemoPage() {
           action={{ label: 'Browse vendors', to: ROUTES.VENDORS }}
         />
         <PromoBanner title="Title only, no action" />
+        {/* Page-header version: a second h1 is fine on this dev page */}
+        <PromoBanner
+          titleAs="h1"
+          eyebrow="Community forum"
+          title="Banner as the page header"
+          description="Renders a header with an h1, and a custom action in actionSlot."
+          actionSlot={
+            <Button
+              variant="secondary"
+              leftIcon={<Plus aria-hidden="true" />}
+              onClick={() => notify.info('Starting discussions is coming soon')}
+            >
+              Start a discussion
+            </Button>
+          }
+        />
       </Section>
 
       <Section title="Modal">

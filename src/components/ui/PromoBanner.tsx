@@ -17,20 +17,24 @@ type PromoBannerProps = {
   action?: PromoBannerAction
   // Your own element instead of action (wins over action)
   actionSlot?: ReactNode
+  // h1 = the banner is the page header (renders a <header>); h2 = side promo (<aside>)
+  titleAs?: 'h1' | 'h2'
   className?: string
 }
 
-// Gradient promo strip (Figma "Page banner"); title is an h2 so the page keeps its own h1.
-// className is for layout only
+// Gradient banner (Figma "Page banner"); className is for layout only
 export default function PromoBanner({
   eyebrow,
   title,
   description,
   action,
   actionSlot,
+  titleAs: Heading = 'h2',
   className,
 }: PromoBannerProps) {
   const titleId = useId()
+  const isPageHeader = Heading === 'h1'
+  const Root = isPageHeader ? 'header' : 'aside'
   const ActionIcon = action?.icon
   const actionContent =
     actionSlot ??
@@ -45,8 +49,8 @@ export default function PromoBanner({
     ))
 
   return (
-    <aside
-      aria-labelledby={titleId}
+    <Root
+      aria-labelledby={isPageHeader ? undefined : titleId}
       className={cn(
         'relative overflow-hidden rounded-card-lg border border-line-subtle bg-linear-to-r from-primary to-secondary p-6 text-on-brand sm:px-10 sm:py-8 lg:px-12 lg:py-10',
         className,
@@ -73,19 +77,20 @@ export default function PromoBanner({
               {eyebrow}
             </p>
           )}
-          <h2 id={titleId} className="text-h2 text-on-brand sm:text-h1">
+          <Heading id={titleId} className="text-h2 text-on-brand sm:text-h1">
             {title}
-          </h2>
+          </Heading>
           {description && <p className="text-body-lg text-on-brand">{description}</p>}
         </div>
 
         {actionContent && (
-          // The button's own focus ring is purple and vanishes on the gradient; add a white one
-          <span className="inline-flex shrink-0 self-start rounded-pill has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-on-brand sm:self-end">
+          // The button's own focus ring is purple and vanishes on the gradient; add a white one.
+          // empty:hidden = an actionSlot that renders nothing leaves no gap
+          <span className="inline-flex shrink-0 self-start rounded-pill empty:hidden has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-on-brand sm:self-end">
             {actionContent}
           </span>
         )}
       </div>
-    </aside>
+    </Root>
   )
 }

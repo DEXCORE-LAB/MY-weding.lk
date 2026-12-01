@@ -1,12 +1,11 @@
 import { useEffect, useRef } from 'react'
-import { MessagesSquare, SearchX, Sparkles } from 'lucide-react'
+import { MessagesSquare, SearchX } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
 import Pagination from '../../../components/ui/Pagination'
 import PromoBanner from '../../../components/ui/PromoBanner'
-import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
 import ForumCategoryFilter from '../components/ForumCategoryFilter'
 import ForumPostCard from '../components/ForumPostCard'
 import ForumPostCardSkeleton from '../components/ForumPostCardSkeleton'
@@ -22,9 +21,8 @@ function resultCount(total: number) {
   return `${total.toLocaleString('en-LK')} ${total === 1 ? 'discussion' : 'discussions'} found`
 }
 
-// Shown at /forum and /couple/forum; links come from useAreaRoutes
+// Shown at /forum and /couple/forum; cards pick the right links themselves
 export default function ForumPage() {
-  const links = useAreaRoutes()
   const { filters, searchDraft, page, setSearch, submitSearch, setCategory, setPage, reset } =
     useForumFilters()
   const posts = useForumPosts({ ...filters, page, size: PAGE_SIZE })
@@ -112,23 +110,13 @@ export default function ForumPage() {
 
   return (
     <PageContainer className="flex flex-col gap-8 py-10">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-h2 text-fg sm:text-h1">Community forum</h1>
-          <p className="max-w-2xl text-body-lg text-fg-secondary">
-            Ask questions, share tips and read honest vendor reviews from couples across Sri Lanka.
-          </p>
-        </div>
-        <div className="shrink-0">
-          <StartDiscussionButton />
-        </div>
-      </header>
-
+      {/* The banner is the page header; vendors and admins get no button */}
       <PromoBanner
-        eyebrow="Wedding gallery"
-        title="Real weddings, real feedback"
-        description="Photos shared by couples who planned on Start My Wedding."
-        action={{ label: 'Share your wedding', to: links.gallery, icon: Sparkles }}
+        titleAs="h1"
+        eyebrow="Community forum"
+        title="Ask, share and review"
+        description="Ask questions, share tips and read honest vendor reviews from couples across Sri Lanka."
+        actionSlot={<StartDiscussionButton variant="secondary" />}
       />
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
