@@ -6,14 +6,17 @@ import type { ButtonVariant } from '../../../components/ui/buttonStyles'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
 import { notify } from '../../../lib/notify'
+import type { Role } from '../../../types/role'
 
 type StartDiscussionButtonProps = {
   // secondary on the banner gradient
   variant?: ButtonVariant
 }
 
-// Sprint 1: display only. Logged out -> login and back here; couples get a toast;
-// vendors and admins don't see it
+// Only these roles can post; any other role doesn't see the button
+const CAN_POST: Role[] = ['COUPLE', 'VENDOR']
+
+// Sprint 1: display only. Logged out -> login and back here; couples and vendors get a toast
 export default function StartDiscussionButton({ variant = 'primary' }: StartDiscussionButtonProps) {
   const { user } = useAuth()
   const location = useLocation()
@@ -31,7 +34,7 @@ export default function StartDiscussionButton({ variant = 'primary' }: StartDisc
     )
   }
 
-  if (user.role !== 'COUPLE') return null
+  if (!CAN_POST.includes(user.role)) return null
 
   return (
     <Button
