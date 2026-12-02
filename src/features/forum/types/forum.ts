@@ -54,3 +54,9 @@ export type ForumCommentListParams = {
   // Max size 50
   size: number
 }
+
+// Router state from a list card to the thread, so "Back to forum" keeps the filters
+export type ForumThreadLinkState = {
+  // e.g. "?category=VENDOR_REVIEWS&page=2"
+  listSearch: string
+}
