@@ -1,9 +1,5 @@
 import type { ForumAuthorRole } from '../types/forum'
-
-const ROLE_LABELS: Record<ForumAuthorRole, string> = {
-  COUPLE: 'Couple',
-  VENDOR: 'Vendor',
-}
+import ForumVendorBadge from './ForumVendorBadge'
 
 // e.g. 28 Nov 2026
 const dateFormat = new Intl.DateTimeFormat('en-LK', {
@@ -33,7 +29,8 @@ type ForumAuthorProps = {
   createdAt: string
 }
 
-// Initials avatar, name, role and date; used on cards, the thread and comments
+// Initials avatar, name and date; vendors (name = business name) also get a badge.
+// Used on cards, the thread and comments
 export default function ForumAuthor({ name, role, createdAt }: ForumAuthorProps) {
   return (
     <div className="flex min-w-0 items-center gap-3">
@@ -44,11 +41,12 @@ export default function ForumAuthor({ name, role, createdAt }: ForumAuthorProps)
         {getInitials(name)}
       </span>
       <div className="min-w-0">
-        <p className="truncate text-body font-medium text-fg">{name}</p>
+        {/* Long names truncate; the badge never shrinks */}
+        <p className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-body font-medium text-fg">{name}</span>
+          {role === 'VENDOR' && <ForumVendorBadge />}
+        </p>
         <p className="text-small text-fg-secondary">
-          {ROLE_LABELS[role]}
-          <span aria-hidden="true"> · </span>
-          <span className="sr-only">, </span>
           <time dateTime={createdAt}>{formatPostDate(createdAt)}</time>
         </p>
       </div>
