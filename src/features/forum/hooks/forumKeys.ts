@@ -1,4 +1,4 @@
-import type { ForumPostListParams } from '../types/forum'
+import type { ForumCommentListParams, ForumPostListParams } from '../types/forum'
 
 // Query keys for the forum
 export const forumKeys = {
@@ -6,4 +6,9 @@ export const forumKeys = {
   lists: () => [...forumKeys.all, 'list'] as const,
   list: ({ category, q, page, size }: ForumPostListParams) =>
     [...forumKeys.lists(), { category, q, page, size }] as const,
+  details: () => [...forumKeys.all, 'detail'] as const,
+  detail: (id: string) => [...forumKeys.details(), id] as const,
+  // Under the thread, so one invalidate refreshes both
+  comments: (id: string, { page, size }: ForumCommentListParams) =>
+    [...forumKeys.detail(id), 'comments', { page, size }] as const,
 }
