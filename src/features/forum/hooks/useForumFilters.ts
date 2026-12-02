@@ -26,7 +26,7 @@ function parseFilters(params: URLSearchParams): ForumFilters {
 }
 
 // URL page is 1-based, the API is 0-based; bad values mean page 1
-function parsePage(params: URLSearchParams) {
+export function parsePage(params: URLSearchParams) {
   const raw = params.get('page') ?? ''
   const page = /^\d+$/.test(raw) ? Number(raw) : 1
   return page >= 1 ? page - 1 : 0

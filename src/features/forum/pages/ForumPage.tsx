@@ -110,7 +110,7 @@ export default function ForumPage() {
 
   return (
     <PageContainer className="flex flex-col gap-8 py-10">
-      {/* The banner is the page header; vendors and admins get no button */}
+      {/* The banner is the page header; only couples and vendors get the button */}
       <PromoBanner
         titleAs="h1"
         eyebrow="Community forum"

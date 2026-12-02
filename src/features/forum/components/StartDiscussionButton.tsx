@@ -6,14 +6,14 @@ import type { ButtonVariant } from '../../../components/ui/buttonStyles'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
 import { notify } from '../../../lib/notify'
+import { canPostInForum } from '../constants/forumPermissions'
 
 type StartDiscussionButtonProps = {
   // secondary on the banner gradient
   variant?: ButtonVariant
 }
 
-// Sprint 1: display only. Logged out -> login and back here; couples get a toast;
-// vendors and admins don't see it
+// Sprint 1: display only. Logged out -> login and back here; couples and vendors get a toast
 export default function StartDiscussionButton({ variant = 'primary' }: StartDiscussionButtonProps) {
   const { user } = useAuth()
   const location = useLocation()
@@ -31,7 +31,8 @@ export default function StartDiscussionButton({ variant = 'primary' }: StartDisc
     )
   }
 
-  if (user.role !== 'COUPLE') return null
+  // Admins (and any other role) don't see it
+  if (!canPostInForum(user.role)) return null
 
   return (
     <Button
