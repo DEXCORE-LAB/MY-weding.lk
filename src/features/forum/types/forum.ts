@@ -3,7 +3,7 @@ import type { ForumCategory } from '../constants/forumCategories'
 // Admins don't post
 export type ForumAuthorRole = 'COUPLE' | 'VENDOR'
 
-// SMW-83 contract, keep in sync with the backend
+// Backend contract (ForumPostSummaryResponse), keep in sync
 export type ForumPostSummary = {
   // Mongo id
   id: string
