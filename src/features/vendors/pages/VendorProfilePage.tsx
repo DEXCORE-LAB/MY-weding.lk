@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { ArrowLeft, MapPin, Star, Store } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import ButtonLink from '../../../components/ui/ButtonLink'
@@ -11,9 +11,11 @@ import { formatPrice } from '../../../utils/formatPrice'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
 import PackageCard from '../components/PackageCard'
 import VendorContactList from '../components/VendorContactList'
+import VendorLocation from '../components/VendorLocation'
 import VendorProfileSkeleton from '../components/VendorProfileSkeleton'
 import { useVendor } from '../hooks/useVendor'
 import type { VendorDetail } from '../types/vendor'
+import { getDirectorySearch } from '../utils/directoryLinkState'
 import { parseVendorId } from '../utils/parseVendorId'
 
 const backLinkClasses = cn(
@@ -100,8 +102,7 @@ function VendorProfile({ vendor }: { vendor: VendorDetail }) {
             <h2 id="vendor-location-heading" className="mb-3 text-h4 text-fg">
               Location
             </h2>
-            {vendor.address && <p className="text-body text-fg">{vendor.address}</p>}
-            <p className="text-body text-fg-secondary">{districtLabel(district)} District</p>
+            <VendorLocation vendor={vendor} />
           </section>
         </div>
       </div>
@@ -115,6 +116,9 @@ export default function VendorProfilePage() {
   const vendorId = parseVendorId(id)
   const links = useAreaRoutes()
   const vendor = useVendor(vendorId)
+  // Filters from the directory when we came from a card, else the plain directory
+  const directorySearch = getDirectorySearch(useLocation().state)
+  const backTo = { pathname: links.vendors, search: directorySearch }
 
   let content
   // A bad id never reaches the API; a 404 means unknown, pending or suspended
@@ -150,7 +154,7 @@ export default function VendorProfilePage() {
 
   return (
     <PageContainer className="flex flex-col gap-6 py-8 sm:py-10">
-      <Link to={links.vendors} className={backLinkClasses}>
+      <Link to={backTo} className={backLinkClasses}>
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to vendors
       </Link>
