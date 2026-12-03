@@ -23,6 +23,17 @@ export type RegisterRequest = {
   phone?: string
 }
 
+// The backend answers 204 whether or not the account exists (SMW-50)
+export type ForgotPasswordRequest = {
+  email: string
+}
+
+// token comes from the email link; 204 logs the user out everywhere (SMW-50)
+export type ResetPasswordRequest = {
+  token: string
+  newPassword: string
+}
+
 // From /auth/me and both register endpoints
 export type UserResponse = {
   id: number

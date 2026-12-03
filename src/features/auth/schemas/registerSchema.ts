@@ -1,9 +1,7 @@
 import { z } from 'zod'
+import { confirmPasswordSchema, newPasswordSchema } from './passwordSchema'
 
 // Rules match the backend RegisterRequest (SMW-52)
-
-// The backend hashes with bcrypt, which only uses the first 72 bytes; é or emoji take 2–4
-const utf8Length = (value: string) => new TextEncoder().encode(value).length
 
 const fields = z.object({
   accountType: z.enum(['COUPLE', 'VENDOR'], { error: 'Choose an account type' }),
@@ -26,17 +24,8 @@ const fields = z.object({
     .refine((value) => value === '' || /^\+?[0-9]{9,15}$/.test(value), {
       error: 'Enter 9–15 digits, optionally starting with +',
     }),
-  // Never trimmed: spaces can be part of a password
-  password: z
-    .string()
-    .min(8, 'Use at least 8 characters')
-    .max(72, 'Use 72 characters or fewer')
-    .regex(/[A-Za-z]/, 'Include at least one letter')
-    .regex(/[0-9]/, 'Include at least one number')
-    .refine((value) => utf8Length(value) <= 72, {
-      error: 'Too long: some characters count double. Use a shorter password.',
-    }),
-  confirmPassword: z.string().min(1, 'Confirm your password'),
+  password: newPasswordSchema,
+  confirmPassword: confirmPasswordSchema,
 })
 
 export const registerSchema = fields.refine((data) => data.password === data.confirmPassword, {
