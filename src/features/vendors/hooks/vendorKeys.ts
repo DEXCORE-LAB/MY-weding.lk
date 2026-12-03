@@ -6,6 +6,10 @@ export const vendorKeys = {
   lists: () => [...vendorKeys.all, 'list'] as const,
   list: (filters: VendorListFilters, page: number, size: number) =>
     [...vendorKeys.lists(), { ...filters, page, size }] as const,
+  details: () => [...vendorKeys.all, 'detail'] as const,
+  detail: (id: number) => [...vendorKeys.details(), id] as const,
+  portfolio: (id: number) => [...vendorKeys.detail(id), 'portfolio'] as const,
+  reviews: (id: number) => [...vendorKeys.detail(id), 'reviews'] as const,
 }
 
 export const categoryKeys = {

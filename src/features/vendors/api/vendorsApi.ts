@@ -1,6 +1,6 @@
 import { api } from '../../../lib/axios'
 import type { PageResponse } from '../../../types/page'
-import type { Category, VendorListFilters, VendorSummary } from '../types/vendor'
+import type { Category, VendorDetail, VendorListFilters, VendorSummary } from '../types/vendor'
 
 export async function getCategories(signal?: AbortSignal) {
   const { data } = await api.get<Category[]>('/categories', { signal })
@@ -22,5 +22,11 @@ export async function getVendors(
   if (filters.maxPrice !== undefined) params.maxPrice = filters.maxPrice
 
   const { data } = await api.get<PageResponse<VendorSummary>>('/vendors', { params, signal })
+  return data
+}
+
+// 404 when the vendor is unknown, pending or suspended
+export async function getVendor(id: number, signal?: AbortSignal) {
+  const { data } = await api.get<VendorDetail>(`/vendors/${id}`, { signal })
   return data
 }

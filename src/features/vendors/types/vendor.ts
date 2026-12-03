@@ -30,7 +30,8 @@ export type VendorSummary = {
   businessName: string
   category: VendorCategory
   district: District
-  shortDescription: string
+  // Null when the vendor has no description
+  shortDescription: string | null
   // Lowest public published package price, null if none
   startingPrice: number | null
   // Always null in Sprint 1
@@ -38,6 +39,69 @@ export type VendorSummary = {
   // From forum reviews later
   averageRating: number | null
   reviewCount: number
+}
+
+// One filled-in package detail; value is always text, read it by dataType
+export type PackageAttribute = {
+  key: string
+  label: string
+  dataType: AttributeDataType
+  unit: string | null
+  value: string
+}
+
+export type VendorPackage = {
+  id: number
+  name: string
+  description: string | null
+  // Total price in LKR
+  price: number
+  // 10–20, set by the vendor
+  advancePercent: number
+  attributes: PackageAttribute[]
+}
+
+// GET /vendors/{id}; only approved vendors and public, published packages
+export type VendorDetail = {
+  id: number
+  businessName: string
+  category: VendorCategory
+  district: District
+  description: string | null
+  address: string | null
+  latitude: number | null
+  longitude: number | null
+  phone: string | null
+  email: string | null
+  websiteUrl: string | null
+  facebookUrl: string | null
+  instagramUrl: string | null
+  startingPrice: number | null
+  // From forum reviews later
+  averageRating: number | null
+  reviewCount: number
+  packages: VendorPackage[]
+}
+
+// Sample data until Sprint 2: best-guess shape, check it when the portfolio API exists
+export type PortfolioItem = {
+  id: number
+  title: string
+  // Null in the sample data (placeholder tile)
+  imageUrl: string | null
+}
+
+// Sample data until Sprint 2: reviews will come from the forum (Member 5); best-guess
+// shape, field names follow forum posts (authorName, createdAt) plus rating
+export type VendorReview = {
+  id: number
+  authorName: string
+  // 1–5
+  rating: number
+  title: string
+  body: string
+  // ISO date-time
+  createdAt: string
 }
 
 export type VendorFilters = {
