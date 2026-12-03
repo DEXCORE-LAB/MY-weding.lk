@@ -30,7 +30,8 @@ export type VendorSummary = {
   businessName: string
   category: VendorCategory
   district: District
-  shortDescription: string
+  // Null when the vendor has no description
+  shortDescription: string | null
   // Lowest public published package price, null if none
   startingPrice: number | null
   // Always null in Sprint 1

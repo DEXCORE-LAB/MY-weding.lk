@@ -39,7 +39,9 @@ export default function VendorCard({ vendor }: VendorCardProps) {
             {districtLabel(district)}
           </span>
         </div>
-        <p className="line-clamp-2 text-small text-fg-secondary">{shortDescription}</p>
+        {shortDescription && (
+          <p className="line-clamp-2 text-small text-fg-secondary">{shortDescription}</p>
+        )}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pt-1">
           {startingPrice !== null ? (
