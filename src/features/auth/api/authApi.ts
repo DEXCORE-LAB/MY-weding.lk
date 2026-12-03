@@ -4,6 +4,7 @@ import type {
   LoginRequest,
   LoginResponse,
   RegisterRequest,
+  ResetPasswordRequest,
   UserResponse,
 } from '../types/auth'
 
@@ -34,6 +35,11 @@ export async function logout() {
 // Always 204, even for unknown emails
 export async function forgotPassword(body: ForgotPasswordRequest) {
   await api.post('/auth/forgot-password', body)
+}
+
+// 204 on success; the backend also revokes every session of that user
+export async function resetPassword(body: ResetPasswordRequest) {
+  await api.post('/auth/reset-password', body)
 }
 
 export async function getMe() {
