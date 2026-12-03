@@ -23,6 +23,11 @@ export type RegisterRequest = {
   phone?: string
 }
 
+// The backend answers 204 whether or not the account exists (SMW-50)
+export type ForgotPasswordRequest = {
+  email: string
+}
+
 // From /auth/me and both register endpoints
 export type UserResponse = {
   id: number

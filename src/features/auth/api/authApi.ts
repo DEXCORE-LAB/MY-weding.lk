@@ -1,5 +1,11 @@
 import { api, refreshSession } from '../../../lib/axios'
-import type { LoginRequest, LoginResponse, RegisterRequest, UserResponse } from '../types/auth'
+import type {
+  ForgotPasswordRequest,
+  LoginRequest,
+  LoginResponse,
+  RegisterRequest,
+  UserResponse,
+} from '../types/auth'
 
 export async function login(body: LoginRequest) {
   const { data } = await api.post<LoginResponse>('/auth/login', body)
@@ -23,6 +29,11 @@ export function refresh() {
 
 export async function logout() {
   await api.post('/auth/logout')
+}
+
+// Always 204, even for unknown emails
+export async function forgotPassword(body: ForgotPasswordRequest) {
+  await api.post('/auth/forgot-password', body)
 }
 
 export async function getMe() {
