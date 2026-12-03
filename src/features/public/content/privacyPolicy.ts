@@ -54,7 +54,7 @@ export const privacyPolicy: LegalDocument = {
       id: 'sharing',
       title: 'Who we share it with',
       paragraphs: [
-        'We do not sell your information. We do not show ads.',
+        'We do not show ads.',
         'We share information only where it is needed to run the platform:',
       ],
       bullets: [
