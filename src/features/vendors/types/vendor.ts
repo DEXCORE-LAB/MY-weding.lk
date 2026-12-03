@@ -40,6 +40,48 @@ export type VendorSummary = {
   reviewCount: number
 }
 
+// One filled-in package detail; value is always text, read it by dataType
+export type PackageAttribute = {
+  key: string
+  label: string
+  dataType: AttributeDataType
+  unit: string | null
+  value: string
+}
+
+export type VendorPackage = {
+  id: number
+  name: string
+  description: string | null
+  // Total price in LKR
+  price: number
+  // 10–20, set by the vendor
+  advancePercent: number
+  attributes: PackageAttribute[]
+}
+
+// GET /vendors/{id}; only approved vendors and public, published packages
+export type VendorDetail = {
+  id: number
+  businessName: string
+  category: VendorCategory
+  district: District
+  description: string | null
+  address: string | null
+  latitude: number | null
+  longitude: number | null
+  phone: string | null
+  email: string | null
+  websiteUrl: string | null
+  facebookUrl: string | null
+  instagramUrl: string | null
+  startingPrice: number | null
+  // From forum reviews later
+  averageRating: number | null
+  reviewCount: number
+  packages: VendorPackage[]
+}
+
 export type VendorFilters = {
   // Category code, e.g. WEDDING_ASTROLOGER
   category?: string
