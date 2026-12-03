@@ -1,9 +1,10 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { Image, MapPin, Star } from 'lucide-react'
 import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
 import { districtLabel } from '../../../constants/districts'
 import { formatPrice } from '../../../utils/formatPrice'
 import type { VendorSummary } from '../types/vendor'
+import { directoryLinkState } from '../utils/directoryLinkState'
 
 type VendorCardProps = {
   vendor: VendorSummary
@@ -11,12 +12,15 @@ type VendorCardProps = {
 
 export default function VendorCard({ vendor }: VendorCardProps) {
   const links = useAreaRoutes()
+  const { search } = useLocation()
   const { businessName, category, district, shortDescription, startingPrice } = vendor
   const { coverImageUrl, averageRating, reviewCount } = vendor
 
   return (
     <Link
       to={links.vendorDetail(vendor.id)}
+      // The directory's current filters and page, for the profile's back link
+      state={directoryLinkState(search)}
       className="flex h-full flex-col overflow-hidden rounded-card-sm border border-line-subtle bg-surface transition hover:border-line-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
     >
       <div className="aspect-video bg-subtle">
