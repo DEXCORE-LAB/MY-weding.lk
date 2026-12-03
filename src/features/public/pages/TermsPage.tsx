@@ -1,9 +1,7 @@
-// Placeholder — Member 4 (M4-4)
+import LegalPage from '../components/LegalPage'
+import { termsOfUse } from '../content/termsOfUse'
+
+// SMW-69
 export default function TermsPage() {
-  return (
-    <section className="p-8">
-      <h1 className="text-h2 font-semibold text-fg">Terms and Conditions</h1>
-      <p className="mt-2 text-fg-secondary">Coming soon</p>
-    </section>
-  )
+  return <LegalPage content={termsOfUse} />
 }
