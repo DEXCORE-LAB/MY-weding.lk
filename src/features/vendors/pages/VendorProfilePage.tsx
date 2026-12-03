@@ -10,6 +10,8 @@ import { cn } from '../../../utils/cn'
 import { formatPrice } from '../../../utils/formatPrice'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
 import PackageCard from '../components/PackageCard'
+import PortfolioSection from '../components/PortfolioSection'
+import ReviewsSection from '../components/ReviewsSection'
 import VendorContactList from '../components/VendorContactList'
 import VendorLocation from '../components/VendorLocation'
 import VendorProfileSkeleton from '../components/VendorProfileSkeleton'
@@ -88,6 +90,9 @@ function VendorProfile({ vendor }: { vendor: VendorDetail }) {
               </p>
             )}
           </section>
+
+          <PortfolioSection vendorId={vendor.id} />
+          <ReviewsSection vendorId={vendor.id} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">

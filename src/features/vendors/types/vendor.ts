@@ -83,6 +83,27 @@ export type VendorDetail = {
   packages: VendorPackage[]
 }
 
+// Sample data until Sprint 2: best-guess shape, check it when the portfolio API exists
+export type PortfolioItem = {
+  id: number
+  title: string
+  // Null in the sample data (placeholder tile)
+  imageUrl: string | null
+}
+
+// Sample data until Sprint 2: reviews will come from the forum (Member 5); best-guess
+// shape, field names follow forum posts (authorName, createdAt) plus rating
+export type VendorReview = {
+  id: number
+  authorName: string
+  // 1–5
+  rating: number
+  title: string
+  body: string
+  // ISO date-time
+  createdAt: string
+}
+
 export type VendorFilters = {
   // Category code, e.g. WEDDING_ASTROLOGER
   category?: string
