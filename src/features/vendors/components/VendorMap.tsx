@@ -27,6 +27,10 @@ const markerIcon = L.icon({
 const ZOOM = 15
 
 export default function VendorMap({ latitude, longitude, businessName }: VendorMapProps) {
+  // On touch screens one finger should scroll the page, not move the map (+/- still zoom).
+  // Leaflet reads this only when the map is created, so no need to watch it
+  const isTouchScreen = window.matchMedia('(pointer: coarse)').matches
+
   // MapContainer doesn't pass aria props to its div, so set them on the Leaflet container
   const labelMap = (map: L.Map | null) => {
     const container = map?.getContainer()
@@ -43,6 +47,7 @@ export default function VendorMap({ latitude, longitude, businessName }: VendorM
         zoom={ZOOM}
         // Page scrolling shouldn't zoom the map; buttons and pinch still do
         scrollWheelZoom={false}
+        dragging={!isTouchScreen}
         className="h-56 w-full sm:h-64"
       >
         <TileLayer
