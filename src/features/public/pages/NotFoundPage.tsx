@@ -8,6 +8,8 @@ import { ROUTES } from '../../../constants/routes'
 export default function NotFoundPage() {
   return (
     <PageContainer className="py-10">
+      {/* React 19 moves this into <head>; removed again when the page unmounts */}
+      <title>Page not found – Start My Wedding</title>
       <div className="mx-auto flex max-w-md flex-col items-center gap-6 py-8 text-center sm:py-16">
         <span className="flex size-16 items-center justify-center rounded-pill bg-soft text-fg-secondary">
           <Compass className="size-8" aria-hidden="true" />
