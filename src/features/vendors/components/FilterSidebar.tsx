@@ -43,7 +43,7 @@ export default function FilterSidebar({
   const { minPrice, maxPrice } = value
   const rangeError =
     minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice
-      ? 'Max must be more than min'
+      ? "Max is lower than min, so it's ignored."
       : undefined
 
   return (
