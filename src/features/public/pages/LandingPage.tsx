@@ -1,9 +1,22 @@
-// Placeholder — Member 3 (M3-4)
+import LandingBenefits from '../components/LandingBenefits'
+import LandingCallToAction from '../components/LandingCallToAction'
+import LandingFaq from '../components/LandingFaq'
+import LandingGalleryTeaser from '../components/LandingGalleryTeaser'
+import LandingHero from '../components/LandingHero'
+import LandingHowItWorks from '../components/LandingHowItWorks'
+import LandingVendors from '../components/LandingVendors'
+
+// SMW-63
 export default function LandingPage() {
   return (
-    <section className="p-8">
-      <h1 className="text-h2 font-semibold text-fg">Landing Page</h1>
-      <p className="mt-2 text-fg-secondary">Coming soon</p>
-    </section>
+    <>
+      <LandingHero />
+      <LandingBenefits />
+      <LandingVendors />
+      <LandingHowItWorks />
+      <LandingGalleryTeaser />
+      <LandingFaq />
+      <LandingCallToAction />
+    </>
   )
 }
