@@ -1,4 +1,6 @@
 import LandingBenefits from '../components/LandingBenefits'
+import LandingCallToAction from '../components/LandingCallToAction'
+import LandingFaq from '../components/LandingFaq'
 import LandingGalleryTeaser from '../components/LandingGalleryTeaser'
 import LandingHero from '../components/LandingHero'
 import LandingHowItWorks from '../components/LandingHowItWorks'
@@ -13,6 +15,8 @@ export default function LandingPage() {
       <LandingVendors />
       <LandingHowItWorks />
       <LandingGalleryTeaser />
+      <LandingFaq />
+      <LandingCallToAction />
     </>
   )
 }
