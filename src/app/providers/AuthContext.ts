@@ -10,6 +10,8 @@ export type AuthContextValue = {
   login: (credentials: LoginRequest) => Promise<AuthUser>
   // Always ends logged out, even if the request fails
   logout: () => Promise<void>
+  // Re-reads the user from /auth/me (e.g. after verifying the email). Never throws
+  refreshUser: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

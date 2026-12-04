@@ -1,5 +1,4 @@
 import type { Role } from '../../../types/role'
-import type { AuthUser } from '../../../types/auth'
 
 // Matches the backend auth DTOs (SMW-52)
 
@@ -8,10 +7,18 @@ export type LoginRequest = {
   password: string
 }
 
+// No emailVerified here, the backend leaves it out of the login response
+export type LoggedInUser = {
+  id: number
+  email: string
+  role: Role
+  fullName: string
+}
+
 export type LoginResponse = {
   accessToken: string
   expiresIn: number
-  user: AuthUser
+  user: LoggedInUser
 }
 
 // Same body for couple and vendor; the role comes from the URL
@@ -32,6 +39,11 @@ export type ForgotPasswordRequest = {
 export type ResetPasswordRequest = {
   token: string
   newPassword: string
+}
+
+// token comes from the verification email; 204 also when already verified (SMW-51)
+export type VerifyEmailRequest = {
+  token: string
 }
 
 // From /auth/me and both register endpoints

@@ -4,7 +4,7 @@ import { getAccessToken, setAccessToken, subscribeAccessToken } from '../../lib/
 import { setSessionExpiredHandler } from '../../lib/axios'
 import { notify } from '../../lib/notify'
 import * as authApi from '../../features/auth/api/authApi'
-import type { LoginRequest } from '../../features/auth/types/auth'
+import type { LoginRequest, UserResponse } from '../../features/auth/types/auth'
 import type { AuthStatus, AuthUser } from '../../types/auth'
 import Loader from '../../components/ui/Loader'
 import { AuthContext, type AuthContextValue } from './AuthContext'
@@ -16,6 +16,10 @@ type Session = {
 
 const ANONYMOUS: Session = { status: 'anonymous', user: null }
 
+function toAuthUser({ id, email, role, fullName, emailVerified }: UserResponse): AuthUser {
+  return { id, email, role, fullName, emailVerified }
+}
+
 let restoring: Promise<AuthUser | null> | null = null
 
 // Uses the refresh cookie to log back in after a reload; null = not logged in.
@@ -24,7 +28,7 @@ function restoreSession() {
   restoring ??= authApi
     .refresh()
     .then(() => authApi.getMe())
-    .then(({ id, email, role, fullName }): AuthUser => ({ id, email, role, fullName }))
+    .then(toAuthUser)
     .catch(() => {
       setAccessToken(null)
       return null
@@ -68,8 +72,30 @@ export default function AuthProvider({ children }: AuthProviderProps) {
   const login = useCallback(async (credentials: LoginRequest) => {
     const data = await authApi.login(credentials)
     setAccessToken(data.accessToken)
-    setSession({ status: 'authenticated', user: data.user })
-    return data.user
+    // Login doesn't send emailVerified, so ask /me. If that fails, stay logged in
+    // with null (unknown) so the verify banner stays hidden
+    const me = await authApi.getMe().catch(() => null)
+    const user: AuthUser = {
+      ...data.user,
+      emailVerified: me?.id === data.user.id ? me.emailVerified : null,
+    }
+    setSession({ status: 'authenticated', user })
+    return user
+  }, [])
+
+  const refreshUser = useCallback(async () => {
+    if (!getAccessToken()) return
+    let me: UserResponse
+    try {
+      me = await authApi.getMe()
+    } catch {
+      // Keep the current user; a dead session is handled by the 401 interceptor
+      return
+    }
+    // Skip it if the user logged out or switched account while we waited
+    setSession((prev) =>
+      prev.user?.id === me.id ? { status: 'authenticated', user: toAuthUser(me) } : prev,
+    )
   }, [])
 
   const logout = useCallback(async () => {
@@ -85,8 +111,8 @@ export default function AuthProvider({ children }: AuthProviderProps) {
   }, [queryClient])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ ...session, accessToken, login, logout }),
-    [session, accessToken, login, logout],
+    () => ({ ...session, accessToken, login, logout, refreshUser }),
+    [session, accessToken, login, logout, refreshUser],
   )
 
   // Wait for the refresh check so pages and the navbar don't flash the logged-out view

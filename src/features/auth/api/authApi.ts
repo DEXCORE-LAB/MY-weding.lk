@@ -6,6 +6,7 @@ import type {
   RegisterRequest,
   ResetPasswordRequest,
   UserResponse,
+  VerifyEmailRequest,
 } from '../types/auth'
 
 export async function login(body: LoginRequest) {
@@ -40,6 +41,16 @@ export async function forgotPassword(body: ForgotPasswordRequest) {
 // 204 on success; the backend also revokes every session of that user
 export async function resetPassword(body: ResetPasswordRequest) {
   await api.post('/auth/reset-password', body)
+}
+
+// 204 on success or if already verified; 400 for a bad, used or expired link
+export async function verifyEmail(body: VerifyEmailRequest) {
+  await api.post('/auth/verify-email', body)
+}
+
+// Needs login. Emails a new link and kills the older ones (nothing sent if verified)
+export async function resendVerification() {
+  await api.post('/auth/resend-verification')
 }
 
 export async function getMe() {
