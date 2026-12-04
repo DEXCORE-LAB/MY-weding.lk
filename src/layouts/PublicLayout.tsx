@@ -2,6 +2,7 @@ import { useRef, type MouseEvent } from 'react'
 import { Outlet } from 'react-router'
 import Navbar from '../components/layout/Navbar'
 import Footer from '../components/layout/Footer'
+import EmailVerificationBanner from '../components/layout/EmailVerificationBanner'
 
 export default function PublicLayout() {
   const mainRef = useRef<HTMLElement>(null)
@@ -25,6 +26,7 @@ export default function PublicLayout() {
         Skip to main content
       </a>
       <Navbar />
+      <EmailVerificationBanner />
       {/* tabIndex -1 so the skip link can move focus here; scroll-mt clears the sticky navbar */}
       <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-1 scroll-mt-16 outline-none">
         <Outlet />
