@@ -1,7 +1,7 @@
-import { ArrowRight } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import ButtonLink from '../../../components/ui/ButtonLink'
 import { ROUTES } from '../../../constants/routes'
+import GetStartedLink from './GetStartedLink'
 
 export default function LandingHero() {
   return (
@@ -26,9 +26,7 @@ export default function LandingHero() {
             one place.
           </p>
           <div className="mt-2 flex flex-wrap gap-3">
-            <ButtonLink to={ROUTES.REGISTER} variant="gradient" leftIcon={<ArrowRight />}>
-              Get started
-            </ButtonLink>
+            <GetStartedLink>Get started</GetStartedLink>
             <ButtonLink to={ROUTES.VENDORS} variant="outline">
               Browse vendors
             </ButtonLink>
