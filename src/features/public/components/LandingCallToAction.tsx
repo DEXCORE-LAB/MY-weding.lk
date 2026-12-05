@@ -1,7 +1,5 @@
-import { ArrowRight } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
-import ButtonLink from '../../../components/ui/ButtonLink'
-import { ROUTES } from '../../../constants/routes'
+import GetStartedLink from './GetStartedLink'
 
 // Not PromoBanner: a gradient button on its gradient background is hard to see
 export default function LandingCallToAction() {
@@ -19,14 +17,7 @@ export default function LandingCallToAction() {
             Find your vendors, keep your budget on track and manage guests, invitations and
             RSVPs, one calm step at a time.
           </p>
-          <ButtonLink
-            to={ROUTES.REGISTER}
-            variant="gradient"
-            leftIcon={<ArrowRight />}
-            className="mt-2"
-          >
-            Create your account
-          </ButtonLink>
+          <GetStartedLink className="mt-2">Create your account</GetStartedLink>
         </div>
       </PageContainer>
     </section>

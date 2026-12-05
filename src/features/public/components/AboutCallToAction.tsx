@@ -1,8 +1,15 @@
-import { ArrowRight } from 'lucide-react'
-import ButtonLink from '../../../components/ui/ButtonLink'
-import { ROUTES } from '../../../constants/routes'
+import { useAuth } from '../../../hooks/useAuth'
+import GetStartedLink from './GetStartedLink'
+
+const SUBTITLE = {
+  loggedOut: 'Create a free account and meet vendors who fit your story.',
+  loggedIn: 'Pick up where you left off in your dashboard.',
+}
 
 export default function AboutCallToAction() {
+  // Same check as GetStartedLink: logged-in text only once there is a user
+  const { user } = useAuth()
+
   return (
     <section
       aria-labelledby="about-cta-title"
@@ -13,17 +20,10 @@ export default function AboutCallToAction() {
           Ready to plan your big day?
         </h2>
         <p className="text-body text-fg-secondary">
-          Create a free account and meet vendors who fit your story.
+          {user ? SUBTITLE.loggedIn : SUBTITLE.loggedOut}
         </p>
       </div>
-      <ButtonLink
-        to={ROUTES.REGISTER}
-        variant="gradient"
-        leftIcon={<ArrowRight />}
-        className="shrink-0"
-      >
-        Get started
-      </ButtonLink>
+      <GetStartedLink className="shrink-0">Get started</GetStartedLink>
     </section>
   )
 }
