@@ -15,7 +15,7 @@ const NAV_LINKS = [
   { to: ROUTES.VENDORS, label: 'Vendors' },
   { to: ROUTES.GALLERY, label: 'Gallery' },
   { to: ROUTES.FORUM, label: 'Forum' },
-  { to: ROUTES.ABOUT, label: 'About' },
+  { to: ROUTES.ABOUT, label: 'About us' },
   { to: ROUTES.CONTACT, label: 'Contact' },
 ]
 

@@ -17,7 +17,7 @@ const LINK_GROUPS = [
   {
     title: 'Company',
     links: [
-      { to: ROUTES.ABOUT, label: 'About' },
+      { to: ROUTES.ABOUT, label: 'About us' },
       { to: ROUTES.CONTACT, label: 'Contact' },
     ],
   },

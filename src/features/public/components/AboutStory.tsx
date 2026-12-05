@@ -10,10 +10,12 @@ export default function AboutStory() {
         <h2 id="about-story-title" className="text-h2 text-fg">
           Our story
         </h2>
-        {/* TODO(M3): placeholder copy, waiting for the PM */}
         <p className="text-body-lg text-fg-secondary">
-          We started Start My Wedding after planning our own families' celebrations and seeing
-          how much time went into phone calls, spreadsheets and unanswered messages.
+          Start My Wedding began as a university project by five students who saw how stressful
+          wedding planning in Sri Lanka can be: calling vendor after vendor, tracking budgets in
+          notebooks, and chasing guest lists across WhatsApp groups. We wanted one place where
+          couples can find trusted vendors, plan every detail and stay on budget, and where
+          vendors can reach the couples looking for them.
         </p>
         <p className="text-body-lg text-fg-secondary">
           Today couples can compare verified vendors, chat, agree on custom offers and pay
