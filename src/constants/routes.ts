@@ -25,6 +25,8 @@ export const ROUTES = {
   // Auth
   LOGIN: '/login',
   REGISTER: '/register',
+  REGISTER_COUPLE: '/register/couple',
+  REGISTER_VENDOR: '/register/vendor',
   FORGOT_PASSWORD: '/forgot-password',
   RESET_PASSWORD: '/reset-password',
   VERIFY_EMAIL: '/verify-email',
