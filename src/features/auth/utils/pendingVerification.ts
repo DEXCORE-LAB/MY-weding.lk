@@ -52,10 +52,13 @@ export function savePendingVerification(email: string, accountType: AccountType)
   write({ email, accountType, resendAvailableAt: Date.now() + RESEND_COOLDOWN_SECONDS * 1000 })
 }
 
-// After a resend (cooldown from now) or a 429 (cooldown from Retry-After)
-export function setResendAvailableIn(seconds: number) {
+// After a resend (cooldown from now) or a 429 (cooldown from Retry-After). Only for the
+// stored email, so a resend for someone else never moves this countdown
+export function setResendAvailableIn(email: string, seconds: number) {
   const pending = getPendingVerification()
-  if (pending) write({ ...pending, resendAvailableAt: Date.now() + seconds * 1000 })
+  if (pending?.email === email) {
+    write({ ...pending, resendAvailableAt: Date.now() + seconds * 1000 })
+  }
 }
 
 export function clearPendingVerification() {
