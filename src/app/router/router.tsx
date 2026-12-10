@@ -33,6 +33,7 @@ import ForgotPasswordPage from '../../features/auth/pages/ForgotPasswordPage'
 import ResetPasswordPage from '../../features/auth/pages/ResetPasswordPage'
 import VerifyEmailPage from '../../features/auth/pages/VerifyEmailPage'
 import VendorApplicationPage from '../../features/auth/pages/VendorApplicationPage'
+import AuthPageBackground from '../../features/auth/components/AuthPageBackground'
 
 // Couple pages
 import CoupleOverviewPage from '../../features/tasks/pages/CoupleOverviewPage'
@@ -91,8 +92,19 @@ const appRoutes: RouteObject[] = [
       { path: ROUTES.GALLERY_POST, element: <GalleryPostPage /> },
       { path: ROUTES.FORUM, element: <ForumPage /> },
       { path: ROUTES.FORUM_THREAD, element: <ForumThreadPage /> },
-      // Role chooser uses the public layout; the forms stay on AuthLayout (SMW-92)
-      { path: ROUTES.REGISTER, element: <RegisterChooserPage /> },
+      // Sign-up flow: public layout on a white page (SMW-92/93). Each page sends
+      // logged-in users to their dashboard itself
+      {
+        element: <AuthPageBackground />,
+        children: [
+          { path: ROUTES.REGISTER, element: <RegisterChooserPage /> },
+          // Role comes from the route, not from the form
+          { path: ROUTES.REGISTER_COUPLE, element: <RegisterPage accountType="COUPLE" /> },
+          { path: ROUTES.REGISTER_VENDOR, element: <RegisterPage accountType="VENDOR" /> },
+          { path: ROUTES.REGISTER_VENDOR_APPLICATION, element: <VendorApplicationPage /> },
+          { path: ROUTES.VERIFY_EMAIL, element: <VerifyEmailPage /> },
+        ],
+      },
       // TODO(M1): add * inside each dashboard layout once sidebars exist
       { path: ROUTES.NOT_FOUND, element: <NotFoundPage /> },
     ],
@@ -102,13 +114,8 @@ const appRoutes: RouteObject[] = [
     element: <AuthLayout />,
     children: [
       { path: ROUTES.LOGIN, element: <LoginPage /> },
-      // Role comes from the route, not from the form
-      { path: ROUTES.REGISTER_COUPLE, element: <RegisterPage accountType="COUPLE" /> },
-      { path: ROUTES.REGISTER_VENDOR, element: <RegisterPage accountType="VENDOR" /> },
-      { path: ROUTES.REGISTER_VENDOR_APPLICATION, element: <VendorApplicationPage /> },
       { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
       { path: ROUTES.RESET_PASSWORD, element: <ResetPasswordPage /> },
-      { path: ROUTES.VERIFY_EMAIL, element: <VerifyEmailPage /> },
     ],
   },
 
