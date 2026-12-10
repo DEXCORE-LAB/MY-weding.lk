@@ -90,6 +90,8 @@ const appRoutes: RouteObject[] = [
       { path: ROUTES.GALLERY_POST, element: <GalleryPostPage /> },
       { path: ROUTES.FORUM, element: <ForumPage /> },
       { path: ROUTES.FORUM_THREAD, element: <ForumThreadPage /> },
+      // Role chooser uses the public layout; the forms stay on AuthLayout (SMW-92)
+      { path: ROUTES.REGISTER, element: <RegisterChooserPage /> },
       // TODO(M1): add * inside each dashboard layout once sidebars exist
       { path: ROUTES.NOT_FOUND, element: <NotFoundPage /> },
     ],
@@ -99,7 +101,6 @@ const appRoutes: RouteObject[] = [
     element: <AuthLayout />,
     children: [
       { path: ROUTES.LOGIN, element: <LoginPage /> },
-      { path: ROUTES.REGISTER, element: <RegisterChooserPage /> },
       // Role comes from the route, not from the form
       { path: ROUTES.REGISTER_COUPLE, element: <RegisterPage accountType="COUPLE" /> },
       { path: ROUTES.REGISTER_VENDOR, element: <RegisterPage accountType="VENDOR" /> },
