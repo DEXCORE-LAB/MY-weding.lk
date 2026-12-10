@@ -44,10 +44,31 @@ export type ResetPasswordRequest = {
   newPassword: string
 }
 
-// token comes from the verification email; 204 also when already verified (SMW-51)
+// The email the code went to + the 6-digit code (a string: leading zeros count) (SMW-93)
 export type VerifyEmailRequest = {
-  token: string
+  email: string
+  code: string
 }
+
+// 200 from /auth/verify-email for a vendor only; expiresIn is in seconds.
+// The token goes to POST /vendor-applications as X-Vendor-Application-Token (SMW-97)
+export type VerifyEmailResponse = {
+  applicationToken: string
+  expiresIn: number
+}
+
+// Public, so it's the email, not the session. Always 204 (also for unknown emails)
+export type ResendVerificationRequest = {
+  email: string
+}
+
+// Where a vendor is in sign-up (SMW-90); null for couples and admins
+export type VendorAccountStatus =
+  | 'EMAIL_NOT_VERIFIED'
+  | 'APPLICATION_NOT_SUBMITTED'
+  | 'PENDING_REVIEW'
+  | 'APPROVED'
+  | 'REJECTED'
 
 // From /auth/me and both register endpoints
 export type UserResponse = {
@@ -59,4 +80,5 @@ export type UserResponse = {
   status: 'ACTIVE' | 'DISABLED'
   emailVerified: boolean
   createdAt: string
+  vendorStatus: VendorAccountStatus | null
 }

@@ -11,6 +11,7 @@ import PageContainer from './PageContainer'
 let dismissedUser: AuthUser | null = null
 
 // SMW-51. Reminder for logged-in users who haven't verified their email yet
+// TODO(M1): "Enter code" link to the code page comes in SMW-93 step 6
 export default function EmailVerificationBanner() {
   const { user } = useAuth()
   const { resend, isSending } = useResendVerification()
@@ -31,12 +32,12 @@ export default function EmailVerificationBanner() {
       <PageContainer className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2">
         <MailWarning className="size-5 shrink-0 text-warning" aria-hidden="true" />
         <p className="min-w-0 flex-1 text-body text-fg">
-          <span className="font-semibold">Please verify your email.</span> We sent a link to{' '}
+          <span className="font-semibold">Please verify your email.</span> We sent a code to{' '}
           <span className="font-medium break-all">{user.email}</span>.
         </p>
         <div className="flex items-center gap-2">
-          <Button variant="outline" isLoading={isSending} onClick={resend}>
-            Resend email
+          <Button variant="outline" isLoading={isSending} onClick={() => void resend(user.email)}>
+            Resend code
           </Button>
           <Button iconOnly variant="secondary" aria-label="Dismiss reminder" onClick={dismiss}>
             <X aria-hidden="true" />
