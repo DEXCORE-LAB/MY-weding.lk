@@ -30,9 +30,13 @@ const LINK_GROUPS = [
   },
 ]
 
+// Purple footer in light mode, dark in dark mode: light text and a white focus ring in both
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-brand'
+
 const linkClasses = cn(
-  'inline-flex items-center gap-1.5 text-body text-fg-secondary underline-offset-4 transition hover:text-fg hover:underline',
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary',
+  'inline-flex items-center gap-1.5 text-body text-on-brand-soft underline-offset-4 transition hover:text-on-brand hover:underline',
+  focusRing,
   '[&_svg]:size-3.5 [&_svg]:shrink-0',
 )
 
@@ -40,16 +44,19 @@ export default function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="border-t border-line-subtle bg-surface">
+    <footer className="bg-primary dark:border-t dark:border-line-subtle dark:bg-surface">
       <PageContainer className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-5">
         <div className="flex flex-col gap-4 sm:col-span-2">
           <Link
             to={ROUTES.HOME}
-            className="self-start font-script text-h1 font-normal leading-none text-fg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+            className={cn(
+              'self-start font-script text-h1 font-normal leading-none text-on-brand',
+              focusRing,
+            )}
           >
             Start My Wedding
           </Link>
-          <p className="max-w-sm text-body text-fg">
+          <p className="max-w-sm text-body text-on-brand-soft">
             Plan your Sri Lankan wedding in one place. Find trusted vendors, keep track of tasks
             and budget, and share the day with your guests.
           </p>
@@ -78,7 +85,7 @@ export default function Footer() {
         <nav aria-label="Footer" className="grid gap-8 sm:col-span-2 sm:grid-cols-3 lg:col-span-3">
           {LINK_GROUPS.map((group) => (
             <div key={group.title} className="flex flex-col gap-3">
-              <h2 className="text-label uppercase text-fg">{group.title}</h2>
+              <h2 className="text-label uppercase text-on-brand">{group.title}</h2>
               <ul className="flex flex-col gap-2">
                 {group.links.map((link) => (
                   <li key={link.to}>
@@ -93,9 +100,9 @@ export default function Footer() {
         </nav>
       </PageContainer>
 
-      <div className="border-t border-line-subtle">
+      <div className="border-t border-on-brand/20 dark:border-line-subtle">
         <PageContainer className="py-4">
-          <p className="text-small text-fg-secondary">
+          <p className="text-small text-on-brand-soft">
             © {year} Start My Wedding. All rights reserved.
           </p>
         </PageContainer>
