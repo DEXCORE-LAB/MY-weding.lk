@@ -17,8 +17,7 @@ import AuthCard from '../components/AuthCard'
 import { authLinkClasses } from '../components/authLinkClasses'
 import { loginSchema, type LoginFormValues } from '../schemas/loginSchema'
 
-// Register / the code page send { email, emailVerified? } in the navigation state
-// (kept out of the URL)
+// The code page sends { email, emailVerified } in the navigation state (kept out of the URL)
 function readLoginState(state: unknown) {
   if (typeof state !== 'object' || state === null) return { email: '', emailVerified: false }
   return {
@@ -46,7 +45,7 @@ export default function LoginPage() {
     defaultValues: { email: prefilledEmail, password: '' },
   })
 
-  // Coming from Register: email is filled in, so start on the password
+  // Coming from the code page: email is filled in, so start on the password
   useEffect(() => {
     if (prefilledEmail) setFocus('password')
   }, [prefilledEmail, setFocus])
