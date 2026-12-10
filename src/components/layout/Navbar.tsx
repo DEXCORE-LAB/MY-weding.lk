@@ -25,6 +25,9 @@ const DESKTOP_QUERY = '(min-width: 48rem)'
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary'
 
+// Nav text links: underline on hover and keyboard focus (next to the focus ring)
+const linkUnderline = 'underline-offset-4 hover:underline focus-visible:underline'
+
 function AuthButtons({ fullWidth = false }: { fullWidth?: boolean }) {
   const { user } = useAuth()
   // Logged in: name + menu (inline in the mobile panel)
@@ -98,7 +101,7 @@ export default function Navbar() {
       <PageContainer className="flex h-16 items-center justify-between gap-4">
         <Link
           to={ROUTES.HOME}
-          className={cn('font-script text-h1 font-normal leading-none text-fg-secondary', focusRing)}
+          className={cn('font-script text-h1 font-normal leading-none text-fg-accent', focusRing)}
         >
           Start My Wedding
         </Link>
@@ -114,9 +117,10 @@ export default function Navbar() {
                     cn(
                       'block border-b-2 py-1 text-body font-medium transition',
                       focusRing,
+                      // Underline only on the other links: the active one already has its bar
                       isActive
                         ? 'border-line-secondary text-fg'
-                        : 'border-transparent text-fg-secondary hover:text-fg',
+                        : cn('border-transparent text-fg-brand hover:text-fg', linkUnderline),
                     )
                   }
                 >
@@ -175,7 +179,10 @@ export default function Navbar() {
                       focusRing,
                       isActive
                         ? 'border-line-secondary bg-subtle font-semibold text-fg'
-                        : 'border-transparent text-fg-secondary hover:bg-subtle hover:text-fg',
+                        : cn(
+                            'border-transparent text-fg-brand hover:bg-subtle hover:text-fg',
+                            linkUnderline,
+                          ),
                     )
                   }
                 >

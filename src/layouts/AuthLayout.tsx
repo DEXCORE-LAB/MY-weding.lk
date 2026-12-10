@@ -10,7 +10,7 @@ export default function AuthLayout() {
       <PageContainer as="header" className="flex h-16 items-center justify-between gap-4">
         <Link
           to={ROUTES.HOME}
-          className="font-script text-h1 font-normal leading-none text-fg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+          className="font-script text-h1 font-normal leading-none text-fg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
         >
           Start My Wedding
         </Link>
