@@ -6,6 +6,7 @@ const SKIP = new Set<string>([
   ROUTES.REGISTER,
   ROUTES.REGISTER_COUPLE,
   ROUTES.REGISTER_VENDOR,
+  ROUTES.REGISTER_VENDOR_APPLICATION,
 ])
 
 // Returns the path if it's on this site, else null. Stops ?redirect=//evil.com style

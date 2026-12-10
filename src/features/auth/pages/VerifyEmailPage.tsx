@@ -1,166 +1,189 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ArrowLeft, MailCheck } from 'lucide-react'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
-import { getErrorMessage } from '../../../utils/getErrorMessage'
-import { getErrorStatus } from '../../../utils/getErrorStatus'
-import Button from '../../../components/ui/Button'
+import { notify } from '../../../lib/notify'
 import ButtonLink from '../../../components/ui/ButtonLink'
-import Loader from '../../../components/ui/Loader'
+import Button from '../../../components/ui/Button'
 import FormAlert from '../../../components/form/FormAlert'
-import AuthCard from '../components/AuthCard'
+import AuthSplitCard from '../components/AuthSplitCard'
+import VerifyCodeForm from '../components/VerifyCodeForm'
+import VerifyEmailAddressForm from '../components/VerifyEmailAddressForm'
 import { authLinkClasses } from '../components/authLinkClasses'
-import { verifyEmail } from '../api/authApi'
-import { useResendVerification } from '../hooks/useResendVerification'
+import type { AccountType, VerifyEmailResponse } from '../types/auth'
+import { clearPendingVerification, getPendingVerification } from '../utils/pendingVerification'
+import { saveVendorApplicationToken } from '../utils/vendorApplicationToken'
+import couplePhoto from '../../../assets/auth/verify-couple.jpg'
+import vendorPhoto from '../../../assets/auth/verify-vendor.jpg'
 
-// Same text as the backend; also used for a missing token
-const INVALID_LINK = 'This verification link is invalid or has expired.'
+const backHome = (
+  <Link to={ROUTES.HOME} className={`inline-flex items-center gap-1.5 ${authLinkClasses}`}>
+    <ArrowLeft className="size-4" aria-hidden="true" />
+    Back to home
+  </Link>
+)
 
-type Outcome = 'verified' | 'invalid'
+// The form disappears in these views, so focus moves to the message
+function ResultView({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => ref.current?.focus(), [])
+  return (
+    <div ref={ref} tabIndex={-1} className="flex flex-col gap-5 outline-none">
+      {children}
+    </div>
+  )
+}
 
-// SMW-51. Opened from the email link: /verify-email?token=...
-// Verifies only on a button click: mail scanners open links, and a scanner
-// must not verify an account by just loading the page
+// SMW-93. Enter the 6-digit code from the email. Opened right after Register (email in
+// sessionStorage, so a refresh keeps it), from the banner when logged in, or directly
+// (then it asks for the email first)
 export default function VerifyEmailPage() {
-  const token = useSearchParams()[0].get('token')?.trim() ?? ''
   const { user, refreshUser } = useAuth()
-  const { resend, isSending } = useResendVerification()
+  const navigate = useNavigate()
+  // Read once: success clears it, and we leave the page right after
+  const [pending] = useState(getPendingVerification)
+  const [typedEmail, setTypedEmail] = useState<string | null>(null)
+  // "Use a different email": back to the email form, keeping what they typed
+  const [changingEmail, setChangingEmail] = useState(false)
+  const [vendorAlreadyVerified, setVendorAlreadyVerified] = useState(false)
 
-  // Kept per token, so opening a newer link in this tab shows the button again
-  const [result, setResult] = useState<{ token: string; outcome: Outcome } | null>(null)
-  const outcome: Outcome | null =
-    token === '' ? 'invalid' : result?.token === token ? result.outcome : null
+  // Logged in and not known to be verified: their own email (null = unknown, so allow it)
+  const sessionEmail = user && user.emailVerified !== true ? user.email : null
+  const email = pending?.email ?? sessionEmail ?? (changingEmail ? null : typedEmail)
+  const accountType: AccountType | undefined =
+    pending?.accountType ??
+    (sessionEmail && user && user.role !== 'ADMIN' ? user.role : undefined)
 
-  const [isVerifying, setIsVerifying] = useState(false)
-  const verifyingRef = useRef(false)
-  const [formError, setFormError] = useState<string | null>(null)
-  const resultRef = useRef<HTMLDivElement>(null)
+  // Unknown account type → the couple photo
+  const photo = accountType === 'VENDOR' ? vendorPhoto : couplePhoto
 
-  // Invalid view + logged in but emailVerified unknown: ask /me before picking
-  // "Send a new link" or "already verified". The ref stops StrictMode's second run
-  const needsUserCheck = outcome === 'invalid' && user?.emailVerified === null
-  const [userChecked, setUserChecked] = useState(false)
-  const userCheckStarted = useRef(false)
-
-  useEffect(() => {
-    if (!needsUserCheck || userCheckStarted.current) return
-    userCheckStarted.current = true
-    refreshUser().finally(() => setUserChecked(true))
-  }, [needsUserCheck, refreshUser])
-
-  // The button disappears after a result, so move focus to the message
-  useEffect(() => {
-    if (result) resultRef.current?.focus()
-  }, [result])
-
-  const onVerify = async () => {
-    if (verifyingRef.current) return
-    verifyingRef.current = true
-    setIsVerifying(true)
-    setFormError(null)
-    try {
-      await verifyEmail({ token })
-      // Wait for it, so the reminder banner is already gone on the next page
-      await refreshUser()
-      setResult({ token, outcome: 'verified' })
-    } catch (error) {
-      // 400 = bad, used or expired link, or a disabled account
-      if (getErrorStatus(error) === 400) setResult({ token, outcome: 'invalid' })
-      else setFormError(getErrorMessage(error))
-    } finally {
-      verifyingRef.current = false
-      setIsVerifying(false)
+  const handleVerified = async (result: VerifyEmailResponse | null) => {
+    if (!email) return
+    // Only a vendor whose code was right gets a token
+    if (result) {
+      saveVendorApplicationToken(result.applicationToken, result.expiresIn)
+      clearPendingVerification()
+      navigate(ROUTES.REGISTER_VENDOR_APPLICATION, { replace: true })
+      return
     }
+    clearPendingVerification()
+    // 204 for a vendor = verified earlier, so no new token: they have to register again
+    if (accountType === 'VENDOR') {
+      setVendorAlreadyVerified(true)
+      return
+    }
+    if (user && user.email.toLowerCase() === email.toLowerCase()) {
+      // So the banner is gone on the dashboard
+      await refreshUser()
+      notify.success('Your email is verified.')
+      navigate(ROUTES.dashboardFor(user.role), { replace: true })
+      return
+    }
+    // Login reads this state: email filled in + a success message. Kept out of the URL
+    navigate(ROUTES.LOGIN, { replace: true, state: { email, emailVerified: true } })
   }
 
-  const footer = (
-    <Link to={ROUTES.HOME} className={`inline-flex items-center gap-1.5 ${authLinkClasses}`}>
-      <ArrowLeft className="size-4" aria-hidden="true" />
-      Back to home
-    </Link>
-  )
-
-  const dashboardLink = user && (
-    <ButtonLink to={ROUTES.dashboardFor(user.role)} variant="gradient" fullWidth>
-      Go to my dashboard
-    </ButtonLink>
-  )
-
-  if (outcome === 'verified') {
+  if (vendorAlreadyVerified) {
     return (
-      <AuthCard
+      <AuthSplitCard
         icon={MailCheck}
-        title="Email verified"
-        description="Thanks for confirming your email address."
-        footer={footer}
+        image={photo}
+        title="Email already verified"
+        description="This email was verified earlier."
+        footer={backHome}
       >
-        <div ref={resultRef} tabIndex={-1} className="flex flex-col gap-5 outline-none">
-          <FormAlert variant="success">Your email is verified.</FormAlert>
-          {dashboardLink ?? (
-            <ButtonLink to={ROUTES.LOGIN} variant="gradient" fullWidth>
-              Log in
-            </ButtonLink>
-          )}
-        </div>
-      </AuthCard>
+        <ResultView>
+          <FormAlert variant="success">
+            Your email is already verified. Register again with this email to continue.
+          </FormAlert>
+          <ButtonLink to={ROUTES.REGISTER_VENDOR} variant="gradient" fullWidth>
+            Register again
+          </ButtonLink>
+        </ResultView>
+      </AuthSplitCard>
     )
   }
 
-  if (outcome === 'invalid') {
-    let action: ReactNode
-    if (!user) {
-      action = (
-        <ButtonLink to={ROUTES.LOGIN} variant="gradient" fullWidth>
-          Log in to get a new link
-        </ButtonLink>
-      )
-    } else if (user.emailVerified === true) {
-      action = (
-        <>
-          <p className="text-body text-fg">Your email is already verified.</p>
-          {dashboardLink}
-        </>
-      )
-    } else if (user.emailVerified === null && !userChecked) {
-      action = <Loader size="sm" label="Checking your account…" showLabel />
-    } else {
-      // Unverified, or still unknown because /me failed: offering a link is the safe choice
-      action = (
-        <Button variant="gradient" fullWidth isLoading={isSending} onClick={resend}>
-          Send a new link
-        </Button>
-      )
-    }
-
+  // Logged in, already verified, nothing waiting: nothing to do here
+  if (!pending && user?.emailVerified === true) {
     return (
-      <AuthCard
+      <AuthSplitCard
         icon={MailCheck}
-        title="This link can't be used"
-        description="Verification links work once and expire after 24 hours."
-        footer={footer}
+        image={photo}
+        title="Email already verified"
+        description={
+          <>
+            <span className="font-semibold break-all text-fg">{user.email}</span> is verified.
+          </>
+        }
+        footer={backHome}
       >
-        <div ref={resultRef} tabIndex={-1} className="flex flex-col gap-5 outline-none">
-          <FormAlert>{INVALID_LINK}</FormAlert>
-          {action}
-        </div>
-      </AuthCard>
+        <ButtonLink to={ROUTES.dashboardFor(user.role)} variant="gradient" fullWidth>
+          Go to my dashboard
+        </ButtonLink>
+      </AuthSplitCard>
+    )
+  }
+
+  if (!email) {
+    return (
+      <AuthSplitCard
+        icon={MailCheck}
+        image={photo}
+        title="Verify your email"
+        description="Enter the email you registered with, then the 6-digit code we sent to it."
+        footer={backHome}
+      >
+        <VerifyEmailAddressForm
+          defaultEmail={typedEmail ?? ''}
+          onSubmit={(value) => {
+            setTypedEmail(value)
+            setChangingEmail(false)
+          }}
+        />
+      </AuthSplitCard>
     )
   }
 
   return (
-    <AuthCard
+    <AuthSplitCard
       icon={MailCheck}
-      title="Verify your email"
-      description="Click the button to confirm this is your email address."
-      footer={footer}
+        image={photo}
+      title="Check your email"
+      description={
+        <>
+          We sent a 6-digit code to{' '}
+          <span className="font-semibold break-all text-fg">{email}</span>. It can take a
+          minute, so check your spam folder too.
+        </>
+      }
+      footer={backHome}
     >
-      <div className="flex flex-col gap-5">
-        {formError && <FormAlert>{formError}</FormAlert>}
-        <Button variant="gradient" fullWidth isLoading={isVerifying} onClick={onVerify}>
-          Verify my email
+      {/* key: a different email starts a fresh form (no old errors or lock) */}
+      <VerifyCodeForm
+        key={email}
+        email={email}
+        resendAvailableAt={pending?.email === email ? pending.resendAvailableAt : undefined}
+        onVerified={handleVerified}
+      />
+
+      {pending && (
+        <p className="mt-5 text-center text-body text-fg-secondary">
+          Wrong email?{' '}
+          <Link
+            to={pending.accountType === 'VENDOR' ? ROUTES.REGISTER_VENDOR : ROUTES.REGISTER_COUPLE}
+            className={authLinkClasses}
+          >
+            Register again
+          </Link>
+        </p>
+      )}
+      {!pending && !sessionEmail && (
+        <Button variant="secondary" fullWidth className="mt-3" onClick={() => setChangingEmail(true)}>
+          Use a different email
         </Button>
-      </div>
-    </AuthCard>
+      )}
+    </AuthSplitCard>
   )
 }

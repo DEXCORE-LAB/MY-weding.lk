@@ -23,6 +23,7 @@ import ThemeToggle from '../components/layout/ThemeToggle'
 import PageContainer from '../components/layout/PageContainer'
 import Input from '../components/form/Input'
 import PasswordInput from '../components/form/PasswordInput'
+import CodeInput from '../components/form/CodeInput'
 import FormField from '../components/form/FormField'
 import FormError from '../components/form/FormError'
 import FormAlert from '../components/form/FormAlert'
@@ -491,6 +492,28 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
+function CodeInputDemo() {
+  const [code, setCode] = useState('')
+  const [wrongCode, setWrongCode] = useState('123456')
+
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      <FormField label="Verification code" hint="Type or paste the 6-digit code.">
+        <CodeInput value={code} onChange={setCode} />
+      </FormField>
+      <FormField label="With error" error="That code is wrong or has expired.">
+        <CodeInput value={wrongCode} onChange={setWrongCode} />
+      </FormField>
+      <FormField label="Disabled">
+        <CodeInput value="12" onChange={() => {}} disabled />
+      </FormField>
+      <p className="text-body text-fg-secondary">
+        Value: <span className="font-medium text-fg">{code || '(empty)'}</span>
+      </p>
+    </div>
+  )
+}
+
 function SampleLoginForm() {
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
   const {
@@ -691,6 +714,10 @@ export default function ComponentsDemoPage() {
         </div>
       </Section>
 
+      <Section title="CodeInput + FormField">
+        <CodeInputDemo />
+      </Section>
+
       <Section title="Select + FormField">
         <div className="grid gap-5 md:grid-cols-2">
           <FormField label="Plain">
@@ -731,6 +758,7 @@ export default function ComponentsDemoPage() {
         <FormError>Standalone field error</FormError>
         <FormAlert>Incorrect email or password.</FormAlert>
         <FormAlert variant="success">Your password has been reset.</FormAlert>
+        <FormAlert variant="info">Your application is under review.</FormAlert>
         <FormAlert className="max-w-xl">
           We couldn't save your changes because the server took too long to respond. Please
           check your connection and try again.

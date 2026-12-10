@@ -4,9 +4,11 @@ import type {
   LoginRequest,
   LoginResponse,
   RegisterRequest,
+  ResendVerificationRequest,
   ResetPasswordRequest,
   UserResponse,
   VerifyEmailRequest,
+  VerifyEmailResponse,
 } from '../types/auth'
 
 export async function login(body: LoginRequest) {
@@ -43,14 +45,17 @@ export async function resetPassword(body: ResetPasswordRequest) {
   await api.post('/auth/reset-password', body)
 }
 
-// 204 on success or if already verified; 400 for a bad, used or expired link
+// Couples (and anyone already verified) get 204 → null; a vendor gets 200 with the
+// application token. 400 with code VERIFICATION_CODE_INVALID or VERIFICATION_CODE_LOCKED
 export async function verifyEmail(body: VerifyEmailRequest) {
-  await api.post('/auth/verify-email', body)
+  const response = await api.post<VerifyEmailResponse | ''>('/auth/verify-email', body)
+  return response.status === 200 && response.data ? response.data : null
 }
 
-// Needs login. Emails a new link and kills the older ones (nothing sent if verified)
-export async function resendVerification() {
-  await api.post('/auth/resend-verification')
+// Public. Emails a new code, older codes stop working. Always 204;
+// 429 RESEND_COOLDOWN + Retry-After within 60 s of the last code
+export async function resendVerification(body: ResendVerificationRequest) {
+  await api.post('/auth/resend-verification', body)
 }
 
 export async function getMe() {

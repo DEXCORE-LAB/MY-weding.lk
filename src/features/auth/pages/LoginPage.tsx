@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
 import { applyFieldErrors } from '../../../utils/applyFieldErrors'
+import { getErrorCode } from '../../../utils/getErrorCode'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
 import { safeRedirect } from '../../../utils/safeRedirect'
@@ -15,14 +16,41 @@ import Input from '../../../components/form/Input'
 import PasswordInput from '../../../components/form/PasswordInput'
 import AuthCard from '../components/AuthCard'
 import { authLinkClasses } from '../components/authLinkClasses'
+import { AUTH_ERROR_CODES } from '../constants/authErrorCodes'
 import { loginSchema, type LoginFormValues } from '../schemas/loginSchema'
 
-// Register sends { email } in the navigation state (kept out of the URL)
-function emailFromState(state: unknown) {
-  if (typeof state === 'object' && state !== null && 'email' in state) {
-    return typeof state.email === 'string' ? state.email : ''
+// The code page sends { email, emailVerified } in the navigation state (kept out of the URL)
+function readLoginState(state: unknown) {
+  if (typeof state !== 'object' || state === null) return { email: '', emailVerified: false }
+  return {
+    email: 'email' in state && typeof state.email === 'string' ? state.email : '',
+    emailVerified: 'emailVerified' in state && state.emailVerified === true,
   }
-  return ''
+}
+
+const registerAgain = (
+  <Link to={ROUTES.REGISTER_VENDOR} className={authLinkClasses}>
+    Register again
+  </Link>
+)
+
+const PENDING_REVIEW = "Your application is under review. We'll email you when it's decided."
+
+// 403 for a vendor who has to register again (SMW-90). Our own text, picked by code
+function vendorBlockMessage(code: string | undefined): ReactNode {
+  switch (code) {
+    case AUTH_ERROR_CODES.VENDOR_REGISTRATION_INCOMPLETE:
+      return <>Your vendor registration isn't finished. {registerAgain} with this email to continue.</>
+    case AUTH_ERROR_CODES.VENDOR_REJECTED:
+      return (
+        <>
+          Your application was not approved. Check your email for the reasons, then{' '}
+          {registerAgain} to re-apply.
+        </>
+      )
+    default:
+      return null
+  }
 }
 
 // SMW-49
@@ -30,8 +58,11 @@ export default function LoginPage() {
   const { user, login } = useAuth()
   const [searchParams] = useSearchParams()
   const redirect = safeRedirect(searchParams.get('redirect'))
-  const prefilledEmail = emailFromState(useLocation().state)
-  const [formError, setFormError] = useState<string | null>(null)
+  const { email: prefilledEmail, emailVerified } = readLoginState(useLocation().state)
+  // ReactNode: the vendor messages carry a link
+  const [formError, setFormError] = useState<ReactNode>(null)
+  // Not an error, e.g. "under review" (SMW-93)
+  const [formInfo, setFormInfo] = useState<string | null>(null)
 
   const {
     register,
@@ -44,7 +75,7 @@ export default function LoginPage() {
     defaultValues: { email: prefilledEmail, password: '' },
   })
 
-  // Coming from Register: email is filled in, so start on the password
+  // Coming from the code page: email is filled in, so start on the password
   useEffect(() => {
     if (prefilledEmail) setFocus('password')
   }, [prefilledEmail, setFocus])
@@ -55,13 +86,20 @@ export default function LoginPage() {
 
   const onSubmit = async (values: LoginFormValues) => {
     setFormError(null)
+    setFormInfo(null)
     try {
       await login(values)
     } catch (error) {
       const status = getErrorStatus(error)
       if (status === 401) setFormError('Invalid email or password')
-      else if (status === 403) {
-        setFormError('This account has been disabled. Contact us if you think this is a mistake.')
+      else if (getErrorCode(error) === AUTH_ERROR_CODES.VENDOR_PENDING_REVIEW) {
+        setFormInfo(PENDING_REVIEW)
+      } else if (status === 403) {
+        // A vendor code, else the only other 403: a disabled account
+        setFormError(
+          vendorBlockMessage(getErrorCode(error)) ??
+            'This account has been disabled. Contact us if you think this is a mistake.',
+        )
       } else if (!applyFieldErrors(error, setError, ['email', 'password'])) {
         setFormError(getErrorMessage(error))
       }
@@ -83,6 +121,11 @@ export default function LoginPage() {
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         {formError && <FormAlert>{formError}</FormAlert>}
+        {formInfo && <FormAlert variant="info">{formInfo}</FormAlert>}
+        {/* SMW-93: came from the code page */}
+        {emailVerified && !formError && !formInfo && (
+          <FormAlert variant="success">Your email is verified. Log in to continue.</FormAlert>
+        )}
 
         <FormField label="Email" error={errors.email?.message}>
           <Input

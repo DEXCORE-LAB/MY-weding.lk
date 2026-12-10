@@ -4,16 +4,20 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
-import { notify } from '../../../lib/notify'
 import { applyFieldErrors } from '../../../utils/applyFieldErrors'
+import { getErrorCode } from '../../../utils/getErrorCode'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
-import Button from '../../../components/ui/Button'
+import { getRetryAfter } from '../../../utils/getRetryAfter'
 import FormAlert from '../../../components/form/FormAlert'
 import FormField from '../../../components/form/FormField'
 import Input from '../../../components/form/Input'
 import PasswordInput from '../../../components/form/PasswordInput'
 import { registerCouple, registerVendor } from '../api/authApi'
+import { AUTH_ERROR_CODES } from '../constants/authErrorCodes'
+import { RESEND_COOLDOWN_SECONDS, savePendingVerification } from '../utils/pendingVerification'
+import { clearVendorApplicationToken } from '../utils/vendorApplicationToken'
+import CooldownSubmitButton from '../components/CooldownSubmitButton'
 import type { AccountType, RegisterRequest } from '../types/auth'
 import AuthCard from '../components/AuthCard'
 import { authLinkClasses } from '../components/authLinkClasses'
@@ -28,6 +32,15 @@ type RegisterPageProps = {
   accountType: AccountType
 }
 
+const UNDER_REVIEW = "Your application is already under review. We'll email you when it's decided."
+const REAPPLY_COOLDOWN =
+  'We sent a code to this email less than a minute ago. Please wait a moment, then try again.'
+
+// Outside the component: the hooks lint reads Date.now() in the handler as a render call
+function msFromNow(seconds: number) {
+  return Date.now() + seconds * 1000
+}
+
 const DESCRIPTIONS: Record<AccountType, string> = {
   COUPLE: 'Create your couple account to start planning.',
   VENDOR: 'Create your vendor account to list your business.',
@@ -38,6 +51,10 @@ export default function RegisterPage({ accountType }: RegisterPageProps) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [formError, setFormError] = useState<string | null>(null)
+  // Not an error: under review, or wait a moment (SMW-93)
+  const [formInfo, setFormInfo] = useState<string | null>(null)
+  // Vendor re-apply within 60 s of the last code (429): submit waits until then
+  const [retryAt, setRetryAt] = useState(0)
 
   const {
     register,
@@ -59,6 +76,7 @@ export default function RegisterPage({ accountType }: RegisterPageProps) {
 
   const onSubmit = async (values: RegisterFormValues) => {
     setFormError(null)
+    setFormInfo(null)
     const body: RegisterRequest = {
       fullName: values.fullName,
       email: values.email,
@@ -69,10 +87,21 @@ export default function RegisterPage({ accountType }: RegisterPageProps) {
 
     try {
       await (accountType === 'VENDOR' ? registerVendor(body) : registerCouple(body))
-      notify.success('Your account has been created. Please log in.')
-      navigate(ROUTES.LOGIN, { state: { email: values.email } })
+      // The backend just emailed a code. Stored, so the code page survives a refresh
+      savePendingVerification(values.email, accountType)
+      // A new registration closes any older application token on the backend too
+      clearVendorApplicationToken()
+      // Push, not replace: Back lets them fix a mistyped email
+      navigate(ROUTES.VERIFY_EMAIL)
     } catch (error) {
-      if (getErrorStatus(error) === 409) {
+      const errorCode = getErrorCode(error)
+      if (errorCode === AUTH_ERROR_CODES.VENDOR_REAPPLY_COOLDOWN) {
+        const seconds = getRetryAfter(error) ?? RESEND_COOLDOWN_SECONDS
+        setRetryAt(msFromNow(seconds))
+        setFormInfo(REAPPLY_COOLDOWN)
+      } else if (errorCode === AUTH_ERROR_CODES.VENDOR_APPLICATION_UNDER_REVIEW) {
+        setFormInfo(UNDER_REVIEW)
+      } else if (getErrorStatus(error) === 409) {
         setError('email', { type: 'server', message: 'Email already registered' }, { shouldFocus: true })
       } else if (
         !applyFieldErrors(error, setError, ['fullName', 'email', 'phone', 'password'])
@@ -97,6 +126,7 @@ export default function RegisterPage({ accountType }: RegisterPageProps) {
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         {formError && <FormAlert>{formError}</FormAlert>}
+        {formInfo && <FormAlert variant="info">{formInfo}</FormAlert>}
 
         <Link to={ROUTES.REGISTER} className={`self-start text-body ${authLinkClasses}`}>
           Choose a different account type
@@ -136,9 +166,9 @@ export default function RegisterPage({ accountType }: RegisterPageProps) {
           <PasswordInput autoComplete="new-password" {...register('confirmPassword')} />
         </FormField>
 
-        <Button type="submit" variant="gradient" fullWidth isLoading={isSubmitting}>
+        <CooldownSubmitButton key={retryAt} availableAt={retryAt} isLoading={isSubmitting}>
           Create account
-        </Button>
+        </CooldownSubmitButton>
 
         <p className="text-center text-small text-fg-secondary">
           By creating an account you agree to the{' '}
