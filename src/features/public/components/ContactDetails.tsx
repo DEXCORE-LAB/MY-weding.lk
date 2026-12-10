@@ -3,7 +3,7 @@ import { SITE_CONTACT_EMAIL, SOCIAL_LINKS } from '../../../constants/site'
 import { cn } from '../../../utils/cn'
 
 const linkClasses = cn(
-  'inline-flex items-center gap-2 text-body font-semibold text-fg-secondary underline-offset-4 transition hover:text-fg hover:underline',
+  'inline-flex items-center gap-2 text-body font-semibold text-fg-brand underline-offset-4 transition hover:text-fg hover:underline',
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary',
   '[&_svg]:size-4 [&_svg]:shrink-0',
 )

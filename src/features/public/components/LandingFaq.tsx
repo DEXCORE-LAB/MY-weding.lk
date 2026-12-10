@@ -95,7 +95,7 @@ function FaqItem({ question, answer, defaultOpen }: FaqItemProps) {
               'flex size-7 shrink-0 items-center justify-center rounded-pill border-2',
               open
                 ? 'border-primary bg-primary text-on-brand'
-                : 'border-line-default text-fg-secondary',
+                : 'border-line-default text-fg-brand',
             )}
           >
             <Icon className="size-3.5" />

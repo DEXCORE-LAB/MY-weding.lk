@@ -50,12 +50,17 @@
 
   /* Shadow */
   --shadow-popup: 0 12px 32px 0 rgba(59, 23, 77, 0.22);
+  --shadow-card: 0 4px 16px 0 rgba(59, 23, 77, 0.08); /* soft, light mode only */
+  --shadow-card-hover: 0 8px 24px 0 rgba(59, 23, 77, 0.14); /* card hover, light mode only */
 
   /* Brand */
   --color-primary: #3b174d;
   --color-secondary: #633a78;
   --color-tertiary: #9b709f;
   --color-accent: #b9955b;
+  /* Gradient button: mixes of primary/secondary/tertiary, white text >= 4.5:1 on both ends */
+  --color-gradient-start: #795088; /* 6.33:1 */
+  --color-gradient-end: #4f2862; /* 11.59:1 */
 
   /* Backgrounds */
   --color-canvas: #f4eaf2;
@@ -65,7 +70,8 @@
 
   /* Text */
   --color-fg: #000000;
-  --color-fg-secondary: #633a78;
+  --color-fg-secondary: #595959; /* neutral grey sub-text: 5.97:1 on canvas, 7.0:1 on surface */
+  --color-fg-brand: #633a78; /* purple text: links, nav, outline buttons, icon badges, eyebrows */
   --color-fg-tertiary: #9b709f;
   --color-fg-placeholder: #737373; /* 4.74:1 on surface */
   --color-fg-accent: #b9955b;
@@ -106,6 +112,8 @@
     --color-secondary: #8d62a3;
     --color-tertiary: #a985ad;
     --color-accent: #c9a66b;
+    --color-gradient-start: #8e64a4; /* 4.66:1, lightest that still passes */
+    --color-gradient-end: #74488a; /* 6.92:1 */
 
     --color-canvas: #120b17;
     --color-surface: #1c1223;
@@ -113,7 +121,8 @@
     --color-soft: #3a2547;
 
     --color-fg: #f6eef5;
-    --color-fg-secondary: #cdb6d6;
+    --color-fg-secondary: #b0b0b0; /* 8.92:1 canvas, 8.35:1 surface, 7.55:1 subtle */
+    --color-fg-brand: #cdb6d6;
     --color-fg-tertiary: #9f86a8;
     --color-fg-placeholder: #8e8e93; /* 5.55:1 on surface */
     --color-fg-accent: #c9a66b;

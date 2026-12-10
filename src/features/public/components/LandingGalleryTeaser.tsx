@@ -11,11 +11,11 @@ export default function LandingGalleryTeaser() {
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 rounded-card-lg bg-surface p-8 text-center sm:p-10">
           <span
             aria-hidden="true"
-            className="flex size-12 items-center justify-center rounded-pill bg-subtle text-fg-secondary"
+            className="flex size-12 items-center justify-center rounded-pill bg-subtle text-fg-brand"
           >
             <Camera className="size-6" />
           </span>
-          <p className="text-label text-fg-secondary uppercase">Real weddings</p>
+          <p className="text-label text-fg-brand uppercase">Real weddings</p>
           <h2 id="landing-gallery-title" className="text-h2 text-fg">
             Real weddings, real stories
           </h2>

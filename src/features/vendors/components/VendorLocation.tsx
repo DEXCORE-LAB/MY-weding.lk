@@ -17,7 +17,7 @@ const VendorMap = lazy<ComponentType<VendorMapProps>>(() =>
 )
 
 const linkClasses = cn(
-  'inline-flex items-center gap-1.5 self-start text-body font-medium text-fg-secondary underline-offset-4 hover:text-fg hover:underline',
+  'inline-flex items-center gap-1.5 self-start text-body font-medium text-fg-brand underline-offset-4 hover:text-fg hover:underline',
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary',
 )
 

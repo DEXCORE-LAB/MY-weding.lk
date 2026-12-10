@@ -71,7 +71,7 @@ export default function LandingVendors() {
       <PageContainer className="flex flex-col gap-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-2">
-            <p className="text-label text-fg-secondary uppercase">Vendors</p>
+            <p className="text-label text-fg-brand uppercase">Vendors</p>
             <h2 id="landing-vendors-title" className="text-h2 text-fg">
               Find your perfect vendors
             </h2>

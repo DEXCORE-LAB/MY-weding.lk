@@ -31,7 +31,7 @@ const sizeClasses: Record<ModalSize, string> = {
 }
 
 const iconClasses: Record<ModalVariant, string> = {
-  default: 'bg-soft text-fg-secondary',
+  default: 'bg-soft text-fg-brand',
   danger: 'bg-error-bg text-error',
 }
 

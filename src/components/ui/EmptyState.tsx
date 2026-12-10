@@ -36,7 +36,7 @@ export default function EmptyState({
     <div
       className={cn('flex flex-col items-center gap-4 px-4 py-12 text-center', className)}
     >
-      <span className="flex size-14 items-center justify-center rounded-pill bg-soft text-fg-secondary">
+      <span className="flex size-14 items-center justify-center rounded-pill bg-soft text-fg-brand">
         <Icon className="size-7" aria-hidden="true" />
       </span>
       <div className="flex max-w-sm flex-col gap-1">

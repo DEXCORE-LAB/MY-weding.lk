@@ -45,7 +45,7 @@ export default function LandingBenefits() {
             <li key={title} className="flex flex-col gap-3 rounded-card bg-surface p-6">
               <span
                 aria-hidden="true"
-                className="flex size-10 items-center justify-center rounded-pill bg-subtle text-fg-secondary"
+                className="flex size-10 items-center justify-center rounded-pill bg-subtle text-fg-brand"
               >
                 <Icon className="size-5" />
               </span>

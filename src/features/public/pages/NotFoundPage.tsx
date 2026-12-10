@@ -11,12 +11,12 @@ export default function NotFoundPage() {
       {/* React 19 moves this into <head>; removed again when the page unmounts */}
       <title>Page not found – Start My Wedding</title>
       <div className="mx-auto flex max-w-md flex-col items-center gap-6 py-8 text-center sm:py-16">
-        <span className="flex size-16 items-center justify-center rounded-pill bg-soft text-fg-secondary">
+        <span className="flex size-16 items-center justify-center rounded-pill bg-soft text-fg-brand">
           <Compass className="size-8" aria-hidden="true" />
         </span>
 
         <div className="flex flex-col gap-2">
-          <p className="text-label uppercase text-fg-secondary">Error 404</p>
+          <p className="text-label uppercase text-fg-brand">Error 404</p>
           <h1 className="text-h2 text-fg sm:text-h1">Page not found</h1>
           <p className="text-body-lg text-fg-secondary">
             The page may have moved, or the link might be wrong. Let&apos;s get you back on
@@ -36,7 +36,7 @@ export default function NotFoundPage() {
           Still stuck?{' '}
           <Link
             to={ROUTES.CONTACT}
-            className="font-semibold text-fg-secondary underline underline-offset-4 transition hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+            className="font-semibold text-fg-brand underline underline-offset-4 transition hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
           >
             Contact us
           </Link>

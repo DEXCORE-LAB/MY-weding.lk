@@ -195,7 +195,7 @@ function EmptyStateDemo() {
           actionSlot={
             <Link
               to={ROUTES.FORUM}
-              className="rounded-pill text-body font-semibold text-fg-secondary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+              className="rounded-pill text-body font-semibold text-fg-brand underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
             >
               Go to the forum
             </Link>
@@ -303,7 +303,7 @@ function ModalDemo() {
           <button
             type="button"
             onClick={() => setFormOpen(false)}
-            className="rounded-pill font-semibold text-fg-secondary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+            className="rounded-pill font-semibold text-fg-brand underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
           >
             Skip for now
           </button>

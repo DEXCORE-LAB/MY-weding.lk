@@ -15,7 +15,7 @@ type LegalPageProps = {
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
 
 const textLinkClasses =
-  'font-semibold text-fg-secondary underline underline-offset-4 transition hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary'
+  'font-semibold text-fg-brand underline underline-offset-4 transition hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary'
 
 // Shared layout for the Privacy Policy and Terms pages
 export default function LegalPage({ content }: LegalPageProps) {

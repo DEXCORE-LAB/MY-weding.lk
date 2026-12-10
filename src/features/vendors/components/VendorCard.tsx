@@ -51,7 +51,7 @@ export default function VendorCard({ vendor }: VendorCardProps) {
           {startingPrice !== null ? (
             <p className="text-body font-semibold text-fg">From {formatPrice(startingPrice)}</p>
           ) : (
-            <p className="text-body font-semibold text-fg-secondary">Price on request</p>
+            <p className="text-body font-semibold text-fg-brand">Price on request</p>
           )}
           {averageRating !== null && (
             <p className="flex items-center gap-1 text-small text-fg-secondary">

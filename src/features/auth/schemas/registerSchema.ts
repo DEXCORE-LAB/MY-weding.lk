@@ -3,8 +3,8 @@ import { confirmPasswordSchema, newPasswordSchema } from './passwordSchema'
 
 // Rules match the backend RegisterRequest (SMW-52)
 
+// Account type isn't a field: it comes from the route (SMW-92)
 const fields = z.object({
-  accountType: z.enum(['COUPLE', 'VENDOR'], { error: 'Choose an account type' }),
   fullName: z
     .string()
     .trim()
@@ -38,4 +38,3 @@ export const registerSchema = fields.refine((data) => data.password === data.con
 
 export type RegisterFormInput = z.input<typeof registerSchema>
 export type RegisterFormValues = z.output<typeof registerSchema>
-export type AccountType = RegisterFormValues['accountType']

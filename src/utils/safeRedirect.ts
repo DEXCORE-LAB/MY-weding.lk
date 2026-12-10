@@ -1,7 +1,12 @@
 import { ROUTES } from '../constants/routes'
 
 // Pages that make no sense to come back to after logging in
-const SKIP = new Set<string>([ROUTES.LOGIN, ROUTES.REGISTER])
+const SKIP = new Set<string>([
+  ROUTES.LOGIN,
+  ROUTES.REGISTER,
+  ROUTES.REGISTER_COUPLE,
+  ROUTES.REGISTER_VENDOR,
+])
 
 // Returns the path if it's on this site, else null. Stops ?redirect=//evil.com style
 // open redirects: "/couple/tasks" is fine; "//evil.com", "/\evil.com", "https://…" are not

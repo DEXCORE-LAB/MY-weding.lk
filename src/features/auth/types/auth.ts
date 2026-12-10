@@ -21,6 +21,9 @@ export type LoginResponse = {
   user: LoggedInUser
 }
 
+// Roles you can sign up as (admins are seeded); set by /register/couple or /register/vendor
+export type AccountType = Extract<Role, 'COUPLE' | 'VENDOR'>
+
 // Same body for couple and vendor; the role comes from the URL
 export type RegisterRequest = {
   email: string

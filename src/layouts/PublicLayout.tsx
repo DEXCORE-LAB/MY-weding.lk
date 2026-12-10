@@ -27,8 +27,14 @@ export default function PublicLayout() {
       </a>
       <Navbar />
       <EmailVerificationBanner />
-      {/* tabIndex -1 so the skip link can move focus here; scroll-mt clears the sticky navbar */}
-      <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-1 scroll-mt-16 outline-none">
+      {/* tabIndex -1 so the skip link can move focus here; scroll-mt clears the sticky navbar.
+          flex-col lets a page fill the height (e.g. its own background) */}
+      <main
+        ref={mainRef}
+        id="main-content"
+        tabIndex={-1}
+        className="flex flex-1 scroll-mt-16 flex-col outline-none"
+      >
         <Outlet />
       </main>
       <Footer />

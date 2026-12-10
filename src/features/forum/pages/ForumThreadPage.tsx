@@ -78,7 +78,7 @@ export default function ForumThreadPage() {
   const backLink = (
     <Link
       to={backTo}
-      className="inline-flex items-center gap-1.5 self-start rounded-input text-body font-medium text-fg-secondary hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+      className="inline-flex items-center gap-1.5 self-start rounded-input text-body font-medium text-fg-brand hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
     >
       <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
       Back to forum

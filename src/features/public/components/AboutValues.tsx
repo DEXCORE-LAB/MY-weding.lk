@@ -35,7 +35,7 @@ export default function AboutValues() {
           >
             <span
               aria-hidden="true"
-              className="flex size-10 items-center justify-center rounded-pill bg-subtle text-fg-secondary"
+              className="flex size-10 items-center justify-center rounded-pill bg-subtle text-fg-brand"
             >
               <Icon className="size-5" />
             </span>

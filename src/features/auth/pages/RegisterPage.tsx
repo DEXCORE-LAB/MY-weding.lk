@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ROUTES } from '../../../constants/routes'
@@ -14,29 +14,29 @@ import FormField from '../../../components/form/FormField'
 import Input from '../../../components/form/Input'
 import PasswordInput from '../../../components/form/PasswordInput'
 import { registerCouple, registerVendor } from '../api/authApi'
-import type { RegisterRequest } from '../types/auth'
-import AccountTypePicker from '../components/AccountTypePicker'
+import type { AccountType, RegisterRequest } from '../types/auth'
 import AuthCard from '../components/AuthCard'
 import { authLinkClasses } from '../components/authLinkClasses'
 import {
   registerSchema,
-  type AccountType,
   type RegisterFormInput,
   type RegisterFormValues,
 } from '../schemas/registerSchema'
 
-// ?type=vendor / ?type=couple preselects the account type (e.g. "Join as a vendor" links)
-function typeFromQuery(value: string | null): AccountType | undefined {
-  if (value === 'vendor') return 'VENDOR'
-  if (value === 'couple') return 'COUPLE'
-  return undefined
+type RegisterPageProps = {
+  // Fixed by the route: /register/couple or /register/vendor (SMW-92)
+  accountType: AccountType
 }
 
-// SMW-48
-export default function RegisterPage() {
+const DESCRIPTIONS: Record<AccountType, string> = {
+  COUPLE: 'Create your couple account to start planning.',
+  VENDOR: 'Create your vendor account to list your business.',
+}
+
+// SMW-48 (form), rebuilt per role in SMW-94 / SMW-95
+export default function RegisterPage({ accountType }: RegisterPageProps) {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
   const [formError, setFormError] = useState<string | null>(null)
 
   const {
@@ -47,7 +47,6 @@ export default function RegisterPage() {
   } = useForm<RegisterFormInput, unknown, RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      accountType: typeFromQuery(searchParams.get('type')),
       fullName: '',
       email: '',
       phone: '',
@@ -69,7 +68,7 @@ export default function RegisterPage() {
     }
 
     try {
-      await (values.accountType === 'VENDOR' ? registerVendor(body) : registerCouple(body))
+      await (accountType === 'VENDOR' ? registerVendor(body) : registerCouple(body))
       notify.success('Your account has been created. Please log in.')
       navigate(ROUTES.LOGIN, { state: { email: values.email } })
     } catch (error) {
@@ -86,7 +85,7 @@ export default function RegisterPage() {
   return (
     <AuthCard
       title="Create your account"
-      description="Join Start My Wedding as a couple or a vendor."
+      description={DESCRIPTIONS[accountType]}
       footer={
         <>
           Already have an account?{' '}
@@ -99,10 +98,9 @@ export default function RegisterPage() {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         {formError && <FormAlert>{formError}</FormAlert>}
 
-        <AccountTypePicker
-          registration={register('accountType')}
-          error={errors.accountType?.message}
-        />
+        <Link to={ROUTES.REGISTER} className={`self-start text-body ${authLinkClasses}`}>
+          Choose a different account type
+        </Link>
 
         <FormField label="Full name" error={errors.fullName?.message}>
           <Input autoComplete="name" {...register('fullName')} />

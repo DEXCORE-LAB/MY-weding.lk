@@ -36,7 +36,7 @@ export default function ForumAuthor({ name, role, createdAt }: ForumAuthorProps)
     <div className="flex min-w-0 items-center gap-3">
       <span
         aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-soft text-small font-semibold text-fg-secondary"
+        className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-soft text-small font-semibold text-fg-brand"
       >
         {getInitials(name)}
       </span>
