@@ -51,6 +51,8 @@ export default function RegisterPage({ accountType }: RegisterPageProps) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [formError, setFormError] = useState<string | null>(null)
+  // Not an error: under review, or wait a moment (SMW-93)
+  const [formInfo, setFormInfo] = useState<string | null>(null)
   // Vendor re-apply within 60 s of the last code (429): submit waits until then
   const [retryAt, setRetryAt] = useState(0)
 
@@ -74,6 +76,7 @@ export default function RegisterPage({ accountType }: RegisterPageProps) {
 
   const onSubmit = async (values: RegisterFormValues) => {
     setFormError(null)
+    setFormInfo(null)
     const body: RegisterRequest = {
       fullName: values.fullName,
       email: values.email,
@@ -95,9 +98,9 @@ export default function RegisterPage({ accountType }: RegisterPageProps) {
       if (errorCode === AUTH_ERROR_CODES.VENDOR_REAPPLY_COOLDOWN) {
         const seconds = getRetryAfter(error) ?? RESEND_COOLDOWN_SECONDS
         setRetryAt(msFromNow(seconds))
-        setFormError(REAPPLY_COOLDOWN)
+        setFormInfo(REAPPLY_COOLDOWN)
       } else if (errorCode === AUTH_ERROR_CODES.VENDOR_APPLICATION_UNDER_REVIEW) {
-        setFormError(UNDER_REVIEW)
+        setFormInfo(UNDER_REVIEW)
       } else if (getErrorStatus(error) === 409) {
         setError('email', { type: 'server', message: 'Email already registered' }, { shouldFocus: true })
       } else if (
@@ -123,6 +126,7 @@ export default function RegisterPage({ accountType }: RegisterPageProps) {
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         {formError && <FormAlert>{formError}</FormAlert>}
+        {formInfo && <FormAlert variant="info">{formInfo}</FormAlert>}
 
         <Link to={ROUTES.REGISTER} className={`self-start text-body ${authLinkClasses}`}>
           Choose a different account type
