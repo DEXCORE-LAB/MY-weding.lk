@@ -21,8 +21,9 @@ export default function AccountTypeCard({
   actionLabel,
 }: AccountTypeCardProps) {
   return (
-    // line-secondary: line-default almost vanishes on the dark canvas
-    <div className="flex flex-col overflow-hidden rounded-card border border-line-secondary bg-surface">
+    // No border: light uses a shadow, dark a lighter background (surface is too close to the canvas).
+    // Lifts on hover and when its button has focus; no movement with reduced motion
+    <div className="flex flex-col overflow-hidden rounded-card bg-surface shadow-card transition duration-200 ease-out focus-within:shadow-card-hover hover:shadow-card-hover motion-safe:focus-within:-translate-y-1 motion-safe:hover:-translate-y-1 dark:bg-subtle dark:shadow-none dark:focus-within:shadow-none dark:hover:shadow-none">
       <img
         src={image}
         alt={imageAlt}
