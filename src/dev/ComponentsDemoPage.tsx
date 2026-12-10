@@ -758,6 +758,7 @@ export default function ComponentsDemoPage() {
         <FormError>Standalone field error</FormError>
         <FormAlert>Incorrect email or password.</FormAlert>
         <FormAlert variant="success">Your password has been reset.</FormAlert>
+        <FormAlert variant="info">Your application is under review.</FormAlert>
         <FormAlert className="max-w-xl">
           We couldn't save your changes because the server took too long to respond. Please
           check your connection and try again.

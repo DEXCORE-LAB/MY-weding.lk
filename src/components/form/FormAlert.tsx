@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import { CircleAlert, CircleCheck } from 'lucide-react'
+import { CircleAlert, CircleCheck, Info } from 'lucide-react'
 import { cn } from '../../utils/cn'
 
-type FormAlertVariant = 'error' | 'success'
+type FormAlertVariant = 'error' | 'success' | 'info'
 
 type FormAlertProps = {
   variant?: FormAlertVariant
@@ -16,6 +16,13 @@ const variants = {
     box: 'border-success bg-success-bg',
     icon: 'text-success',
     Icon: CircleCheck,
+    role: 'status',
+  },
+  // Not a failure, just something to know (e.g. "under review"). No info colour token, so brand
+  info: {
+    box: 'border-line-secondary bg-subtle',
+    icon: 'text-fg-brand',
+    Icon: Info,
     role: 'status',
   },
 } as const
