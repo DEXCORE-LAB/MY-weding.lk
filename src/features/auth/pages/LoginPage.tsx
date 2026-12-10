@@ -17,12 +17,14 @@ import AuthCard from '../components/AuthCard'
 import { authLinkClasses } from '../components/authLinkClasses'
 import { loginSchema, type LoginFormValues } from '../schemas/loginSchema'
 
-// Register sends { email } in the navigation state (kept out of the URL)
-function emailFromState(state: unknown) {
-  if (typeof state === 'object' && state !== null && 'email' in state) {
-    return typeof state.email === 'string' ? state.email : ''
+// Register / the code page send { email, emailVerified? } in the navigation state
+// (kept out of the URL)
+function readLoginState(state: unknown) {
+  if (typeof state !== 'object' || state === null) return { email: '', emailVerified: false }
+  return {
+    email: 'email' in state && typeof state.email === 'string' ? state.email : '',
+    emailVerified: 'emailVerified' in state && state.emailVerified === true,
   }
-  return ''
 }
 
 // SMW-49
@@ -30,7 +32,7 @@ export default function LoginPage() {
   const { user, login } = useAuth()
   const [searchParams] = useSearchParams()
   const redirect = safeRedirect(searchParams.get('redirect'))
-  const prefilledEmail = emailFromState(useLocation().state)
+  const { email: prefilledEmail, emailVerified } = readLoginState(useLocation().state)
   const [formError, setFormError] = useState<string | null>(null)
 
   const {
@@ -83,6 +85,10 @@ export default function LoginPage() {
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         {formError && <FormAlert>{formError}</FormAlert>}
+        {/* SMW-93: came from the code page */}
+        {emailVerified && !formError && (
+          <FormAlert variant="success">Your email is verified. Log in to continue.</FormAlert>
+        )}
 
         <FormField label="Email" error={errors.email?.message}>
           <Input

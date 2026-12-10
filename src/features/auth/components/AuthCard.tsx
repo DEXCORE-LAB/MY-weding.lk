@@ -4,7 +4,8 @@ import PageContainer from '../../../components/layout/PageContainer'
 
 type AuthCardProps = {
   title: string
-  description: string
+  // ReactNode so a page can bold part of it (e.g. the email on the code page)
+  description: ReactNode
   children: ReactNode
   // Round badge above the title, e.g. a key on Forgot password
   icon?: LucideIcon
