@@ -27,6 +27,8 @@ export const ROUTES = {
   REGISTER: '/register',
   REGISTER_COUPLE: '/register/couple',
   REGISTER_VENDOR: '/register/vendor',
+  // Vendor sign-up step 2, after the email code (SMW-97)
+  REGISTER_VENDOR_APPLICATION: '/register/vendor/application',
   FORGOT_PASSWORD: '/forgot-password',
   RESET_PASSWORD: '/reset-password',
   VERIFY_EMAIL: '/verify-email',
