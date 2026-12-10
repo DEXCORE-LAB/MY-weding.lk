@@ -12,4 +12,6 @@ export type ErrorResponse = {
   message: string
   path: string
   fieldErrors?: FieldError[]
+  // Machine-readable reason, e.g. VERIFICATION_CODE_LOCKED. Check this, never the message text
+  code?: string
 }
