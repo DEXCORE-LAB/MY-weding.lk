@@ -21,7 +21,8 @@ export default function AccountTypeCard({
   actionLabel,
 }: AccountTypeCardProps) {
   return (
-    <div className="flex flex-col overflow-hidden rounded-card border border-line-default bg-surface">
+    // line-secondary: line-default almost vanishes on the dark canvas
+    <div className="flex flex-col overflow-hidden rounded-card border border-line-secondary bg-surface">
       <img
         src={image}
         alt={imageAlt}
