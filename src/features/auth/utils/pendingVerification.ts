@@ -47,9 +47,14 @@ function write(value: PendingVerification) {
   }
 }
 
-// Right after register (or a resend): the backend just sent a code, so the cooldown starts now
-export function savePendingVerification(email: string, accountType: AccountType) {
-  write({ email, accountType, resendAvailableAt: Date.now() + RESEND_COOLDOWN_SECONDS * 1000 })
+// Right after register (or a resend): the backend just sent a code, so the cooldown starts
+// now. waitSeconds: a 429's Retry-After instead (banner, SMW-93 step 6)
+export function savePendingVerification(
+  email: string,
+  accountType: AccountType,
+  waitSeconds = RESEND_COOLDOWN_SECONDS,
+) {
+  write({ email, accountType, resendAvailableAt: Date.now() + waitSeconds * 1000 })
 }
 
 // After a resend (cooldown from now) or a 429 (cooldown from Retry-After). Only for the
