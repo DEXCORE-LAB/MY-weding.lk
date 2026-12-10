@@ -15,7 +15,7 @@ export default function LegalTableOfContents({ sections, className }: LegalTable
       className={cn('rounded-card-sm border border-line-default bg-surface p-4', className)}
     >
       {/* The nav's aria-label already says this to screen readers */}
-      <p aria-hidden="true" className="mb-2 px-3 text-label uppercase text-fg-secondary">
+      <p aria-hidden="true" className="mb-2 px-3 text-label uppercase text-fg-brand">
         On this page
       </p>
       <ol className="flex flex-col gap-0.5">
@@ -23,7 +23,7 @@ export default function LegalTableOfContents({ sections, className }: LegalTable
           <li key={section.id}>
             <Link
               to={`#${section.id}`}
-              className="block rounded-input px-3 py-1.5 text-body text-fg-secondary transition hover:bg-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+              className="block rounded-input px-3 py-1.5 text-body text-fg-brand transition hover:bg-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
             >
               {section.title}
             </Link>

@@ -17,7 +17,7 @@ export default function LandingHero() {
         />
 
         <div className="relative mx-4 -mt-16 flex flex-col gap-3 rounded-card bg-surface p-6 shadow-popup sm:p-8 lg:absolute lg:top-1/2 lg:right-16 lg:mx-0 lg:mt-0 lg:max-w-md lg:-translate-y-1/2">
-          <p className="text-label text-fg-secondary uppercase">Wedding planning, made easy</p>
+          <p className="text-label text-fg-brand uppercase">Wedding planning, made easy</p>
           <h1 id="landing-hero-title" className="text-h1 text-fg">
             Discover your dream wedding team
           </h1>

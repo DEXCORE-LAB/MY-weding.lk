@@ -15,7 +15,7 @@ export default function AboutHero() {
       />
 
       <div className="relative flex max-w-lg flex-col items-start gap-4">
-        <p className="rounded-pill bg-surface px-3 py-1 text-label text-fg-secondary uppercase">
+        <p className="rounded-pill bg-surface px-3 py-1 text-label text-fg-brand uppercase">
           About us
         </p>
         <h1 id="about-hero-title" className="text-h1 text-on-brand">

@@ -32,7 +32,7 @@ export default function AboutTeam() {
           >
             <span
               aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-subtle text-h4 text-fg-secondary"
+              className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-subtle text-h4 text-fg-brand"
             >
               {getInitials(name)}
             </span>
