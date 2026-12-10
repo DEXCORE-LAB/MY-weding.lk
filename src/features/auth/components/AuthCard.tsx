@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
+import { cn } from '../../../utils/cn'
+import { useOnWhiteAuthPage } from './whiteAuthPageContext'
 import AuthCardHeader from './AuthCardHeader'
 
 type AuthCardProps = {
@@ -16,9 +18,17 @@ type AuthCardProps = {
 
 // Centred card shared by the auth pages
 export default function AuthCard({ title, description, children, icon, footer }: AuthCardProps) {
+  const onWhitePage = useOnWhiteAuthPage()
+
   return (
     <PageContainer className="flex flex-1 flex-col items-center justify-center py-10">
-      <div className="w-full max-w-md rounded-card border border-line-subtle bg-surface p-6 sm:p-8">
+      <div
+        className={cn(
+          'w-full max-w-md rounded-card border border-line-subtle bg-surface p-6 sm:p-8',
+          // The border is invisible on a white page: same soft shadow as the chooser cards
+          onWhitePage && 'shadow-card dark:shadow-none',
+        )}
+      >
         <AuthCardHeader title={title} description={description} icon={icon} />
         {children}
       </div>
