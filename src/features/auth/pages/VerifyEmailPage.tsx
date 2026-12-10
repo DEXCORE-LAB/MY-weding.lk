@@ -7,13 +7,15 @@ import { notify } from '../../../lib/notify'
 import ButtonLink from '../../../components/ui/ButtonLink'
 import Button from '../../../components/ui/Button'
 import FormAlert from '../../../components/form/FormAlert'
-import AuthCard from '../components/AuthCard'
+import AuthSplitCard from '../components/AuthSplitCard'
 import VerifyCodeForm from '../components/VerifyCodeForm'
 import VerifyEmailAddressForm from '../components/VerifyEmailAddressForm'
 import { authLinkClasses } from '../components/authLinkClasses'
 import type { AccountType, VerifyEmailResponse } from '../types/auth'
 import { clearPendingVerification, getPendingVerification } from '../utils/pendingVerification'
 import { saveVendorApplicationToken } from '../utils/vendorApplicationToken'
+import couplePhoto from '../../../assets/auth/verify-couple.jpg'
+import vendorPhoto from '../../../assets/auth/verify-vendor.jpg'
 
 const backHome = (
   <Link to={ROUTES.HOME} className={`inline-flex items-center gap-1.5 ${authLinkClasses}`}>
@@ -53,6 +55,9 @@ export default function VerifyEmailPage() {
     pending?.accountType ??
     (sessionEmail && user && user.role !== 'ADMIN' ? user.role : undefined)
 
+  // Unknown account type → the couple photo
+  const photo = accountType === 'VENDOR' ? vendorPhoto : couplePhoto
+
   const handleVerified = async (result: VerifyEmailResponse | null) => {
     if (!email) return
     // Only a vendor whose code was right gets a token
@@ -81,8 +86,9 @@ export default function VerifyEmailPage() {
 
   if (vendorAlreadyVerified) {
     return (
-      <AuthCard
+      <AuthSplitCard
         icon={MailCheck}
+        image={photo}
         title="Email already verified"
         description="This email was verified earlier."
         footer={backHome}
@@ -95,15 +101,16 @@ export default function VerifyEmailPage() {
             Register again
           </ButtonLink>
         </ResultView>
-      </AuthCard>
+      </AuthSplitCard>
     )
   }
 
   // Logged in, already verified, nothing waiting: nothing to do here
   if (!pending && user?.emailVerified === true) {
     return (
-      <AuthCard
+      <AuthSplitCard
         icon={MailCheck}
+        image={photo}
         title="Email already verified"
         description={
           <>
@@ -115,14 +122,15 @@ export default function VerifyEmailPage() {
         <ButtonLink to={ROUTES.dashboardFor(user.role)} variant="gradient" fullWidth>
           Go to my dashboard
         </ButtonLink>
-      </AuthCard>
+      </AuthSplitCard>
     )
   }
 
   if (!email) {
     return (
-      <AuthCard
+      <AuthSplitCard
         icon={MailCheck}
+        image={photo}
         title="Verify your email"
         description="Enter the email you registered with, then the 6-digit code we sent to it."
         footer={backHome}
@@ -134,13 +142,14 @@ export default function VerifyEmailPage() {
             setChangingEmail(false)
           }}
         />
-      </AuthCard>
+      </AuthSplitCard>
     )
   }
 
   return (
-    <AuthCard
+    <AuthSplitCard
       icon={MailCheck}
+        image={photo}
       title="Check your email"
       description={
         <>
@@ -175,6 +184,6 @@ export default function VerifyEmailPage() {
           Use a different email
         </Button>
       )}
-    </AuthCard>
+    </AuthSplitCard>
   )
 }
