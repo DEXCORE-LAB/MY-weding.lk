@@ -152,7 +152,12 @@ export default function VerifyEmailPage() {
       footer={backHome}
     >
       {/* key: a different email starts a fresh form (no old errors or lock) */}
-      <VerifyCodeForm key={email} email={email} onVerified={handleVerified} />
+      <VerifyCodeForm
+        key={email}
+        email={email}
+        resendAvailableAt={pending?.email === email ? pending.resendAvailableAt : undefined}
+        onVerified={handleVerified}
+      />
 
       {pending && (
         <p className="mt-5 text-center text-body text-fg-secondary">
