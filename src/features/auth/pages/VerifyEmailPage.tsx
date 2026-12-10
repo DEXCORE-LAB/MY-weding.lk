@@ -17,6 +17,10 @@ import { saveVendorApplicationToken } from '../utils/vendorApplicationToken'
 import couplePhoto from '../../../assets/auth/verify-couple.jpg'
 import vendorPhoto from '../../../assets/auth/verify-vendor.jpg'
 
+// On the photo (desktop only). Not "two-step": we only verify the email
+const PHOTO_TITLE = 'Your account is protected.'
+const PHOTO_TEXT = 'Email verification keeps your plans, payments and messages safe.'
+
 const backHome = (
   <Link to={ROUTES.HOME} className={`inline-flex items-center gap-1.5 ${authLinkClasses}`}>
     <ArrowLeft className="size-4" aria-hidden="true" />
@@ -89,6 +93,8 @@ export default function VerifyEmailPage() {
       <AuthSplitCard
         icon={MailCheck}
         image={photo}
+        imageTitle={PHOTO_TITLE}
+        imageText={PHOTO_TEXT}
         title="Email already verified"
         description="This email was verified earlier."
         footer={backHome}
@@ -111,6 +117,8 @@ export default function VerifyEmailPage() {
       <AuthSplitCard
         icon={MailCheck}
         image={photo}
+        imageTitle={PHOTO_TITLE}
+        imageText={PHOTO_TEXT}
         title="Email already verified"
         description={
           <>
@@ -131,6 +139,8 @@ export default function VerifyEmailPage() {
       <AuthSplitCard
         icon={MailCheck}
         image={photo}
+        imageTitle={PHOTO_TITLE}
+        imageText={PHOTO_TEXT}
         title="Verify your email"
         description="Enter the email you registered with, then the 6-digit code we sent to it."
         footer={backHome}
@@ -150,6 +160,8 @@ export default function VerifyEmailPage() {
     <AuthSplitCard
       icon={MailCheck}
         image={photo}
+        imageTitle={PHOTO_TITLE}
+        imageText={PHOTO_TEXT}
       title="Check your email"
       description={
         <>

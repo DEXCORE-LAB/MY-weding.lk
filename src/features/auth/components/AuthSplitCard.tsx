@@ -1,7 +1,37 @@
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
+import { cn } from '../../../utils/cn'
+import { useOnWhiteAuthPage } from './whiteAuthPageContext'
 import AuthCardHeader from './AuthCardHeader'
+
+// Height of the purple scrim over the photo. Change it here only (e.g. h-2/5 shorter,
+// h-1/2 taller); the stops below are percentages of it
+const SCRIM_HEIGHT = 'h-9/20'
+
+// overlay-purple at a given opacity, from the token (no hex)
+const purple = (percent: number) =>
+  `color-mix(in oklab, var(--color-overlay-purple) ${percent}%, transparent)`
+
+// Eased fade-off: stays strong low down where the text sits, then tails off slowly so
+// there's no visible edge. More stops than Tailwind's from/via/to allow, hence inline
+const SCRIM_STYLE = {
+  backgroundImage: `linear-gradient(to top, ${[
+    `${purple(85)} 0%`,
+    `${purple(75)} 25%`,
+    `${purple(58)} 45%`,
+    `${purple(38)} 62%`,
+    `${purple(18)} 77%`,
+    `${purple(6)} 90%`,
+    `${purple(0)} 100%`,
+  ].join(', ')})`,
+}
+
+// Soft dark-purple glow, no hard outline: a tight one for the letter edges and a wide one
+// that darkens the area behind the lines, for where the scrim is light over a bright photo
+const TEXT_SHADOW_STYLE = {
+  textShadow: `0 1px 3px ${purple(60)}, 0 0 16px ${purple(50)}`,
+}
 
 type AuthSplitCardProps = {
   title: string
@@ -11,6 +41,9 @@ type AuthSplitCardProps = {
   footer?: ReactNode
   // Imported photo URL. Decorative (alt=""): the page says everything without it
   image: string
+  // White text at the bottom of the photo, e.g. "Your account is protected."
+  imageTitle?: string
+  imageText?: string
 }
 
 // AuthCard with a photo beside the form from lg up (SMW-93). Below lg it looks exactly like
@@ -22,13 +55,23 @@ export default function AuthSplitCard({
   icon,
   footer,
   image,
+  imageTitle,
+  imageText,
 }: AuthSplitCardProps) {
+  const onWhitePage = useOnWhiteAuthPage()
+
   return (
     <PageContainer className="flex flex-1 flex-col items-center justify-center py-10">
-      <div className="flex w-full max-w-md overflow-hidden rounded-card border border-line-subtle bg-surface lg:max-w-4xl">
-        {/* Absolute, so the tall photo is cropped to the form's height instead of
-            stretching the card */}
+      <div
+        className={cn(
+          'flex w-full max-w-md overflow-hidden rounded-card border border-line-subtle bg-surface lg:max-w-4xl',
+          // The border is invisible on a white page: same soft shadow as the chooser cards
+          onWhitePage && 'shadow-card dark:shadow-none',
+        )}
+      >
         <div className="relative hidden w-1/2 shrink-0 lg:block">
+          {/* Absolute, so the tall photo is cropped to the form's height instead of
+              stretching the card */}
           <img
             src={image}
             alt=""
@@ -38,6 +81,29 @@ export default function AuthSplitCard({
             loading="lazy"
             decoding="async"
           />
+          {/* Gold wash from the top. A separate layer from the purple: mixing the two at
+              mid opacity turns brown, so they only meet where both are almost clear */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-overlay-gold/35 to-overlay-gold/0"
+          />
+          {/* Purple scrim: one eased gradient, no edge. Height lives in SCRIM_HEIGHT */}
+          <div
+            aria-hidden="true"
+            className={`absolute inset-x-0 bottom-0 ${SCRIM_HEIGHT}`}
+            style={SCRIM_STYLE}
+          />
+          {(imageTitle || imageText) && (
+            // On top of the scrim, not in its own box. p, not a heading: the panel comes
+            // before the form's h1
+            <div
+              className="absolute inset-x-0 bottom-0 flex flex-col gap-2 px-10 pb-8"
+              style={TEXT_SHADOW_STYLE}
+            >
+              {imageTitle && <p className="text-h3 text-on-brand">{imageTitle}</p>}
+              {imageText && <p className="text-body text-on-brand">{imageText}</p>}
+            </div>
+          )}
         </div>
         {/* min-h: a short view (e.g. one button) still shows a decent slice of photo */}
         <div className="flex min-w-0 flex-1 flex-col justify-center p-6 sm:p-8 lg:min-h-120 lg:p-10">

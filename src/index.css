@@ -61,6 +61,10 @@
   /* Gradient button: mixes of primary/secondary/tertiary, white text >= 4.5:1 on both ends */
   --color-gradient-start: #795088; /* 6.33:1 */
   --color-gradient-end: #4f2862; /* 11.59:1 */
+  /* Photo overlay (AuthSplitCard, SMW-93): Figma's purple + gold, the SAME in dark mode
+     (no .dark override) because the photo doesn't change with the theme */
+  --color-overlay-purple: #633a78;
+  --color-overlay-gold: #b9955b;
 
   /* Backgrounds */
   --color-canvas: #f4eaf2;

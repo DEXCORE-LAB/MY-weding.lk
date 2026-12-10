@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useMatch, useNavigate } from 'react-router'
 import { MailWarning, X } from 'lucide-react'
 import { ROUTES } from '../../constants/routes'
 import { useAuth } from '../../hooks/useAuth'
@@ -21,9 +21,11 @@ export default function EmailVerificationBanner() {
   const { resend, isSending } = useResendVerification()
   // Read on mount, so moving between public pages and the dashboard keeps it hidden
   const [dismissed, setDismissed] = useState(dismissedUser)
+  // The code page is where the banner leads, so it would only repeat itself there
+  const onCodePage = useMatch(ROUTES.VERIFY_EMAIL) !== null
 
   // null (unknown) counts as verified here, so a verified user never sees it by mistake
-  if (!user || user.emailVerified !== false || dismissed === user) return null
+  if (!user || user.emailVerified !== false || dismissed === user || onCodePage) return null
   // Admins are seeded verified; this keeps the type to COUPLE | VENDOR
   if (user.role === 'ADMIN') return null
   const accountType = user.role
