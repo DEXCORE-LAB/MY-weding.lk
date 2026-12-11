@@ -39,6 +39,8 @@ type AuthSplitCardProps = {
   children: ReactNode
   icon?: LucideIcon
   footer?: ReactNode
+  // Line above the title, e.g. a step label
+  eyebrow?: ReactNode
   // Imported photo URL. Decorative (alt=""): the page says everything without it
   image: string
   // White text at the bottom of the photo, e.g. "Your account is protected."
@@ -54,6 +56,7 @@ export default function AuthSplitCard({
   children,
   icon,
   footer,
+  eyebrow,
   image,
   imageTitle,
   imageText,
@@ -107,7 +110,12 @@ export default function AuthSplitCard({
         </div>
         {/* min-h: a short view (e.g. one button) still shows a decent slice of photo */}
         <div className="flex min-w-0 flex-1 flex-col justify-center p-6 sm:p-8 lg:min-h-120 lg:p-10">
-          <AuthCardHeader title={title} description={description} icon={icon} />
+          <AuthCardHeader
+            title={title}
+            description={description}
+            icon={icon}
+            eyebrow={eyebrow}
+          />
           {children}
         </div>
       </div>

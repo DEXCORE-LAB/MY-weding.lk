@@ -34,8 +34,16 @@ declare module 'axios' {
   }
 }
 
-// These must never trigger a refresh (a 401 here means wrong password, bad cookie…)
-const NO_REFRESH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']
+// These must never trigger a refresh (a 401 here means wrong password, bad cookie…).
+// /vendor-applications is public: its 401 means a bad application token, not an expired
+// login, so a logged-in tab must not refresh (and maybe log out) because of it
+const NO_REFRESH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/logout',
+  '/vendor-applications',
+]
 
 function isNoRefreshPath(url?: string) {
   return url !== undefined && NO_REFRESH_PATHS.some((path) => url.startsWith(path))

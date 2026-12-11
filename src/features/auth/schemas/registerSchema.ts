@@ -3,8 +3,9 @@ import { confirmPasswordSchema, newPasswordSchema } from './passwordSchema'
 
 // Rules match the backend RegisterRequest (SMW-52)
 
-// Account type isn't a field: it comes from the route (SMW-92)
-const fields = z.object({
+// Account type isn't a field: it comes from the route (SMW-92).
+// Exported so the vendor form (SMW-95) reuses the same rules
+export const registerFields = z.object({
   fullName: z
     .string()
     .trim()
@@ -28,12 +29,12 @@ const fields = z.object({
   confirmPassword: confirmPasswordSchema,
 })
 
-export const registerSchema = fields.refine((data) => data.password === data.confirmPassword, {
+export const registerSchema = registerFields.refine((data) => data.password === data.confirmPassword, {
   path: ['confirmPassword'],
   error: 'Passwords do not match',
   // Still check while other fields (e.g. phone) have errors
   when: (payload) =>
-    fields.pick({ password: true, confirmPassword: true }).safeParse(payload.value).success,
+    registerFields.pick({ password: true, confirmPassword: true }).safeParse(payload.value).success,
 })
 
 export type RegisterFormInput = z.input<typeof registerSchema>

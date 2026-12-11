@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { AxiosError, AxiosHeaders } from 'axios'
@@ -24,6 +24,8 @@ import PageContainer from '../components/layout/PageContainer'
 import Input from '../components/form/Input'
 import PasswordInput from '../components/form/PasswordInput'
 import CodeInput from '../components/form/CodeInput'
+import Checkbox from '../components/form/Checkbox'
+import FileInput from '../components/form/FileInput'
 import FormField from '../components/form/FormField'
 import FormError from '../components/form/FormError'
 import FormAlert from '../components/form/FormAlert'
@@ -55,6 +57,24 @@ const loginSchema = z.object({
 })
 
 type LoginValues = z.infer<typeof loginSchema>
+
+const termsSchema = z.object({
+  acceptTerms: z.boolean().refine((value) => value, {
+    error: 'Tick the box to agree to the Terms and Privacy Policy',
+  }),
+})
+type TermsValues = z.infer<typeof termsSchema>
+
+// Demo only: a required PDF up to 1 MB
+const pdfSchema = z.object({
+  document: z
+    .instanceof(File, { error: 'Choose a PDF' })
+    .nullable()
+    .refine((file) => file !== null, { error: 'Choose a PDF' })
+    .refine((file) => !file || /\.pdf$/i.test(file.name), { error: 'Choose a PDF file' })
+    .refine((file) => !file || file.size <= 1024 * 1024, { error: 'Choose a PDF up to 1 MB' }),
+})
+type PdfValues = z.input<typeof pdfSchema>
 
 // Sample data for the demo only
 const sampleDistricts = [
@@ -514,6 +534,110 @@ function CodeInputDemo() {
   )
 }
 
+function FileInputDemo() {
+  const [plainFile, setPlainFile] = useState<File | null>(null)
+  const [sent, setSent] = useState<string | null>(null)
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<PdfValues>({
+    resolver: zodResolver(pdfSchema),
+    defaultValues: { document: null },
+  })
+
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      <FormField label="Plain" hint="Any file type.">
+        <FileInput value={plainFile} onChange={setPlainFile} />
+      </FormField>
+      <FormField label="Disabled">
+        <FileInput value={null} onChange={() => {}} disabled />
+      </FormField>
+      <form
+        onSubmit={handleSubmit((values) => setSent(values.document?.name ?? null))}
+        noValidate
+        className="flex flex-col gap-4"
+      >
+        {sent && <FormAlert variant="success">Would upload {sent} (demo).</FormAlert>}
+        <Controller
+          control={control}
+          name="document"
+          render={({ field }) => (
+            <FormField
+              label="Business document"
+              hint="PDF, up to 1 MB (demo limit)."
+              error={errors.document?.message}
+            >
+              <FileInput
+                ref={field.ref}
+                name={field.name}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                accept="application/pdf,.pdf"
+                buttonLabel="Choose PDF"
+                changeLabel="Choose another PDF"
+              />
+            </FormField>
+          )}
+        />
+        <Button type="submit" className="self-start">
+          Submit (try without a file)
+        </Button>
+      </form>
+    </div>
+  )
+}
+
+function CheckboxDemo() {
+  const [agreed, setAgreed] = useState(false)
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<TermsValues>({
+    resolver: zodResolver(termsSchema),
+    defaultValues: { acceptTerms: false },
+  })
+
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      <form
+        onSubmit={handleSubmit(() => setAgreed(true))}
+        noValidate
+        className="flex flex-col gap-4"
+      >
+        {agreed && <FormAlert variant="success">Thanks for agreeing (demo).</FormAlert>}
+        <Checkbox
+          label={
+            <>
+              I agree to the{' '}
+              <Link to={ROUTES.TERMS} className="font-medium text-fg-brand underline">
+                Terms
+              </Link>{' '}
+              and{' '}
+              <Link to={ROUTES.PRIVACY} className="font-medium text-fg-brand underline">
+                Privacy Policy
+              </Link>
+            </>
+          }
+          error={errors.acceptTerms?.message}
+          {...register('acceptTerms')}
+        />
+        <Button type="submit" className="self-start">
+          Submit (try without ticking)
+        </Button>
+      </form>
+      <div className="flex flex-col gap-4">
+        <Checkbox label="Disabled" disabled />
+        <Checkbox label="Disabled and ticked" disabled defaultChecked />
+        <Checkbox label="A long label wraps onto the next line instead of being cut off, even on a narrow phone screen." />
+      </div>
+    </div>
+  )
+}
+
 function SampleLoginForm() {
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
   const {
@@ -716,6 +840,14 @@ export default function ComponentsDemoPage() {
 
       <Section title="CodeInput + FormField">
         <CodeInputDemo />
+      </Section>
+
+      <Section title="Checkbox">
+        <CheckboxDemo />
+      </Section>
+
+      <Section title="FileInput + FormField">
+        <FileInputDemo />
       </Section>
 
       <Section title="Select + FormField">
