@@ -1,4 +1,6 @@
-import { CircleCheck, Lock } from 'lucide-react'
+import { CircleCheck, Lock, Pencil } from 'lucide-react'
+import Button from '../../../components/ui/Button'
+import { useFocusOnMount } from '../hooks/useFocusOnMount'
 import type { RsvpInvitationResponse } from '../types/rsvp'
 import { formatDateOnly, formatDateTime } from '../utils/formatRsvpDates'
 import { cn } from '../../../utils/cn'
@@ -6,18 +8,32 @@ import RsvpStatusBadge from './RsvpStatusBadge'
 
 type RsvpSummaryProps = {
   invitation: RsvpInvitationResponse
+  focusOnMount: boolean
+  // Shown only while RSVPs are open
+  onChangeAnswers: () => void
   // Layout only
   className?: string
 }
 
 // Read-only view of the household's answers: shown when answered or when RSVPs are closed
-export default function RsvpSummary({ invitation, className }: RsvpSummaryProps) {
+export default function RsvpSummary({
+  invitation,
+  focusOnMount,
+  onChangeAnswers,
+  className,
+}: RsvpSummaryProps) {
   const { guests, rsvpMessage, lastRespondedAt, rsvpOpen, rsvpDeadline } = invitation
+  const titleRef = useFocusOnMount<HTMLHeadingElement>(focusOnMount)
 
   return (
     <section aria-labelledby="rsvp-summary-title" className={cn('flex flex-col gap-5', className)}>
       <div className="flex flex-col gap-1">
-        <h2 id="rsvp-summary-title" className="text-h3 text-fg">
+        <h2
+          id="rsvp-summary-title"
+          ref={titleRef}
+          tabIndex={-1}
+          className="text-h3 text-fg outline-none"
+        >
           Your reply
         </h2>
         {lastRespondedAt && (
@@ -74,7 +90,11 @@ export default function RsvpSummary({ invitation, className }: RsvpSummaryProps)
           )}
         </p>
       </div>
-      {/* TODO(M4): "Change answers" button while rsvpOpen (step 5, opens the form) */}
+      {rsvpOpen && (
+        <Button variant="outline" leftIcon={<Pencil />} onClick={onChangeAnswers} className="self-start">
+          Change my answers
+        </Button>
+      )}
     </section>
   )
 }

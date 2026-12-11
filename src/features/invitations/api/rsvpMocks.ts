@@ -8,6 +8,9 @@ import type { RsvpInvitationResponse, RsvpSubmitRequest } from '../types/rsvp'
 //   demo-answered  already answered, can still change
 //   demo-closed    rsvpOpen false (read-only); PUT gives 409 RSVP_CLOSED
 //   demo-error     500 on every call (test the retry)
+//   demo-closing   open on GET, but PUT gives 409 RSVP_CLOSED (closed while the page was open)
+//   demo-bad-request  PUT gives 400: on `message` as a field error if one was typed,
+//                     otherwise a general error
 //   anything else  404
 
 const MOCK_DELAY_MS = 600
@@ -61,6 +64,22 @@ const sampleInvitations: Record<string, RsvpInvitationResponse> = {
     ],
     rsvpMessage: null,
     lastRespondedAt: '2026-11-28T08:15:00Z',
+  },
+  'demo-closing': {
+    ...baseInvitation,
+    householdName: 'The Jayasinghe family',
+    guests: [
+      { id: 9, fullName: 'Sample Guest Nine', rsvpStatus: 'PENDING' },
+      { id: 10, fullName: 'Sample Guest Ten', rsvpStatus: 'PENDING' },
+    ],
+  },
+  'demo-bad-request': {
+    ...baseInvitation,
+    householdName: 'The Wickramasinghe family',
+    guests: [
+      { id: 11, fullName: 'Sample Guest Eleven', rsvpStatus: 'PENDING' },
+      { id: 12, fullName: 'Sample Guest Twelve', rsvpStatus: 'PENDING' },
+    ],
   },
 }
 
@@ -130,13 +149,24 @@ export async function mockSubmitRsvp(token: string, body: RsvpSubmitRequest) {
   await wait()
   const invitation = findInvitation(token)
 
-  if (!invitation.rsvpOpen) {
+  if (token === 'demo-closing') {
+    // Closes now, so the reload after the 409 comes back read-only
+    savedInvitations.set(token, { ...invitation, rsvpOpen: false })
+  }
+  if (!invitation.rsvpOpen || token === 'demo-closing') {
     throw mockError(409, 'Conflict', 'RSVPs for this wedding are closed.', token, {
       code: 'RSVP_CLOSED',
     })
   }
 
   const message = body.message?.trim() ?? ''
+  if (token === 'demo-bad-request') {
+    throw message
+      ? mockError(400, 'Bad Request', 'Validation failed.', token, {
+          fieldErrors: [{ field: 'message', message: 'was rejected by the server (sample error)' }],
+        })
+      : mockError(400, 'Bad Request', 'Please answer for every guest.', token)
+  }
   if (message.length > MESSAGE_MAX) {
     throw mockError(400, 'Bad Request', 'Validation failed.', token, {
       fieldErrors: [{ field: 'message', message: `must be at most ${MESSAGE_MAX} characters` }],
