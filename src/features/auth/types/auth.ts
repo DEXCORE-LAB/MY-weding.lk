@@ -31,6 +31,8 @@ export type RegisterRequest = {
   fullName: string
   // Leave it out when empty, the backend rejects ""
   phone?: string
+  // Sent by the vendor form (SMW-95). The backend ignores it until SMW-94 makes it required
+  acceptTerms?: boolean
 }
 
 // The backend answers 204 whether or not the account exists (SMW-50)
