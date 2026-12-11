@@ -14,10 +14,19 @@ type AuthCardProps = {
   icon?: LucideIcon
   // Line under the card, e.g. "Don't have an account? Register"
   footer?: ReactNode
+  // Line above the title, e.g. a step label
+  eyebrow?: ReactNode
 }
 
 // Centred card shared by the auth pages
-export default function AuthCard({ title, description, children, icon, footer }: AuthCardProps) {
+export default function AuthCard({
+  title,
+  description,
+  children,
+  icon,
+  footer,
+  eyebrow,
+}: AuthCardProps) {
   const onWhitePage = useOnWhiteAuthPage()
 
   return (
@@ -29,7 +38,7 @@ export default function AuthCard({ title, description, children, icon, footer }:
           onWhitePage && 'shadow-card dark:shadow-none',
         )}
       >
-        <AuthCardHeader title={title} description={description} icon={icon} />
+        <AuthCardHeader title={title} description={description} icon={icon} eyebrow={eyebrow} />
         {children}
       </div>
       {footer && <p className="mt-6 text-center text-body text-fg">{footer}</p>}
