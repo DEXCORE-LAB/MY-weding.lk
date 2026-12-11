@@ -3,7 +3,7 @@ import type { LegalDocument } from '../types/legal'
 // Sample text (SMW-69); only real features and the agreed product rules
 export const privacyPolicy: LegalDocument = {
   title: 'Privacy Policy',
-  lastUpdated: '2026-12-03',
+  lastUpdated: '2026-12-11',
   sections: [
     {
       id: 'about',
@@ -18,7 +18,7 @@ export const privacyPolicy: LegalDocument = {
       title: 'What we collect',
       paragraphs: ['We collect the information you give us when you use the platform:'],
       bullets: [
-        'Account details: your name, email address and password (stored in a protected, hashed form). If you choose to get your sign-up code by SMS, also your phone number. If you sign in with Google, we get your name and email address from Google.',
+        'Account details: your name, email address and password (stored in a protected, hashed form), and your phone number, if you add it. If you sign in with Google, we get your name and email address from Google.',
         'Vendor business details: business name, category, district, packages and prices.',
         'Wedding planning data: your wedding date, tasks and budget, and the requests you type into Ask AI to create your task list.',
         'Guest lists: your guests’ names and contact details, invitations, RSVP replies and table assignments.',
@@ -41,7 +41,7 @@ export const privacyPolicy: LegalDocument = {
       title: 'How we use your information',
       paragraphs: ['We use your information to:'],
       bullets: [
-        'create and secure your account, including sign-up codes and optional two-step login by email',
+        'create and secure your account, including verifying your email with a one-time code when you sign up',
         'show vendor profiles and packages in the marketplace',
         'handle booking requests, advance payments and the release of funds to vendors after the wedding',
         'let couples and vendors message each other',
@@ -60,7 +60,7 @@ export const privacyPolicy: LegalDocument = {
       bullets: [
         'Vendors you contact or book: they see your name, your booking details, your wedding date and your messages to them.',
         'PayHere: our payment provider processes advance payments. You enter your card details on PayHere, and we never see or store them.',
-        'Email and SMS services: we use them to send sign-up codes, login codes and notifications.',
+        'Email services: we use them to send email verification codes and notifications.',
         'File storage: photos and other files are kept with our cloud storage provider.',
         'Our admins: they review gallery posts and vendor accounts, release payments to vendors and answer support tickets.',
         'Everyone: approved gallery posts, forum posts, reviews and vendor profiles are public on the site.',
@@ -97,7 +97,6 @@ export const privacyPolicy: LegalDocument = {
       paragraphs: ['You can:'],
       bullets: [
         'update your account details in your profile',
-        'turn on two-step login by email',
         'choose a light or dark theme',
         'ask us for a copy of your data, or ask us to correct or delete it',
       ],

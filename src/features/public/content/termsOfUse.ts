@@ -3,7 +3,7 @@ import type { LegalDocument } from '../types/legal'
 // Sample text (SMW-69); only real features and the agreed product rules
 export const termsOfUse: LegalDocument = {
   title: 'Terms of Use',
-  lastUpdated: '2026-12-03',
+  lastUpdated: '2026-12-11',
   sections: [
     {
       id: 'about',
@@ -30,7 +30,7 @@ export const termsOfUse: LegalDocument = {
       title: 'Your account',
       paragraphs: [
         'Everyone signs in on the same login page. Couples can also sign in with Google. Vendors sign in with their email and password.',
-        'When you sign up, we send a code by email or SMS to confirm your account. You can also turn on two-step login, which sends a code to your email each time you sign in.',
+        'When you sign up, we verify your email with a one-time code.',
         'Please give accurate details and keep your password safe. You are responsible for what happens in your account.',
       ],
     },
