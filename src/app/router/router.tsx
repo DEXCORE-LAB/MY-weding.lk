@@ -100,7 +100,7 @@ const appRoutes: RouteObject[] = [
         children: [
           { path: ROUTES.REGISTER, element: <RegisterChooserPage /> },
           // Role comes from the route, not from the form
-          { path: ROUTES.REGISTER_COUPLE, element: <RegisterPage accountType="COUPLE" /> },
+          { path: ROUTES.REGISTER_COUPLE, element: <RegisterPage /> },
           { path: ROUTES.REGISTER_VENDOR, element: <VendorRegisterPage /> },
           { path: ROUTES.REGISTER_VENDOR_APPLICATION, element: <VendorApplicationPage /> },
           { path: ROUTES.VERIFY_EMAIL, element: <VerifyEmailPage /> },
