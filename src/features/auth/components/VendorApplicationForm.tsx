@@ -81,7 +81,8 @@ export default function VendorApplicationForm({
     },
   })
 
-  const descriptionLength = useWatch({ control, name: 'description' }).length
+  // Trimmed, like the schema, so spaces at the ends don't count
+  const descriptionLength = useWatch({ control, name: 'description' }).trim().length
   const categoryOptions = (categories.data ?? []).map((c) => ({ value: c.code, label: c.name }))
 
   const onSubmit = async (values: VendorApplicationFormValues) => {
