@@ -16,7 +16,7 @@ export default function DetailRow({ icon: Icon, label, children }: DetailRowProp
       </span>
       <div className="min-w-0">
         <dt className="text-small text-fg-secondary">{label}</dt>
-        <dd className="text-body font-medium break-words text-fg">{children}</dd>
+        <dd className="text-body font-medium wrap-break-word text-fg">{children}</dd>
       </div>
     </div>
   )

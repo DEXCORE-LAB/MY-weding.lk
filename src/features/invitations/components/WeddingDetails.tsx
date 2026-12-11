@@ -17,7 +17,7 @@ export default function WeddingDetails({ invitation }: WeddingDetailsProps) {
       <header className="flex flex-col items-center gap-2 text-center">
         <p className="text-label uppercase text-fg-brand">You&apos;re invited to the wedding of</p>
         {/* Script font only from sm: 48px is too wide for long names on a phone */}
-        <h1 className="font-script text-h1 font-normal break-words text-fg-brand sm:text-script">
+        <h1 className="font-script text-h1 font-normal wrap-break-word text-fg-brand sm:text-script">
           {brideName} &amp; {groomName}
         </h1>
         <p className="text-body text-fg-secondary">Invitation for {householdName}</p>

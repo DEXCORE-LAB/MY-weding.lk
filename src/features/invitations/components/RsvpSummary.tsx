@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { CircleCheck, Lock, Pencil } from 'lucide-react'
 import Button from '../../../components/ui/Button'
 import { useFocusOnMount } from '../hooks/useFocusOnMount'
@@ -23,17 +24,13 @@ export default function RsvpSummary({
   className,
 }: RsvpSummaryProps) {
   const { guests, rsvpMessage, lastRespondedAt, rsvpOpen, rsvpDeadline } = invitation
+  const titleId = useId()
   const titleRef = useFocusOnMount<HTMLHeadingElement>(focusOnMount)
 
   return (
-    <section aria-labelledby="rsvp-summary-title" className={cn('flex flex-col gap-5', className)}>
+    <section aria-labelledby={titleId} className={cn('flex flex-col gap-5', className)}>
       <div className="flex flex-col gap-1">
-        <h2
-          id="rsvp-summary-title"
-          ref={titleRef}
-          tabIndex={-1}
-          className="text-h3 text-fg outline-none"
-        >
+        <h2 id={titleId} ref={titleRef} tabIndex={-1} className="text-h3 text-fg outline-none">
           Your reply
         </h2>
         {lastRespondedAt && (
@@ -46,7 +43,7 @@ export default function RsvpSummary({
       <ul className="flex flex-col divide-y divide-line-subtle">
         {guests.map((guest) => (
           <li key={guest.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-            <span className="min-w-0 text-body font-medium break-words text-fg">
+            <span className="min-w-0 text-body font-medium wrap-break-word text-fg">
               {guest.fullName}
             </span>
             <RsvpStatusBadge status={guest.rsvpStatus} />
@@ -58,7 +55,7 @@ export default function RsvpSummary({
         <div className="flex flex-col gap-1">
           <h3 className="text-h4 text-fg">Your message</h3>
           {/* Keep the guest's line breaks */}
-          <p className="text-body whitespace-pre-line break-words text-fg-secondary">
+          <p className="text-body whitespace-pre-line wrap-break-word text-fg-secondary">
             {rsvpMessage}
           </p>
         </div>
@@ -90,8 +87,14 @@ export default function RsvpSummary({
           )}
         </p>
       </div>
+      {/* Full width on mobile like the form buttons, own width from sm */}
       {rsvpOpen && (
-        <Button variant="outline" leftIcon={<Pencil />} onClick={onChangeAnswers} className="self-start">
+        <Button
+          variant="outline"
+          leftIcon={<Pencil />}
+          onClick={onChangeAnswers}
+          className="w-full sm:w-auto sm:self-start"
+        >
           Change my answers
         </Button>
       )}

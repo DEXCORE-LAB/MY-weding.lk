@@ -92,7 +92,9 @@ export default function RsvpForm({
         })),
         message: values.message,
       })
-      notify.success(isEditing ? 'Your changes have been saved.' : 'Thank you! Your reply has been sent.')
+      notify.success(
+        isEditing ? 'Your changes have been saved.' : 'Thank you! Your reply has been sent.',
+      )
       onSaved()
     } catch (error) {
       // The page reloads as read-only and explains it there
@@ -158,7 +160,12 @@ export default function RsvpForm({
             {isPending ? 'Sending…' : isEditing ? 'Save changes' : 'Send reply'}
           </Button>
           {isEditing && (
-            <Button variant="secondary" disabled={isPending} onClick={onCancel} className="sm:flex-1">
+            <Button
+              variant="secondary"
+              disabled={isPending}
+              onClick={onCancel}
+              className="sm:flex-1"
+            >
               Cancel
             </Button>
           )}
