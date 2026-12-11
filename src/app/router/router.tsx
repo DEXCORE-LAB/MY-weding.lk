@@ -29,6 +29,7 @@ import RsvpPage from '../../features/invitations/pages/RsvpPage'
 import LoginPage from '../../features/auth/pages/LoginPage'
 import RegisterChooserPage from '../../features/auth/pages/RegisterChooserPage'
 import RegisterPage from '../../features/auth/pages/RegisterPage'
+import VendorRegisterPage from '../../features/auth/pages/VendorRegisterPage'
 import ForgotPasswordPage from '../../features/auth/pages/ForgotPasswordPage'
 import ResetPasswordPage from '../../features/auth/pages/ResetPasswordPage'
 import VerifyEmailPage from '../../features/auth/pages/VerifyEmailPage'
@@ -100,7 +101,7 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.REGISTER, element: <RegisterChooserPage /> },
           // Role comes from the route, not from the form
           { path: ROUTES.REGISTER_COUPLE, element: <RegisterPage accountType="COUPLE" /> },
-          { path: ROUTES.REGISTER_VENDOR, element: <RegisterPage accountType="VENDOR" /> },
+          { path: ROUTES.REGISTER_VENDOR, element: <VendorRegisterPage /> },
           { path: ROUTES.REGISTER_VENDOR_APPLICATION, element: <VendorApplicationPage /> },
           { path: ROUTES.VERIFY_EMAIL, element: <VerifyEmailPage /> },
         ],
