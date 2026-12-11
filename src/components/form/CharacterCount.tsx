@@ -1,5 +1,5 @@
 import { CircleAlert, TriangleAlert } from 'lucide-react'
-import { cn } from '../../../utils/cn'
+import { cn } from '../../utils/cn'
 
 type CharacterCountProps = {
   // Linked from the textarea's aria-describedby
