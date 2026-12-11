@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { AxiosError, AxiosHeaders } from 'axios'
@@ -25,6 +25,7 @@ import Input from '../components/form/Input'
 import PasswordInput from '../components/form/PasswordInput'
 import CodeInput from '../components/form/CodeInput'
 import Checkbox from '../components/form/Checkbox'
+import FileInput from '../components/form/FileInput'
 import FormField from '../components/form/FormField'
 import FormError from '../components/form/FormError'
 import FormAlert from '../components/form/FormAlert'
@@ -63,6 +64,17 @@ const termsSchema = z.object({
   }),
 })
 type TermsValues = z.infer<typeof termsSchema>
+
+// Demo only: a required PDF up to 1 MB
+const pdfSchema = z.object({
+  document: z
+    .instanceof(File, { error: 'Choose a PDF' })
+    .nullable()
+    .refine((file) => file !== null, { error: 'Choose a PDF' })
+    .refine((file) => !file || /\.pdf$/i.test(file.name), { error: 'Choose a PDF file' })
+    .refine((file) => !file || file.size <= 1024 * 1024, { error: 'Choose a PDF up to 1 MB' }),
+})
+type PdfValues = z.input<typeof pdfSchema>
 
 // Sample data for the demo only
 const sampleDistricts = [
@@ -522,6 +534,62 @@ function CodeInputDemo() {
   )
 }
 
+function FileInputDemo() {
+  const [plainFile, setPlainFile] = useState<File | null>(null)
+  const [sent, setSent] = useState<string | null>(null)
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<PdfValues>({
+    resolver: zodResolver(pdfSchema),
+    defaultValues: { document: null },
+  })
+
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      <FormField label="Plain" hint="Any file type.">
+        <FileInput value={plainFile} onChange={setPlainFile} />
+      </FormField>
+      <FormField label="Disabled">
+        <FileInput value={null} onChange={() => {}} disabled />
+      </FormField>
+      <form
+        onSubmit={handleSubmit((values) => setSent(values.document?.name ?? null))}
+        noValidate
+        className="flex flex-col gap-4"
+      >
+        {sent && <FormAlert variant="success">Would upload {sent} (demo).</FormAlert>}
+        <Controller
+          control={control}
+          name="document"
+          render={({ field }) => (
+            <FormField
+              label="Business document"
+              hint="PDF, up to 1 MB (demo limit)."
+              error={errors.document?.message}
+            >
+              <FileInput
+                ref={field.ref}
+                name={field.name}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                accept="application/pdf,.pdf"
+                buttonLabel="Choose PDF"
+                changeLabel="Choose another PDF"
+              />
+            </FormField>
+          )}
+        />
+        <Button type="submit" className="self-start">
+          Submit (try without a file)
+        </Button>
+      </form>
+    </div>
+  )
+}
+
 function CheckboxDemo() {
   const [agreed, setAgreed] = useState(false)
   const {
@@ -776,6 +844,10 @@ export default function ComponentsDemoPage() {
 
       <Section title="Checkbox">
         <CheckboxDemo />
+      </Section>
+
+      <Section title="FileInput + FormField">
+        <FileInputDemo />
       </Section>
 
       <Section title="Select + FormField">
