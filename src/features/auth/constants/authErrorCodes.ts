@@ -14,6 +14,12 @@ export const AUTH_ERROR_CODES = {
   VENDOR_REGISTRATION_INCOMPLETE: 'VENDOR_REGISTRATION_INCOMPLETE',
   VENDOR_PENDING_REVIEW: 'VENDOR_PENDING_REVIEW',
   VENDOR_REJECTED: 'VENDOR_REJECTED',
+  // vendor-applications, 401: token missing, expired, used, or the account can't apply
+  APPLICATION_TOKEN_INVALID: 'APPLICATION_TOKEN_INVALID',
+  // vendor-applications, 409: already has a pending, approved or suspended profile
+  VENDOR_APPLICATION_NOT_ALLOWED: 'VENDOR_APPLICATION_NOT_ALLOWED',
+  // any upload, 413: proof PDF over 10 MB (or the request over 12 MB)
+  FILE_TOO_LARGE: 'FILE_TOO_LARGE',
 } as const
 
 export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[keyof typeof AUTH_ERROR_CODES]

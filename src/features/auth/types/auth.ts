@@ -1,4 +1,5 @@
 import type { Role } from '../../../types/role'
+import type { District } from '../../../constants/districts'
 
 // Matches the backend auth DTOs (SMW-52)
 
@@ -83,4 +84,22 @@ export type UserResponse = {
   emailVerified: boolean
   createdAt: string
   vendorStatus: VendorAccountStatus | null
+}
+
+// The "data" part of POST /vendor-applications (SMW-96/97). Leave optional fields out when empty
+export type VendorApplicationRequest = {
+  businessName: string
+  phone: string
+  // Code from GET /categories, e.g. PHOTOGRAPHER
+  category: string
+  district: District
+  description?: string
+  // https:// only
+  socialLink?: string
+}
+
+// 201 from POST /vendor-applications
+export type VendorApplicationResponse = {
+  applicationId: number
+  status: 'PENDING' | 'APPROVED' | 'REJECTED'
 }

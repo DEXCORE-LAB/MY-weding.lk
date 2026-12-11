@@ -7,6 +7,8 @@ import type {
   ResendVerificationRequest,
   ResetPasswordRequest,
   UserResponse,
+  VendorApplicationRequest,
+  VendorApplicationResponse,
   VerifyEmailRequest,
   VerifyEmailResponse,
 } from '../types/auth'
@@ -56,6 +58,30 @@ export async function verifyEmail(body: VerifyEmailRequest) {
 // 429 RESEND_COOLDOWN + Retry-After within 60 s of the last code
 export async function resendVerification(body: ResendVerificationRequest) {
   await api.post('/auth/resend-verification', body)
+}
+
+// Vendor sign-up step 2 (SMW-97). Public: the application token from verify-email is the proof.
+// 401 APPLICATION_TOKEN_INVALID, 409 VENDOR_APPLICATION_NOT_ALLOWED, 413 FILE_TOO_LARGE
+export async function submitVendorApplication(
+  token: string,
+  body: VendorApplicationRequest,
+  proof?: File,
+) {
+  const form = new FormData()
+  // The backend reads "data" as JSON, so it has to be a Blob with that type
+  form.append('data', new Blob([JSON.stringify(body)], { type: 'application/json' }))
+  // No file = no part at all
+  if (proof) form.append('proof', proof)
+
+  const { data } = await api.post<VendorApplicationResponse>('/vendor-applications', form, {
+    headers: {
+      'X-Vendor-Application-Token': token,
+      // Our instance defaults to JSON, and axios would then turn the FormData into a JSON
+      // string. With this, axios drops the header and the browser adds the boundary itself
+      'Content-Type': 'multipart/form-data',
+    },
+  })
+  return data
 }
 
 export async function getMe() {
