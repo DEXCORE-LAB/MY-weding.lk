@@ -7,6 +7,7 @@ import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
+import InvitationCard from '../components/InvitationCard'
 import RsvpForm from '../components/RsvpForm'
 import RsvpSummary from '../components/RsvpSummary'
 import WeddingDetails from '../components/WeddingDetails'
@@ -65,37 +66,37 @@ export default function RsvpPage() {
   } else {
     // Form while open and not answered yet (or changing answers); otherwise the summary
     const showForm = data.rsvpOpen && (data.lastRespondedAt === null || isEditing)
-    const sectionClasses = 'mt-8 border-t border-line-subtle pt-8'
     content = (
-      <div className="rounded-card border border-line-subtle bg-surface p-6 shadow-card sm:p-8 dark:shadow-none">
-        {closedOnSubmit && (
-          <FormAlert className="mb-6">
-            Your reply wasn&apos;t sent because replies for this wedding have just closed.
-          </FormAlert>
-        )}
+      <div className="flex flex-col gap-6">
+        <InvitationCard invitation={data} />
         <WeddingDetails invitation={data} />
-        {showForm ? (
-          <RsvpForm
-            token={token}
-            invitation={data}
-            isEditing={isEditing}
-            focusOnMount={moveFocus}
-            onSaved={() => showView(false)}
-            onCancel={() => showView(false)}
-            onClosed={() => {
-              setClosedOnSubmit(true)
-              showView(false)
-            }}
-            className={sectionClasses}
-          />
-        ) : (
-          <RsvpSummary
-            invitation={data}
-            focusOnMount={moveFocus}
-            onChangeAnswers={() => showView(true)}
-            className={sectionClasses}
-          />
-        )}
+        <div className="rounded-card border border-line-subtle bg-surface p-6 shadow-card sm:p-8 dark:shadow-none">
+          {closedOnSubmit && (
+            <FormAlert className="mb-6">
+              Your reply wasn&apos;t sent because replies for this wedding have just closed.
+            </FormAlert>
+          )}
+          {showForm ? (
+            <RsvpForm
+              token={token}
+              invitation={data}
+              isEditing={isEditing}
+              focusOnMount={moveFocus}
+              onSaved={() => showView(false)}
+              onCancel={() => showView(false)}
+              onClosed={() => {
+                setClosedOnSubmit(true)
+                showView(false)
+              }}
+            />
+          ) : (
+            <RsvpSummary
+              invitation={data}
+              focusOnMount={moveFocus}
+              onChangeAnswers={() => showView(true)}
+            />
+          )}
+        </div>
       </div>
     )
   }
