@@ -31,6 +31,7 @@ import FormError from '../components/form/FormError'
 import FormAlert from '../components/form/FormAlert'
 import Select from '../components/form/Select'
 import Textarea from '../components/form/Textarea'
+import CharacterCount from '../components/form/CharacterCount'
 import Pagination from '../components/ui/Pagination'
 import Loader from '../components/ui/Loader'
 import Skeleton from '../components/ui/Skeleton'
@@ -883,6 +884,12 @@ export default function ComponentsDemoPage() {
           <FormField label="Disabled">
             <Textarea disabled defaultValue="Can't edit this" />
           </FormField>
+        </div>
+        <h3 className="text-h4 text-fg">CharacterCount (under a Textarea)</h3>
+        <div className="grid gap-5 md:grid-cols-3">
+          <CharacterCount id="demo-count-ok" count={120} min={10} max={2000} />
+          <CharacterCount id="demo-count-near" count={460} max={500} />
+          <CharacterCount id="demo-count-over" count={512} max={500} />
         </div>
       </Section>
 

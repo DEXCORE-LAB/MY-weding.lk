@@ -19,7 +19,7 @@ import {
   MESSAGE_MIN,
   type ContactFormValues,
 } from '../schemas/contactSchema'
-import CharacterCount from './CharacterCount'
+import CharacterCount from '../../../components/form/CharacterCount'
 
 // Logged-in users get their name and email filled in
 function emptyValues(user: AuthUser | null): ContactFormValues {

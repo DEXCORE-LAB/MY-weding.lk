@@ -117,11 +117,10 @@ const appRoutes: RouteObject[] = [
       { path: ROUTES.LOGIN, element: <LoginPage /> },
       { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
       { path: ROUTES.RESET_PASSWORD, element: <ResetPasswordPage /> },
+      // Guest RSVP (SMW-72): no redirect for logged-in users, so couples can preview it
+      { path: ROUTES.RSVP, element: <RsvpPage /> },
     ],
   },
-
-  // Standalone guest page, no layout
-  { path: ROUTES.RSVP, element: <RsvpPage /> },
 
   // Protected: guard -> layout -> pages
   {
