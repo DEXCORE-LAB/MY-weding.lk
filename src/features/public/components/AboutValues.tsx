@@ -5,8 +5,8 @@ type Value = { icon: LucideIcon; title: string; text: string }
 const VALUES: Value[] = [
   {
     icon: ShieldCheck,
-    title: 'Verified vendors',
-    text: 'Every vendor is checked before they appear in your search.',
+    title: 'Approved vendors',
+    text: "Our team reviews every vendor before they're listed. Vendors who submit a business document get a Verified badge.",
   },
   {
     icon: Wallet,

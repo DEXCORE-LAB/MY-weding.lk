@@ -18,7 +18,7 @@ export default function AboutStory() {
           vendors can reach the couples looking for them.
         </p>
         <p className="text-body-lg text-fg-secondary">
-          Today couples can compare verified vendors, chat, agree on custom offers and pay
+          Today couples can compare approved vendors, chat, agree on custom offers and pay
           securely, while vendors get a simple dashboard to manage bookings and grow their
           business.
         </p>

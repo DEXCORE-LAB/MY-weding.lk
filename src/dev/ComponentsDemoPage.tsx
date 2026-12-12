@@ -99,6 +99,8 @@ const sampleCategories: VendorCategory[] = [
   { id: 4, code: 'WEDDING_ASTROLOGER', name: 'Wedding Astrologer' },
 ]
 
+// One verified, one not; the others leave the field out, which also means no badge.
+// No ratings: there are no real reviews yet
 const sampleVendors: VendorSummary[] = [
   {
     id: 1,
@@ -108,8 +110,9 @@ const sampleVendors: VendorSummary[] = [
     shortDescription: 'Candid and traditional wedding photography across the island.',
     startingPrice: 150000,
     coverImageUrl: '/favicon.svg',
-    averageRating: 4.6,
-    reviewCount: 23,
+    verifiedDocument: true,
+    averageRating: null,
+    reviewCount: 0,
   },
   {
     id: 2,
@@ -119,8 +122,9 @@ const sampleVendors: VendorSummary[] = [
     shortDescription: 'Hill-country menus for up to 500 guests.',
     startingPrice: null,
     coverImageUrl: null,
-    averageRating: 5,
-    reviewCount: 1,
+    verifiedDocument: false,
+    averageRating: null,
+    reviewCount: 0,
   },
   {
     id: 3,
@@ -143,8 +147,8 @@ const sampleVendors: VendorSummary[] = [
       'Full venue decoration, poruwa design, table centrepieces, fresh and artificial floral arrangements, lighting and stage backdrops for weddings, homecomings and engagement parties anywhere in the Southern Province and beyond.',
     startingPrice: 275000,
     coverImageUrl: null,
-    averageRating: 4.2,
-    reviewCount: 148,
+    averageRating: null,
+    reviewCount: 0,
   },
 ]
 

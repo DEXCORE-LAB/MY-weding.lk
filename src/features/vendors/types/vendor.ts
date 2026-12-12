@@ -36,6 +36,8 @@ export type VendorSummary = {
   startingPrice: number | null
   // Always null in Sprint 1
   coverImageUrl: string | null
+  // True only with an approved business document; missing means false (SMW-98)
+  verifiedDocument?: boolean
   // From forum reviews later
   averageRating: number | null
   reviewCount: number
@@ -77,6 +79,8 @@ export type VendorDetail = {
   facebookUrl: string | null
   instagramUrl: string | null
   startingPrice: number | null
+  // True only with an approved business document; missing means false (SMW-98)
+  verifiedDocument?: boolean
   // From forum reviews later
   averageRating: number | null
   reviewCount: number
@@ -89,19 +93,6 @@ export type PortfolioItem = {
   title: string
   // Null in the sample data (placeholder tile)
   imageUrl: string | null
-}
-
-// Sample data until Sprint 2: reviews will come from the forum (Member 5); best-guess
-// shape, field names follow forum posts (authorName, createdAt) plus rating
-export type VendorReview = {
-  id: number
-  authorName: string
-  // 1–5
-  rating: number
-  title: string
-  body: string
-  // ISO date-time
-  createdAt: string
 }
 
 export type VendorFilters = {
