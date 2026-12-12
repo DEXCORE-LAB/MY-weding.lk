@@ -11,6 +11,7 @@ import InvitationCard from '../components/InvitationCard'
 import ReplyByBadge from '../components/ReplyByBadge'
 import RsvpForm from '../components/RsvpForm'
 import RsvpSummary from '../components/RsvpSummary'
+import WeddingDetails from '../components/WeddingDetails'
 import { useRsvp } from '../hooks/useRsvp'
 
 // SMW-72 — guest RSVP page, opened from the link in an invitation (no login)
@@ -67,36 +68,39 @@ export default function RsvpPage() {
     // Form while open and not answered yet (or changing answers); otherwise the summary
     const showForm = data.rsvpOpen && (data.lastRespondedAt === null || isEditing)
     content = (
-      <div className="flex flex-col gap-6">
-        <ReplyByBadge rsvpOpen={data.rsvpOpen} rsvpDeadline={data.rsvpDeadline} />
-        <InvitationCard invitation={data} />
-        <div className="rounded-card border border-line-subtle bg-surface p-6 shadow-card sm:p-8 dark:shadow-none">
-          {closedOnSubmit && (
-            <FormAlert className="mb-6">
-              Your reply wasn&apos;t sent because replies for this wedding have just closed.
-            </FormAlert>
-          )}
-          {showForm ? (
-            <RsvpForm
-              token={token}
-              invitation={data}
-              isEditing={isEditing}
-              focusOnMount={moveFocus}
-              onSaved={() => showView(false)}
-              onCancel={() => showView(false)}
-              onClosed={() => {
-                setClosedOnSubmit(true)
-                showView(false)
-              }}
-            />
-          ) : (
-            <RsvpSummary
-              invitation={data}
-              focusOnMount={moveFocus}
-              onChangeAnswers={() => showView(true)}
-            />
-          )}
+      <div className="flex flex-col gap-12">
+        <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+          <ReplyByBadge rsvpOpen={data.rsvpOpen} rsvpDeadline={data.rsvpDeadline} />
+          <InvitationCard invitation={data} />
+          <div className="rounded-card border border-line-subtle bg-surface p-6 shadow-card sm:p-8 dark:shadow-none">
+            {closedOnSubmit && (
+              <FormAlert className="mb-6">
+                Your reply wasn&apos;t sent because replies for this wedding have just closed.
+              </FormAlert>
+            )}
+            {showForm ? (
+              <RsvpForm
+                token={token}
+                invitation={data}
+                isEditing={isEditing}
+                focusOnMount={moveFocus}
+                onSaved={() => showView(false)}
+                onCancel={() => showView(false)}
+                onClosed={() => {
+                  setClosedOnSubmit(true)
+                  showView(false)
+                }}
+              />
+            ) : (
+              <RsvpSummary
+                invitation={data}
+                focusOnMount={moveFocus}
+                onChangeAnswers={() => showView(true)}
+              />
+            )}
+          </div>
         </div>
+        <WeddingDetails invitation={data} />
       </div>
     )
   }
@@ -109,7 +113,7 @@ export default function RsvpPage() {
       <meta name="robots" content="noindex, nofollow" />
       <meta name="referrer" content="no-referrer" />
 
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">{content}</div>
+      {content}
     </PageContainer>
   )
 }
