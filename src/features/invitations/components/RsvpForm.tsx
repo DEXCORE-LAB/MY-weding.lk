@@ -10,7 +10,6 @@ import Select from '../../../components/form/Select'
 import Textarea from '../../../components/form/Textarea'
 import { notify } from '../../../lib/notify'
 import { applyFieldErrors } from '../../../utils/applyFieldErrors'
-import { cn } from '../../../utils/cn'
 import { getErrorCode } from '../../../utils/getErrorCode'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { useFocusOnMount } from '../hooks/useFocusOnMount'
@@ -34,8 +33,6 @@ type RsvpFormProps = {
   onCancel: () => void
   // RSVPs closed while the page was open (409 RSVP_CLOSED)
   onClosed: () => void
-  // Layout only
-  className?: string
 }
 
 const answerOptions = RSVP_ANSWERS.map((value) => ({ value, label: RSVP_STATUS_LABELS[value] }))
@@ -58,7 +55,6 @@ export default function RsvpForm({
   onSaved,
   onCancel,
   onClosed,
-  className,
 }: RsvpFormProps) {
   const { guests } = invitation
   const { mutateAsync, isPending } = useSubmitRsvp(token)
@@ -111,7 +107,7 @@ export default function RsvpForm({
   const single = guests.length === 1
 
   return (
-    <section aria-labelledby={titleId} className={cn('flex flex-col gap-5', className)}>
+    <section aria-labelledby={titleId} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h2 id={titleId} ref={titleRef} tabIndex={-1} className="text-h3 text-fg outline-none">
           {isEditing ? 'Change your reply' : 'Will you join us?'}
@@ -143,7 +139,7 @@ export default function RsvpForm({
         </div>
 
         {/* The count row is linked to the textarea, so no FormField hint */}
-        <FormField label="Message for the couple (optional)" error={errors.message?.message}>
+        <FormField label="Message to the couple (optional)" error={errors.message?.message}>
           <Textarea rows={4} aria-describedby={countId} {...register('message')} />
           <CharacterCount id={countId} count={messageLength} max={RSVP_MESSAGE_MAX} />
         </FormField>

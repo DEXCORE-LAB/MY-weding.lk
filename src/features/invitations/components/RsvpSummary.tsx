@@ -4,7 +4,6 @@ import Button from '../../../components/ui/Button'
 import { useFocusOnMount } from '../hooks/useFocusOnMount'
 import type { RsvpInvitationResponse } from '../types/rsvp'
 import { formatDateOnly, formatDateTime } from '../utils/formatRsvpDates'
-import { cn } from '../../../utils/cn'
 import RsvpStatusBadge from './RsvpStatusBadge'
 
 type RsvpSummaryProps = {
@@ -12,8 +11,6 @@ type RsvpSummaryProps = {
   focusOnMount: boolean
   // Shown only while RSVPs are open
   onChangeAnswers: () => void
-  // Layout only
-  className?: string
 }
 
 // Read-only view of the household's answers: shown when answered or when RSVPs are closed
@@ -21,14 +18,13 @@ export default function RsvpSummary({
   invitation,
   focusOnMount,
   onChangeAnswers,
-  className,
 }: RsvpSummaryProps) {
   const { guests, rsvpMessage, lastRespondedAt, rsvpOpen, rsvpDeadline } = invitation
   const titleId = useId()
   const titleRef = useFocusOnMount<HTMLHeadingElement>(focusOnMount)
 
   return (
-    <section aria-labelledby={titleId} className={cn('flex flex-col gap-5', className)}>
+    <section aria-labelledby={titleId} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h2 id={titleId} ref={titleRef} tabIndex={-1} className="text-h3 text-fg outline-none">
           Your reply
