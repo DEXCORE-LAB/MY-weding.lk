@@ -7,7 +7,7 @@ type StyleChipProps = {
 
 export default function StyleChip({ style }: StyleChipProps) {
   return (
-    <span className="shrink-0 rounded-pill bg-subtle px-3 py-1 text-small font-medium text-fg">
+    <span className="shrink-0 rounded-pill bg-soft px-3 py-1 text-small font-medium text-fg">
       {weddingStyleLabels[style]}
     </span>
   )
