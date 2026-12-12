@@ -36,6 +36,8 @@ export type VendorSummary = {
   startingPrice: number | null
   // Always null in Sprint 1
   coverImageUrl: string | null
+  // True only with an approved business document; missing means false (SMW-98)
+  verifiedDocument?: boolean
   // From forum reviews later
   averageRating: number | null
   reviewCount: number
@@ -77,6 +79,8 @@ export type VendorDetail = {
   facebookUrl: string | null
   instagramUrl: string | null
   startingPrice: number | null
+  // True only with an approved business document; missing means false (SMW-98)
+  verifiedDocument?: boolean
   // From forum reviews later
   averageRating: number | null
   reviewCount: number
