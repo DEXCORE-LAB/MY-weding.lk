@@ -22,6 +22,12 @@ export type RsvpInvitationResponse = {
   weddingDate: string
   // Plain text, e.g. "Cinnamon Grand, Colombo"
   venue: string
+  // Mock fields until the wedding-details API exists (times are HH:mm, 24-hour)
+  coupleImageUrl: string | null
+  ceremonyTime: string | null
+  ceremonyNote: string | null
+  receptionTime: string | null
+  receptionNote: string | null
   // yyyy-mm-dd, null when the couple set no deadline
   rsvpDeadline: string | null
   // False = read-only, answers can't be changed

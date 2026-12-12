@@ -4,9 +4,9 @@ import type { RsvpInvitationResponse, RsvpSubmitRequest } from '../types/rsvp'
 
 // SAMPLE DATA ONLY until the real API exists (SMW-113). Demo tokens:
 //   demo-open      3 guests, not answered
-//   demo-single    household of one
+//   demo-single    household of one, no deadline, no reception
 //   demo-answered  already answered, can still change
-//   demo-closed    rsvpOpen false (read-only); PUT gives 409 RSVP_CLOSED
+//   demo-closed    rsvpOpen false (read-only), no ceremony or reception; PUT gives 409 RSVP_CLOSED
 //   demo-error     500 on every call (test the retry)
 //   demo-closing   open on GET, but PUT gives 409 RSVP_CLOSED (closed while the page was open)
 //   demo-bad-request  PUT gives 400: on `message` as a field error if one was typed,
@@ -21,6 +21,11 @@ const baseInvitation = {
   groomName: 'Kasun',
   weddingDate: '2027-03-20',
   venue: 'Sample Hotel, Colombo',
+  coupleImageUrl: null,
+  ceremonyTime: '08:30',
+  ceremonyNote: 'Please arrive by 8:00 AM',
+  receptionTime: '18:30',
+  receptionNote: 'Dinner and dancing',
   rsvpDeadline: '2027-02-20',
   rsvpOpen: true,
   rsvpMessage: null,
@@ -41,6 +46,8 @@ const sampleInvitations: Record<string, RsvpInvitationResponse> = {
     ...baseInvitation,
     householdName: 'Sample Guest Four',
     rsvpDeadline: null,
+    receptionTime: null,
+    receptionNote: null,
     guests: [{ id: 4, fullName: 'Sample Guest Four', rsvpStatus: 'PENDING' }],
   },
   'demo-answered': {
@@ -58,6 +65,10 @@ const sampleInvitations: Record<string, RsvpInvitationResponse> = {
     householdName: 'The Fernando family',
     rsvpDeadline: '2026-12-01',
     rsvpOpen: false,
+    ceremonyTime: null,
+    ceremonyNote: null,
+    receptionTime: null,
+    receptionNote: null,
     guests: [
       { id: 7, fullName: 'Sample Guest Seven', rsvpStatus: 'ACCEPTED' },
       { id: 8, fullName: 'Sample Guest Eight', rsvpStatus: 'DECLINED' },
