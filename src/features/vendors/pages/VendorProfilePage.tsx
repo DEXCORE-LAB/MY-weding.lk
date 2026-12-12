@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams } from 'react-router'
-import { ArrowLeft, MapPin, Star, Store } from 'lucide-react'
+import { ArrowLeft, MapPin, Store } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
@@ -15,6 +15,8 @@ import ReviewsSection from '../components/ReviewsSection'
 import VendorContactList from '../components/VendorContactList'
 import VendorLocation from '../components/VendorLocation'
 import VendorProfileSkeleton from '../components/VendorProfileSkeleton'
+import VendorRating from '../components/VendorRating'
+import VerifiedBadge from '../components/VerifiedBadge'
 import { useVendor } from '../hooks/useVendor'
 import type { VendorDetail } from '../types/vendor'
 import { getDirectorySearch } from '../utils/directoryLinkState'
@@ -28,7 +30,7 @@ const backLinkClasses = cn(
 const cardClasses = 'rounded-card-sm border border-line-subtle bg-surface p-4 sm:p-5'
 
 function VendorProfile({ vendor }: { vendor: VendorDetail }) {
-  const { businessName, category, district, startingPrice, averageRating, reviewCount } = vendor
+  const { businessName, category, district, startingPrice } = vendor
 
   return (
     <div className="flex flex-col gap-8">
@@ -40,17 +42,8 @@ function VendorProfile({ vendor }: { vendor: VendorDetail }) {
             <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
             {districtLabel(district)}
           </span>
-          {averageRating !== null && (
-            <span className="flex items-center gap-1">
-              <Star className="size-3.5 fill-fg-accent text-fg-accent" aria-hidden="true" />
-              <span className="sr-only">Rated</span>
-              <span className="font-semibold text-fg">{averageRating.toFixed(1)}</span>
-              <span className="sr-only">out of 5,</span>
-              <span>
-                ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
-              </span>
-            </span>
-          )}
+          <VerifiedBadge vendor={vendor} />
+          <VendorRating vendor={vendor} size="md" />
         </div>
         {startingPrice !== null ? (
           <p className="text-h4 text-fg">From {formatPrice(startingPrice)}</p>
