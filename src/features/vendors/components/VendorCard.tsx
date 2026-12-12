@@ -1,10 +1,12 @@
 import { Link, useLocation } from 'react-router'
-import { Image, MapPin, Star } from 'lucide-react'
+import { Image, MapPin } from 'lucide-react'
 import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
 import { districtLabel } from '../../../constants/districts'
 import { formatPrice } from '../../../utils/formatPrice'
 import type { VendorSummary } from '../types/vendor'
 import { directoryLinkState } from '../utils/directoryLinkState'
+import VendorRating from './VendorRating'
+import VerifiedBadge from './VerifiedBadge'
 
 type VendorCardProps = {
   vendor: VendorSummary
@@ -13,8 +15,8 @@ type VendorCardProps = {
 export default function VendorCard({ vendor }: VendorCardProps) {
   const links = useAreaRoutes()
   const { search } = useLocation()
-  const { businessName, category, district, shortDescription, startingPrice } = vendor
-  const { coverImageUrl, averageRating, reviewCount } = vendor
+  const { businessName, category, district, shortDescription } = vendor
+  const { startingPrice, coverImageUrl } = vendor
 
   return (
     <Link
@@ -42,6 +44,7 @@ export default function VendorCard({ vendor }: VendorCardProps) {
             <MapPin className="size-3 shrink-0" aria-hidden="true" />
             {districtLabel(district)}
           </span>
+          <VerifiedBadge vendor={vendor} />
         </div>
         {shortDescription && (
           <p className="line-clamp-2 text-small text-fg-secondary">{shortDescription}</p>
@@ -53,17 +56,7 @@ export default function VendorCard({ vendor }: VendorCardProps) {
           ) : (
             <p className="text-body font-semibold text-fg-brand">Price on request</p>
           )}
-          {averageRating !== null && (
-            <p className="flex items-center gap-1 text-small text-fg-secondary">
-              <Star className="size-3 fill-fg-accent text-fg-accent" aria-hidden="true" />
-              <span className="sr-only">Rated</span>
-              <span className="font-semibold text-fg">{averageRating.toFixed(1)}</span>
-              <span className="sr-only">out of 5,</span>
-              <span>
-                ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
-              </span>
-            </p>
-          )}
+          <VendorRating vendor={vendor} />
         </div>
       </div>
     </Link>
