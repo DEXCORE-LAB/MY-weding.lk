@@ -8,9 +8,9 @@ import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
 import InvitationCard from '../components/InvitationCard'
+import ReplyByBadge from '../components/ReplyByBadge'
 import RsvpForm from '../components/RsvpForm'
 import RsvpSummary from '../components/RsvpSummary'
-import WeddingDetails from '../components/WeddingDetails'
 import { useRsvp } from '../hooks/useRsvp'
 
 // SMW-72 — guest RSVP page, opened from the link in an invitation (no login)
@@ -68,8 +68,8 @@ export default function RsvpPage() {
     const showForm = data.rsvpOpen && (data.lastRespondedAt === null || isEditing)
     content = (
       <div className="flex flex-col gap-6">
+        <ReplyByBadge rsvpOpen={data.rsvpOpen} rsvpDeadline={data.rsvpDeadline} />
         <InvitationCard invitation={data} />
-        <WeddingDetails invitation={data} />
         <div className="rounded-card border border-line-subtle bg-surface p-6 shadow-card sm:p-8 dark:shadow-none">
           {closedOnSubmit && (
             <FormAlert className="mb-6">
