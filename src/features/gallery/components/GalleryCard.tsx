@@ -1,8 +1,9 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { districtLabel } from '../../../constants/districts'
 import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
 import type { GalleryPostSummary } from '../types/gallery'
 import { formatWeddingDate } from '../utils/formatWeddingDate'
+import { galleryLinkState } from '../utils/galleryLinkState'
 import GalleryImage from './GalleryImage'
 import StyleChip from './StyleChip'
 
@@ -12,11 +13,14 @@ type GalleryCardProps = {
 
 export default function GalleryCard({ post }: GalleryCardProps) {
   const links = useAreaRoutes()
+  const { search } = useLocation()
   const { id, brideName, groomName, weddingDate, district, style, coverUrl } = post
 
   return (
     <Link
       to={links.galleryPost(id)}
+      // The list's current page, for the post's back link
+      state={galleryLinkState(search)}
       className="flex h-full flex-col gap-3 rounded-card border border-line-default bg-surface p-3 shadow-card transition hover:border-line-strong hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary dark:shadow-none"
     >
       <GalleryImage
