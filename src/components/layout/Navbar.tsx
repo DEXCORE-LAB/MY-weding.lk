@@ -38,8 +38,9 @@ function AuthButtons({ fullWidth = false }: { fullWidth?: boolean }) {
       <ButtonLink to={ROUTES.LOGIN} variant="outline" fullWidth={fullWidth}>
         Login
       </ButtonLink>
+      {/* Role chooser: couple or vendor */}
       <ButtonLink to={ROUTES.REGISTER} variant="gradient" fullWidth={fullWidth}>
-        Register
+        Start planning
       </ButtonLink>
     </>
   )
