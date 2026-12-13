@@ -1,9 +1,12 @@
+import { ArrowRight } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import ButtonLink from '../../../components/ui/ButtonLink'
 import { ROUTES } from '../../../constants/routes'
-import GetStartedLink from './GetStartedLink'
+import { useAuth } from '../../../hooks/useAuth'
 
 export default function LandingHero() {
+  const { user } = useAuth()
+
   return (
     <section
       aria-labelledby="landing-hero-title"
@@ -26,10 +29,21 @@ export default function LandingHero() {
             one place.
           </p>
           <div className="mt-2 flex flex-wrap gap-3">
-            <GetStartedLink>Get started</GetStartedLink>
-            <ButtonLink to={ROUTES.VENDORS} variant="outline">
-              Browse vendors
-            </ButtonLink>
+            {/* Sign-up buttons only for visitors; logged-in users just browse */}
+            {user ? (
+              <ButtonLink to={ROUTES.VENDORS} variant="gradient" leftIcon={<ArrowRight />}>
+                Browse vendors
+              </ButtonLink>
+            ) : (
+              <>
+                <ButtonLink to={ROUTES.REGISTER} variant="gradient" leftIcon={<ArrowRight />}>
+                  Start planning
+                </ButtonLink>
+                <ButtonLink to={ROUTES.REGISTER_VENDOR} variant="outline">
+                  Join as a vendor
+                </ButtonLink>
+              </>
+            )}
           </div>
         </div>
       </PageContainer>
