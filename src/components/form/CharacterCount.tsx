@@ -7,20 +7,28 @@ type CharacterCountProps = {
   count: number
   min?: number
   max: number
+  // Start of the screen-reader warnings, e.g. "Your note"
+  subject?: string
 }
 
 // Warn from 90% of the limit
 const NEAR_RATIO = 0.9
 
-export default function CharacterCount({ id, count, min, max }: CharacterCountProps) {
+export default function CharacterCount({
+  id,
+  count,
+  min,
+  max,
+  subject = 'Your message',
+}: CharacterCountProps) {
   const over = count > max
   const near = !over && count >= Math.ceil(max * NEAR_RATIO)
 
   // Only changes when a limit is crossed, so screen readers aren't told every keystroke
   const announcement = over
-    ? `Your message is over the ${max} character limit.`
+    ? `${subject} is over the ${max} character limit.`
     : near
-      ? `Your message is close to the ${max} character limit.`
+      ? `${subject} is close to the ${max} character limit.`
       : ''
 
   return (
