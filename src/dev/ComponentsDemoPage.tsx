@@ -894,7 +894,12 @@ export default function ComponentsDemoPage() {
           <CharacterCount id="demo-count-ok" count={120} min={10} max={2000} />
           <CharacterCount id="demo-count-near" count={460} max={500} />
           <CharacterCount id="demo-count-over" count={512} max={500} />
+          <CharacterCount id="demo-count-subject" count={505} max={500} subject="Your note" />
         </div>
+        <p className="text-small text-fg-secondary">
+          The last one has <code>subject=&quot;Your note&quot;</code>: screen readers hear &quot;Your
+          note is over the 500 character limit.&quot;
+        </p>
       </Section>
 
       <Section title="FormError + FormAlert">
