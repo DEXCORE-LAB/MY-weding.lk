@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, FileQuestion } from 'lucide-react'
+import { ArrowLeft, FileQuestion, X } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
+import FormAlert from '../../../components/form/FormAlert'
+import Button from '../../../components/ui/Button'
 import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
@@ -10,10 +12,13 @@ import { ROUTES } from '../../../constants/routes'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
 import ApplicationDetails from '../components/ApplicationDetails'
 import ApplicationStatusBadge from '../components/ApplicationStatusBadge'
+import ApproveApplicationButton from '../components/ApproveApplicationButton'
 import PreviousApplications from '../components/PreviousApplications'
+import RejectApplicationForm from '../components/RejectApplicationForm'
 import ReviewResult from '../components/ReviewResult'
 import { applicationListSearch } from '../hooks/useApplicationListParams'
 import { useOpenProof } from '../hooks/useOpenProof'
+import { useReviewApplication, type ReviewProblem } from '../hooks/useReviewApplication'
 import { isApplicationId, useVendorApplication } from '../hooks/useVendorApplication'
 import type { VendorApplicationStatus } from '../types/vendorApplication'
 import { formatDateTime } from '../utils/formatDateTime'
@@ -30,6 +35,24 @@ function BackLink({ status }: { status?: VendorApplicationStatus }) {
       All applications
     </Link>
   )
+}
+
+type Notice = {
+  // The application it belongs to, so it doesn't follow the admin to another one
+  id: string
+  variant: 'success' | 'info' | 'error'
+  text: string
+}
+
+const PROBLEM_TEXT: Record<Exclude<ReviewProblem, 'not-found'>, Omit<Notice, 'id'>> = {
+  'already-reviewed': {
+    variant: 'info',
+    text: 'Another admin already reviewed this application. The result is shown below.',
+  },
+  'status-conflict': {
+    variant: 'error',
+    text: "This vendor's account isn't waiting for a review, so nothing was changed. Ask a developer to check the account.",
+  },
 }
 
 function Card({ title, id, children }: { title: string; id: string; children: ReactNode }) {
@@ -49,6 +72,26 @@ export default function VendorApplicationDetailPage() {
   const validId = isApplicationId(id)
   const application = useVendorApplication(id)
   const { openProof, openingId } = useOpenProof()
+  const { approve, reject, reload } = useReviewApplication(Number(id))
+  const [notice, setNotice] = useState<Notice | null>(null)
+  // Id of the application whose reject form is open
+  const [rejectingId, setRejectingId] = useState<string | null>(null)
+  const reviewHeadingRef = useRef<HTMLHeadingElement>(null)
+
+  // After a decision the buttons are gone, so keep focus in the Review card
+  const focusReview = () => reviewHeadingRef.current?.focus()
+  useEffect(() => {
+    if (notice) reviewHeadingRef.current?.focus()
+  }, [notice])
+
+  const showNotice = (next: Omit<Notice, 'id'>) => setNotice({ ...next, id: id ?? '' })
+
+  const handleProblem = async (problem: ReviewProblem) => {
+    setRejectingId(null)
+    // Show what really happened; a 404 turns the page into "not found"
+    await reload()
+    if (problem !== 'not-found') showNotice(PROBLEM_TEXT[problem])
+  }
 
   const notFound = !validId || getErrorStatus(application.error) === 404
   if (notFound) {
@@ -90,6 +133,8 @@ export default function VendorApplicationDetailPage() {
   }
 
   const data = application.data
+  const currentNotice = notice?.id === id ? notice : null
+  const isRejecting = rejectingId === id && data.status === 'PENDING'
 
   return (
     <PageContainer className="py-10">
@@ -122,14 +167,70 @@ export default function VendorApplicationDetailPage() {
         </div>
 
         {/* Right column on desktop, after the details on mobile */}
-        <Card title="Review" id="review-heading">
-          {data.status === 'PENDING' ? (
-            // TODO(M1): approve + reject (SMW-105 step 5)
-            <p className="text-body text-fg-secondary">This application is waiting for a review.</p>
-          ) : (
-            <ReviewResult application={data} />
-          )}
-        </Card>
+        <section aria-labelledby="review-heading" className={cardClasses}>
+          <h2
+            id="review-heading"
+            ref={reviewHeadingRef}
+            tabIndex={-1}
+            className="mb-4 text-h3 text-fg outline-none"
+          >
+            Review
+          </h2>
+          <div className="flex flex-col gap-4">
+            {currentNotice && (
+              <FormAlert variant={currentNotice.variant}>{currentNotice.text}</FormAlert>
+            )}
+            {data.status !== 'PENDING' ? (
+              <ReviewResult application={data} />
+            ) : isRejecting ? (
+              <RejectApplicationForm
+                reject={reject}
+                onRejected={() =>
+                  showNotice({
+                    variant: 'success',
+                    text: "Application rejected. We'll email the vendor your reasons and note.",
+                  })
+                }
+                onProblem={handleProblem}
+                onCancel={() => {
+                  setRejectingId(null)
+                  focusReview()
+                }}
+              />
+            ) : (
+              <>
+                <p className="text-body text-fg-secondary">
+                  Check the details and proof, then approve or reject.
+                </p>
+                <div className="flex flex-col gap-2">
+                  <ApproveApplicationButton
+                    businessName={data.vendor.businessName}
+                    hasProof={data.hasProof}
+                    approve={approve}
+                    onApproved={() =>
+                      showNotice({
+                        variant: 'success',
+                        text: "Application approved. We'll email the vendor.",
+                      })
+                    }
+                    onProblem={handleProblem}
+                  />
+                  <Button
+                    variant="danger"
+                    leftIcon={<X />}
+                    fullWidth
+                    onClick={() => {
+                      setNotice(null)
+                      setRejectingId(id ?? null)
+                    }}
+                  >
+                    Reject
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </section>
       </div>
     </PageContainer>
   )
