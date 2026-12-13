@@ -63,6 +63,7 @@ export const ROUTES = {
   // Admin
   ADMIN: '/admin',
   ADMIN_VENDOR_APPROVALS: '/admin/vendor-approvals',
+  ADMIN_VENDOR_APPROVAL_DETAIL: '/admin/vendor-approvals/:id',
   ADMIN_USERS: '/admin/users',
   ADMIN_PAYOUTS: '/admin/payouts',
   ADMIN_MODERATION: '/admin/moderation',
@@ -84,6 +85,8 @@ export const ROUTES = {
   coupleForumThread: (id: string | number) => `/couple/forum/${encodeURIComponent(id)}`,
   coupleGalleryPost: (postId: string | number) =>
     `/couple/gallery/${encodeURIComponent(postId)}`,
+  adminVendorApproval: (id: string | number) =>
+    `/admin/vendor-approvals/${encodeURIComponent(id)}`,
 
   // Login that comes back to `redirect` (a path like /couple/tasks) afterwards
   loginWithRedirect: (redirect: string) => `/login?${new URLSearchParams({ redirect })}`,

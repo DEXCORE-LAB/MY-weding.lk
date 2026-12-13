@@ -60,6 +60,7 @@ import VendorSupportPage from '../../features/support/pages/VendorSupportPage'
 // Admin pages
 import AdminOverviewPage from '../../features/admin/pages/AdminOverviewPage'
 import VendorApprovalsPage from '../../features/admin/pages/VendorApprovalsPage'
+import VendorApplicationDetailPage from '../../features/admin/pages/VendorApplicationDetailPage'
 import UserAccountsPage from '../../features/admin/pages/UserAccountsPage'
 import PayoutsPage from '../../features/admin/pages/PayoutsPage'
 import ContentModerationPage from '../../features/admin/pages/ContentModerationPage'
@@ -177,6 +178,10 @@ const appRoutes: RouteObject[] = [
         children: [
           { index: true, element: <AdminOverviewPage /> },
           { path: ROUTES.ADMIN_VENDOR_APPROVALS, element: <VendorApprovalsPage /> },
+          {
+            path: ROUTES.ADMIN_VENDOR_APPROVAL_DETAIL,
+            element: <VendorApplicationDetailPage />,
+          },
           { path: ROUTES.ADMIN_USERS, element: <UserAccountsPage /> },
           { path: ROUTES.ADMIN_PAYOUTS, element: <PayoutsPage /> },
           { path: ROUTES.ADMIN_MODERATION, element: <ContentModerationPage /> },
