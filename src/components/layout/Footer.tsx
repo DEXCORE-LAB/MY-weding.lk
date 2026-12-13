@@ -19,6 +19,7 @@ const LINK_GROUPS = [
     links: [
       { to: ROUTES.ABOUT, label: 'About us' },
       { to: ROUTES.CONTACT, label: 'Contact' },
+      { to: ROUTES.REGISTER_VENDOR, label: 'Vendor sign up' },
     ],
   },
   {

@@ -12,7 +12,7 @@ const BENEFITS: Benefit[] = [
   {
     icon: BadgeCheck,
     title: 'Trusted vendors',
-    text: 'Browse approved photographers, venues and more, with reviews from real couples.',
+    text: 'Photographers, venues and more. Trusted vendors, approved by our team.',
   },
   {
     icon: Wallet,
