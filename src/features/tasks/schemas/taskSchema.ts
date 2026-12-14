@@ -10,14 +10,37 @@ export const VENDOR_CATEGORY_REQUIRED = 'Pick a vendor category, or turn on Self
 
 const title = requiredText(TASK_TITLE_MAX, 'Enter a task title')
 
-// Edit form: every field is always sent, because PUT clears anything left out
-export const editTaskSchema = z.object({
-  title,
-  vendorCategoryId: optionalId,
-  budgetCategoryId: optionalId,
-  estimatedCost: optionalMoney,
-  dueDate: optionalDate,
-})
+// Run a superRefine even when another field is invalid, so all errors show at once.
+// The refines only read fields that have no transform, so their values are safe there
+const evenWithOtherErrors = {
+  when: (payload: { value: unknown }) => typeof payload.value === 'object' && payload.value !== null,
+}
+
+// Edit form: every field is always sent, because PUT clears anything left out.
+// "Self task" on = vendorCategoryId null; the earlier choice stays in the form
+export const editTaskSchema = z
+  .object({
+    title,
+    budgetCategoryId: optionalId,
+    estimatedCost: optionalMoney,
+    dueDate: optionalDate,
+    selfTask: z.boolean(),
+    vendorCategoryId: z.string(),
+  })
+  .superRefine((values, ctx) => {
+    if (!values.selfTask && values.vendorCategoryId === '') {
+      ctx.addIssue({ code: 'custom', path: ['vendorCategoryId'], message: VENDOR_CATEGORY_REQUIRED })
+    }
+  }, evenWithOtherErrors)
+  .transform(
+    (values): TaskRequest => ({
+      title: values.title,
+      vendorCategoryId: values.selfTask ? null : Number(values.vendorCategoryId),
+      budgetCategoryId: values.budgetCategoryId,
+      estimatedCost: values.estimatedCost,
+      dueDate: values.dueDate,
+    }),
+  )
 
 export type EditTaskFormInput = z.input<typeof editTaskSchema>
 export type EditTaskFormValues = z.output<typeof editTaskSchema>
@@ -51,9 +74,7 @@ export const addTaskSchema = z
         ctx.addIssue({ code: 'custom', path: issue.path, message: issue.message })
       }
     },
-    // Run even when another field is invalid, so all errors show at once.
-    // It only reads fields that have no transform, so their values are safe here
-    { when: (payload) => typeof payload.value === 'object' && payload.value !== null },
+    evenWithOtherErrors,
   )
   .transform((values) => {
     const task: TaskRequest = {

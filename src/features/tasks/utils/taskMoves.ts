@@ -21,6 +21,21 @@ export function hasActivePackage(task: MoveCheck) {
   return task.selectedVendorPackageId !== null && task.status !== 'CANCELLED'
 }
 
+// Statuses where a task can have no vendor at all
+const SELF_TASK_STATUSES: readonly TaskStatus[] = ['NO_VENDOR', 'COMPLETED', 'CANCELLED']
+
+// Edit form's "Self task" box (LP): only for a task with no vendor of any kind, so editing
+// never hides an outside vendor or a package (even a cancelled one)
+export function canToggleSelfTask(
+  task: Pick<Task, 'status' | 'selectedVendorPackageId' | 'externalVendorName'>,
+) {
+  return (
+    task.externalVendorName === null &&
+    task.selectedVendorPackageId === null &&
+    SELF_TASK_STATUSES.includes(task.status)
+  )
+}
+
 export function canMoveTo(task: MoveCheck, to: TaskStatus) {
   if (!COUPLE_MOVES[task.status].includes(to)) return false
   // With an active package the couple may only mark a confirmed booking as done

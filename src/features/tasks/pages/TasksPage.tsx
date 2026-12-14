@@ -1,10 +1,11 @@
-import { useCallback, useRef } from 'react'
-import { CircleAlert, ListChecks, ListFilter } from 'lucide-react'
+import { useCallback, useRef, useState } from 'react'
+import { CircleAlert, ListChecks, ListFilter, Plus } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import Button from '../../../components/ui/Button'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import TaskFilterChips from '../components/TaskFilterChips'
+import TaskFormModal from '../components/TaskFormModal'
 import TaskList from '../components/TaskList'
 import TaskListSkeleton from '../components/TaskListSkeleton'
 import TaskStatCards from '../components/TaskStatCards'
@@ -22,6 +23,7 @@ export default function TasksPage() {
   const { names, categories } = useVendorCategoryNames()
   const { filter, setFilter } = useTaskFilter()
   const listHeadingRef = useRef<HTMLHeadingElement>(null)
+  const [adding, setAdding] = useState(false)
 
   // After the done circle: its row may have left this filter, so focus the list heading
   const focusList = useCallback(() => {
@@ -69,12 +71,19 @@ export default function TasksPage() {
 
   return (
     <PageContainer className="flex flex-col gap-8 py-10">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-h2 text-fg">Wedding task list</h1>
-        <p className="text-body text-fg-secondary">
-          Everything to do before the big day, in one place.
-        </p>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-h2 text-fg">Wedding task list</h1>
+          <p className="text-body text-fg-secondary">
+            Everything to do before the big day, in one place.
+          </p>
+        </div>
+        <Button leftIcon={<Plus />} onClick={() => setAdding(true)} className="self-start sm:self-auto">
+          Add task manually
+        </Button>
       </header>
+
+      <TaskFormModal open={adding} onClose={() => setAdding(false)} />
 
       <TaskStatCards
         tasks={tasks.data}
