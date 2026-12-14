@@ -3,27 +3,43 @@ import { z } from 'zod'
 // Field rules shared by the task and budget schemas. Inputs are strings (what the form
 // holds); outputs are what the API expects
 
-// Same limits as the backend @Digits(integer = 10, fraction = 2)
-const MONEY_PATTERN = /^\d{1,10}(\.\d{1,2})?$/
+// Digits, or digits with thousands commas ("25000" or "25,000"), and up to 2 decimals.
+// Stray commas like "1,,000" or ",500" don't match, so a typo is never read as a number
+const MONEY_PATTERN = /^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/
 const MONEY_MESSAGE = 'Enter an amount in LKR, e.g. 25000 or 25000.50'
 
-// Commas are fine while typing ("25,000")
+// Backend @Digits(integer = 10, fraction = 2)
+const MAX_WHOLE_DIGITS = 10
+const TOO_LARGE_MESSAGE = 'Enter an amount up to 9,999,999,999.99'
+
+function moneyProblem(value: string) {
+  if (!MONEY_PATTERN.test(value)) return MONEY_MESSAGE
+  // Commas only come off after the pattern passed; leading zeros don't count
+  const whole = value.replace(/,/g, '').split('.')[0].replace(/^0+(?=\d)/, '')
+  return whole.length > MAX_WHOLE_DIGITS ? TOO_LARGE_MESSAGE : null
+}
+
+function toAmount(value: string) {
+  return Number(value.replace(/,/g, ''))
+}
+
+// One check, so a field never shows two money errors at once; '' is left to the caller
 const moneyText = z
   .string()
   .trim()
-  .transform((value) => value.replace(/,/g, ''))
+  .superRefine((value, ctx) => {
+    const problem = value === '' ? null : moneyProblem(value)
+    if (problem) ctx.addIssue({ code: 'custom', message: problem })
+  })
 
 // Empty = null
-export const optionalMoney = moneyText
-  .refine((value) => value === '' || MONEY_PATTERN.test(value), MONEY_MESSAGE)
-  .transform((value) => (value === '' ? null : Number(value)))
+export const optionalMoney = moneyText.transform((value) =>
+  value === '' ? null : toAmount(value),
+)
 
 // 0 or more
 export function requiredMoney(requiredMessage: string) {
-  return moneyText
-    .refine((value) => value !== '', requiredMessage)
-    .refine((value) => value === '' || MONEY_PATTERN.test(value), MONEY_MESSAGE)
-    .transform(Number)
+  return moneyText.refine((value) => value !== '', requiredMessage).transform(toAmount)
 }
 
 // More than 0, like the expense amount

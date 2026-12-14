@@ -1,9 +1,124 @@
-// Placeholder — Member 3 (later sprint)
+import { useCallback, useRef } from 'react'
+import { CircleAlert, ListChecks, ListFilter } from 'lucide-react'
+import PageContainer from '../../../components/layout/PageContainer'
+import Button from '../../../components/ui/Button'
+import EmptyState from '../../../components/ui/EmptyState'
+import ErrorState from '../../../components/ui/ErrorState'
+import TaskFilterChips from '../components/TaskFilterChips'
+import TaskList from '../components/TaskList'
+import TaskListSkeleton from '../components/TaskListSkeleton'
+import TaskStatCards from '../components/TaskStatCards'
+import { countTasksByFilter, matchesTaskFilter } from '../constants/taskStatus'
+import { useBudgetSummary } from '../hooks/useBudgetSummary'
+import { useTaskFilter } from '../hooks/useTaskFilter'
+import { useTasks } from '../hooks/useTasks'
+import { useVendorCategoryNames } from '../hooks/useVendorCategoryNames'
+
+// /couple/tasks (SMW-108). Tasks, summary and vendor category names load separately,
+// so one failing doesn't break the others
 export default function TasksPage() {
+  const tasks = useTasks()
+  const summary = useBudgetSummary()
+  const { names, categories } = useVendorCategoryNames()
+  const { filter, setFilter } = useTaskFilter()
+  const listHeadingRef = useRef<HTMLHeadingElement>(null)
+
+  // After the done circle: its row may have left this filter, so focus the list heading
+  const focusList = useCallback(() => {
+    listHeadingRef.current?.focus({ preventScroll: true })
+  }, [])
+
+  const counts = tasks.data ? countTasksByFilter(tasks.data) : undefined
+  const visible = tasks.data?.filter((task) => matchesTaskFilter(task, filter))
+
+  let list
+  if (tasks.isPending) {
+    list = <TaskListSkeleton />
+  } else if (tasks.isError) {
+    list = (
+      <ErrorState
+        title="Couldn't load your tasks"
+        titleAs="h3"
+        error={tasks.error}
+        onRetry={tasks.refetch}
+        isRetrying={tasks.isFetching}
+      />
+    )
+  } else if (tasks.data.length === 0) {
+    list = (
+      <EmptyState
+        icon={ListChecks}
+        title="No tasks yet"
+        description="Tasks you add will show up here."
+        titleAs="h3"
+      />
+    )
+  } else if (!visible || visible.length === 0) {
+    list = (
+      <EmptyState
+        icon={ListFilter}
+        title="No tasks here"
+        description="Nothing matches this filter right now."
+        titleAs="h3"
+        action={{ label: 'Show all tasks', onClick: () => setFilter('all') }}
+      />
+    )
+  } else {
+    list = <TaskList tasks={visible} categoryNames={names} onDone={focusList} />
+  }
+
   return (
-    <section className="p-8">
-      <h1 className="text-h2 font-semibold text-fg">Tasks</h1>
-      <p className="mt-2 text-fg-secondary">Coming soon</p>
-    </section>
+    <PageContainer className="flex flex-col gap-8 py-10">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-h2 text-fg">Wedding task list</h1>
+        <p className="text-body text-fg-secondary">
+          Everything to do before the big day, in one place.
+        </p>
+      </header>
+
+      <TaskStatCards
+        tasks={tasks.data}
+        tasksFailed={tasks.isError}
+        summary={{
+          data: summary.data,
+          isError: summary.isError,
+          isFetching: summary.isFetching,
+          refetch: summary.refetch,
+        }}
+      />
+
+      <section aria-labelledby="task-list-heading" className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h2
+            id="task-list-heading"
+            ref={listHeadingRef}
+            tabIndex={-1}
+            className="text-h3 text-fg outline-none"
+          >
+            Tasks
+          </h2>
+          <TaskFilterChips value={filter} counts={counts} onChange={setFilter} />
+        </div>
+
+        {/* Names are extra: rows still work without them */}
+        {categories.isError && (
+          <div className="flex flex-col items-start gap-3 rounded-card-sm bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p role="alert" className="flex items-center gap-2 text-body text-fg">
+              <CircleAlert className="size-4.5 shrink-0 text-error" aria-hidden="true" />
+              Couldn't load the vendor category names.
+            </p>
+            <Button
+              variant="outline"
+              isLoading={categories.isFetching}
+              onClick={() => categories.refetch()}
+            >
+              Try again
+            </Button>
+          </div>
+        )}
+
+        {list}
+      </section>
+    </PageContainer>
   )
 }
