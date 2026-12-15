@@ -11,6 +11,13 @@ export const TASK_REQUEST_FIELDS = [
   'dueDate',
 ] as const
 
+// Same for the outside vendor in PATCH /couple/tasks/{id}/status
+export const EXTERNAL_VENDOR_FIELDS = [
+  'externalVendorName',
+  'externalVendorContact',
+  'externalPrice',
+] as const
+
 export const BUDGET_CATEGORY_GONE = 'That budget category was deleted. Pick another one, or leave it empty.'
 
 type TaskFieldError = {

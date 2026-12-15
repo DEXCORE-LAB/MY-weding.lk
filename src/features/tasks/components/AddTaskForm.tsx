@@ -29,6 +29,7 @@ import {
   getTaskFieldError,
   TASK_REQUEST_FIELDS,
 } from '../utils/taskFormErrors'
+import ExternalVendorFields from './ExternalVendorFields'
 import TaskCommonFields from './TaskCommonFields'
 import VendorCategoryField from './VendorCategoryField'
 
@@ -157,32 +158,20 @@ export default function AddTaskForm({ onClose }: AddTaskFormProps) {
               <Checkbox label="Add vendor manually" {...register('addVendorManually')} />
 
               {addVendorManually && (
-                <div className="flex flex-col gap-4 rounded-card-sm bg-subtle p-4">
-                  <FormField label="Vendor name" error={errors.externalVendorName?.message}>
-                    <Input autoComplete="off" {...register('externalVendorName')} />
-                  </FormField>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <FormField
-                      label="Contact (optional)"
-                      hint="Phone number or email"
-                      error={errors.externalVendorContact?.message}
-                    >
-                      <Input autoComplete="off" {...register('externalVendorContact')} />
-                    </FormField>
-                    <FormField
-                      label="Vendor price (optional)"
-                      hint="In LKR"
-                      error={errors.externalPrice?.message}
-                    >
-                      <Input
-                        inputMode="decimal"
-                        autoComplete="off"
-                        placeholder="e.g. 25,000"
-                        {...register('externalPrice')}
-                      />
-                    </FormField>
-                  </div>
-                </div>
+                <ExternalVendorFields
+                  name={{
+                    registration: register('externalVendorName'),
+                    error: errors.externalVendorName?.message,
+                  }}
+                  contact={{
+                    registration: register('externalVendorContact'),
+                    error: errors.externalVendorContact?.message,
+                  }}
+                  price={{
+                    registration: register('externalPrice'),
+                    error: errors.externalPrice?.message,
+                  }}
+                />
               )}
             </>
           )}

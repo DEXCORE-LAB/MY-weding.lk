@@ -8,15 +8,19 @@ import Select from '../../../components/form/Select'
 import Button from '../../../components/ui/Button'
 import Modal from '../../../components/ui/Modal'
 import { notify } from '../../../lib/notify'
+import { applyFieldErrors } from '../../../utils/applyFieldErrors'
 import { getErrorCode } from '../../../utils/getErrorCode'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
 import { STATUS_CHANGED_ELSEWHERE, TASK_ERROR_CODES } from '../constants/taskErrorCodes'
 import { getTaskStatusLabel } from '../constants/taskStatus'
-import { changeStatusSchema, type ChangeStatusFormValues } from '../schemas/changeStatusSchema'
+import { getChangeStatusSchema, type ChangeStatusFormValues } from '../schemas/changeStatusSchema'
+import { externalVendorSchema, toExternalVendorRequest } from '../schemas/externalVendorSchema'
 import type { Task, TaskStatusRequest } from '../types/task'
 import { STATUS_LOCK_REASON } from '../utils/statusLock'
 import { findStatusOption, getStatusOptions } from '../utils/statusOptions'
+import { EXTERNAL_VENDOR_FIELDS, getTaskFieldError } from '../utils/taskFormErrors'
+import ExternalVendorFields from './ExternalVendorFields'
 
 // The server's text for the first two can hold raw status names (LP)
 function getStatusError(error: unknown) {
@@ -48,26 +52,41 @@ export default function ChangeStatusModal({ task, onClose, onSave }: ChangeStatu
   const locked = options.length === 0
   // A single option is already chosen
   const startStatus = options.length === 1 ? options[0].request.status : ''
+  // Empty unless the task has an outside vendor
+  const savedName = task.externalVendorName ?? ''
+  const savedContact = task.externalVendorContact ?? ''
+  const savedPrice = task.externalPrice === null ? '' : String(task.externalPrice)
 
   const {
     register,
     handleSubmit,
+    setError,
     setValue,
     setFocus,
     clearErrors,
     control,
     formState: { errors, isSubmitting },
   } = useForm<ChangeStatusFormValues>({
-    resolver: zodResolver(changeStatusSchema),
-    defaultValues: { status: startStatus },
+    resolver: zodResolver(
+      getChangeStatusSchema((status) => !!findStatusOption(options, status)?.showsVendorFields),
+    ),
+    defaultValues: {
+      status: startStatus,
+      externalVendorName: savedName,
+      externalVendorContact: savedContact,
+      externalPrice: savedPrice,
+    },
   })
   const chosen = findStatusOption(options, useWatch({ control, name: 'status' }))
 
-  // The task changed under the dialog, so the options did too: choose again
+  // The task changed under the dialog, so the options did too: start again
   useEffect(() => {
     setValue('status', startStatus)
-    clearErrors('status')
-  }, [task.status, startStatus, setValue, clearErrors])
+    setValue('externalVendorName', savedName)
+    setValue('externalVendorContact', savedContact)
+    setValue('externalPrice', savedPrice)
+    clearErrors()
+  }, [task.status, startStatus, savedName, savedContact, savedPrice, setValue, clearErrors])
 
   // Save loses focus while it's disabled, so put it somewhere useful
   useEffect(() => {
@@ -75,17 +94,31 @@ export default function ChangeStatusModal({ task, onClose, onSave }: ChangeStatu
     else if (formError) setFocus('status')
   }, [locked, formError, setFocus])
 
-  const onSubmit = async ({ status }: ChangeStatusFormValues) => {
-    const option = findStatusOption(options, status)
+  // True if the error went under one of the vendor fields
+  const showVendorFieldError = (error: unknown) => {
+    if (applyFieldErrors(error, setError, EXTERNAL_VENDOR_FIELDS)) return true
+    const fieldError = getTaskFieldError(error)
+    if (fieldError?.field !== 'externalVendorName') return false
+    setError(fieldError.field, { type: 'server', message: fieldError.message }, { shouldFocus: true })
+    return true
+  }
+
+  const onSubmit = async (values: ChangeStatusFormValues) => {
+    const option = findStatusOption(options, values.status)
     if (!option) return
     setFormError(null)
     try {
-      const saved = await onSave(option.request)
+      const saved = await onSave(
+        option.showsVendorFields
+          ? toExternalVendorRequest(externalVendorSchema.parse(values))
+          : option.request,
+      )
       onClose()
       notify.success(option.toast(saved.title))
     } catch (error) {
       // Task is gone: the hook shows the toast and leaves the page
       if (getErrorStatus(error) === 404) onClose()
+      else if (option.showsVendorFields && showVendorFieldError(error)) return
       else setFormError(getStatusError(error))
     }
   }
@@ -159,6 +192,23 @@ export default function ChangeStatusModal({ task, onClose, onSave }: ChangeStatu
                 />
               </FormField>
             </div>
+            {/* Hidden values stay in the form, so switching back shows them again */}
+            {chosen?.showsVendorFields && (
+              <ExternalVendorFields
+                name={{
+                  registration: register('externalVendorName'),
+                  error: errors.externalVendorName?.message,
+                }}
+                contact={{
+                  registration: register('externalVendorContact'),
+                  error: errors.externalVendorContact?.message,
+                }}
+                price={{
+                  registration: register('externalPrice'),
+                  error: errors.externalPrice?.message,
+                }}
+              />
+            )}
             {chosen?.deletesVendor && (
               <FormAlert>The vendor's name, contact and price will be deleted.</FormAlert>
             )}

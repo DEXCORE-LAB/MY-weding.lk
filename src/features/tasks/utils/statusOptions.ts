@@ -9,6 +9,8 @@ export type StatusOption = {
   hint?: string
   // Shows the delete warning and makes Save red
   deletesVendor?: boolean
+  // Shows the outside vendor fields; the form adds them to the request
+  showsVendorFields?: boolean
   request: TaskStatusRequest
   toast: (title: string) => string
 }
@@ -26,15 +28,31 @@ const MARK_AS_DONE: StatusOption = {
 
 function getOptionsFor(task: Task): StatusOption[] {
   switch (task.status) {
-    // "Add an outside vendor" comes in 5c
     case 'NO_VENDOR':
-      return task.vendorCategoryId === null
-        ? [{ ...MARK_AS_DONE, hint: `${MARK_AS_DONE.hint} ${SELF_TASK_HINT}` }]
-        : [MARK_AS_DONE]
+      // Self task
+      if (task.vendorCategoryId === null) {
+        return [{ ...MARK_AS_DONE, hint: `${MARK_AS_DONE.hint} ${SELF_TASK_HINT}` }]
+      }
+      return [
+        {
+          label: 'Add an outside vendor',
+          hint: "The task moves to Outside vendor. Enter the vendor's details below.",
+          showsVendorFields: true,
+          request: { status: 'EXTERNAL_VENDOR' },
+          toast: (title) => `Outside vendor added to "${title}"`,
+        },
+        MARK_AS_DONE,
+      ]
 
-    // "Change the vendor's details" comes in 5c
     case 'EXTERNAL_VENDOR':
       return [
+        {
+          label: "Change the vendor's details",
+          hint: "Update the vendor's details below.",
+          showsVendorFields: true,
+          request: { status: 'EXTERNAL_VENDOR' },
+          toast: () => 'Vendor details saved',
+        },
         {
           label: 'Remove the outside vendor',
           deletesVendor: true,
