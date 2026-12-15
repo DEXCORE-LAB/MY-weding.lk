@@ -1,10 +1,12 @@
 import { ChevronRight } from 'lucide-react'
 import ButtonLink from '../../../components/ui/ButtonLink'
 import { ROUTES } from '../../../constants/routes'
-import { getTaskStatusLabel } from '../constants/taskStatus'
+import { getTaskStatusLabel, taskFilterQuery } from '../constants/taskStatus'
+import { useTaskFilter } from '../hooks/useTaskFilter'
 import type { Task } from '../types/task'
 import { formatDate } from '../utils/formatDate'
 import { formatMoney } from '../utils/formatMoney'
+import { getVendorText } from '../utils/getVendorText'
 import TaskDoneButton from './TaskDoneButton'
 import TaskStatusBadge from './TaskStatusBadge'
 
@@ -26,14 +28,10 @@ function amountOf(task: Task) {
   return null
 }
 
-function vendorText(task: Task) {
-  if (task.externalVendorName) return task.externalVendorName
-  return task.vendorCategoryId === null ? 'Self task' : 'No vendor selected'
-}
-
 export default function TaskRow({ task, categoryName, onDone }: TaskRowProps) {
+  const { filter } = useTaskFilter()
   const details = [categoryName, task.dueDate && `Due ${formatDate(task.dueDate)}`].filter(Boolean)
-  const vendor = vendorText(task)
+  const vendor = getVendorText(task)
   const amount = amountOf(task)
 
   return (
@@ -51,7 +49,7 @@ export default function TaskRow({ task, categoryName, onDone }: TaskRowProps) {
 
         <div className="flex min-w-0 flex-wrap items-center gap-2 md:col-span-3">
           {/* Skip the text when the badge already says the same thing */}
-          {vendor !== getTaskStatusLabel(task) && (
+          {vendor && vendor !== getTaskStatusLabel(task) && (
             <span className="text-body break-words text-fg">{vendor}</span>
           )}
           <TaskStatusBadge task={task} />
@@ -73,7 +71,8 @@ export default function TaskRow({ task, categoryName, onDone }: TaskRowProps) {
       </div>
 
       <ButtonLink
-        to={ROUTES.coupleTaskDetail(task.id)}
+        // Keeps the chip, so "Back to tasks" returns to it
+        to={ROUTES.coupleTaskDetail(task.id) + taskFilterQuery(filter)}
         variant="secondary"
         iconOnly
         aria-label={`Open "${task.title}"`}

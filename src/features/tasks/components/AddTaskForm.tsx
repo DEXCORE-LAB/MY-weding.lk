@@ -15,8 +15,10 @@ import { notify } from '../../../lib/notify'
 import { applyFieldErrors } from '../../../utils/applyFieldErrors'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
+import { taskFilterQuery } from '../constants/taskStatus'
 import { ExternalVendorNotAddedError, useCreateTask } from '../hooks/useCreateTask'
 import { planningKeys } from '../hooks/planningKeys'
+import { useTaskFilter } from '../hooks/useTaskFilter'
 import {
   addTaskSchema,
   type AddTaskFormInput,
@@ -53,6 +55,7 @@ export default function AddTaskForm({ onClose }: AddTaskFormProps) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const createTask = useCreateTask()
+  const { filter } = useTaskFilter()
   const [formError, setFormError] = useState<string | null>(null)
 
   const {
@@ -103,7 +106,7 @@ export default function AddTaskForm({ onClose }: AddTaskFormProps) {
         // The task is kept (LP): the outside vendor can be added on its page
         notify.error("Task saved, but the outside vendor wasn't added. Try again from the task page.")
         onClose()
-        navigate(ROUTES.coupleTaskDetail(error.task.id))
+        navigate(ROUTES.coupleTaskDetail(error.task.id) + taskFilterQuery(filter))
         return
       }
       showError(error)

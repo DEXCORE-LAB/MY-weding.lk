@@ -41,6 +41,11 @@ export function parseTaskFilter(value: string | null): TaskFilter {
   return TASK_FILTERS.find((filter) => filter === value) ?? 'all'
 }
 
+// Added to links between the list and a task, so the chosen chip isn't lost
+export function taskFilterQuery(filter: TaskFilter) {
+  return filter === 'all' ? '' : `?filter=${filter}`
+}
+
 export function matchesTaskFilter(task: Pick<Task, 'status'>, filter: TaskFilter) {
   return filter === 'all' || FILTER_STATUSES[filter].includes(task.status)
 }
