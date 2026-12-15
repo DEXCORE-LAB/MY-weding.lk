@@ -8,6 +8,7 @@ import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
 import { ROUTES } from '../../../constants/routes'
+import BudgetCategories from '../components/BudgetCategories'
 import BudgetNumbersError from '../components/BudgetNumbersError'
 import BudgetStatCards from '../components/BudgetStatCards'
 import BudgetWarnings from '../components/BudgetWarnings'
@@ -51,9 +52,12 @@ export default function BudgetPage() {
             action={{ label: 'Set budget', onClick: () => setEditing(true) }}
           />
         ) : (
-          <section aria-label="Overview" className={CARDS_GRID}>
-            <BudgetStatCards summary={data} />
-          </section>
+          <div className="flex flex-col gap-8">
+            <section aria-label="Overview" className={CARDS_GRID}>
+              <BudgetStatCards summary={data} />
+            </section>
+            <BudgetCategories summary={data} />
+          </div>
         )}
       </div>
     )
