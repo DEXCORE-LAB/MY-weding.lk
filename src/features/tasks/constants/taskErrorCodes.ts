@@ -20,6 +20,6 @@ export const TASK_ERROR_CODES = {
 
 // Our own text for TASK_STATUS_CHANGE_NOT_ALLOWED: the server's can hold raw status names (LP)
 export const STATUS_CHANGED_ELSEWHERE =
-  'This task was changed somewhere else. Refresh to see its current status.'
+  "This task was changed somewhere else. Here's its current status."
 
 export type TaskErrorCode = (typeof TASK_ERROR_CODES)[keyof typeof TASK_ERROR_CODES]
