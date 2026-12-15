@@ -20,7 +20,7 @@ import { useVendorCategoryNames } from '../hooks/useVendorCategoryNames'
 export default function TasksPage() {
   const tasks = useTasks()
   const summary = useBudgetSummary()
-  const { names, categories } = useVendorCategoryNames()
+  const { categories, getCategoryText } = useVendorCategoryNames()
   const { filter, setFilter } = useTaskFilter()
   const listHeadingRef = useRef<HTMLHeadingElement>(null)
   const [adding, setAdding] = useState(false)
@@ -66,7 +66,7 @@ export default function TasksPage() {
       />
     )
   } else {
-    list = <TaskList tasks={visible} categoryNames={names} onDone={focusList} />
+    list = <TaskList tasks={visible} getCategoryText={getCategoryText}onDone={focusList} />
   }
 
   return (

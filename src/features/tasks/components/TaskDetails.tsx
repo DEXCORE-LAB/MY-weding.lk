@@ -29,14 +29,12 @@ function NotSet() {
 type CategoryNameProps = {
   name?: string
   isLoading: boolean
-  // Shown when there's no name for the id
-  missingText?: string
 }
 
 // The task only has the id; the name comes from its own request
-function CategoryName({ name, isLoading, missingText = 'Not available' }: CategoryNameProps) {
+function CategoryName({ name, isLoading }: CategoryNameProps) {
   if (name) return name
-  if (!isLoading) return missingText
+  if (!isLoading) return 'Not available'
   return (
     <>
       <Skeleton className="h-5 w-32 rounded-pill" />
@@ -51,7 +49,7 @@ type TaskDetailsProps = {
 
 // No package or booking fields here until Sprint 3 (LP)
 export default function TaskDetails({ task }: TaskDetailsProps) {
-  const { names, categories } = useVendorCategoryNames()
+  const { categories, getCategoryText } = useVendorCategoryNames()
   const budgetCategories = useBudgetCategories()
   const vendor = getVendorText(task)
 
@@ -68,11 +66,8 @@ export default function TaskDetails({ task }: TaskDetailsProps) {
             <NotSet />
           ) : (
             <CategoryName
-              name={names.get(task.vendorCategoryId)}
+              name={getCategoryText(task.vendorCategoryId)}
               isLoading={categories.isPending}
-              // The API lists active categories only, and a task's category can't be deleted,
-              // so missing from a loaded list means switched off
-              missingText={categories.data ? 'No longer offered' : undefined}
             />
           )}
         </Field>

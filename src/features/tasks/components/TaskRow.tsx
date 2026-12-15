@@ -12,7 +12,7 @@ import TaskStatusBadge from './TaskStatusBadge'
 
 type TaskRowProps = {
   task: Task
-  // undefined while the names load, or if they failed
+  // Or "No longer offered"; undefined while the names load, or if they failed
   categoryName?: string
   onDone?: (task: Task) => void
 }

@@ -12,5 +12,13 @@ export function useVendorCategoryNames() {
     [categories.data],
   )
 
-  return { names, categories }
+  // The API lists active categories only, and a task's category can't be deleted, so missing
+  // means switched off. isSuccess: never while loading or after a failed load (LP)
+  const isNoLongerOffered = (id: number) => categories.isSuccess && !names.has(id)
+
+  // undefined while loading, or if the list failed
+  const getCategoryText = (id: number) =>
+    names.get(id) ?? (isNoLongerOffered(id) ? 'No longer offered' : undefined)
+
+  return { categories, isNoLongerOffered, getCategoryText }
 }
