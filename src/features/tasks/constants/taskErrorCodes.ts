@@ -6,7 +6,7 @@ export const TASK_ERROR_CODES = {
   TASK_CATEGORY_LOCKED: 'TASK_CATEGORY_LOCKED',
   // add / edit task, 400: not an active vendor category
   UNKNOWN_VENDOR_CATEGORY: 'UNKNOWN_VENDOR_CATEGORY',
-  // change status, 400: move not allowed (the message says why)
+  // change status, 400: move not allowed. Show STATUS_CHANGED_ELSEWHERE, not the message
   TASK_STATUS_CHANGE_NOT_ALLOWED: 'TASK_STATUS_CHANGE_NOT_ALLOWED',
   // change status, 400: EXTERNAL_VENDOR without a name
   EXTERNAL_VENDOR_NAME_REQUIRED: 'EXTERNAL_VENDOR_NAME_REQUIRED',
@@ -17,5 +17,9 @@ export const TASK_ERROR_CODES = {
   // delete category, 400: it still has expenses
   CATEGORY_HAS_EXPENSES: 'CATEGORY_HAS_EXPENSES',
 } as const
+
+// Our own text for TASK_STATUS_CHANGE_NOT_ALLOWED: the server's can hold raw status names (LP)
+export const STATUS_CHANGED_ELSEWHERE =
+  'This task was changed somewhere else. Refresh to see its current status.'
 
 export type TaskErrorCode = (typeof TASK_ERROR_CODES)[keyof typeof TASK_ERROR_CODES]

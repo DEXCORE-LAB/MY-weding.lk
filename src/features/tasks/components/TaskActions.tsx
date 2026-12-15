@@ -1,42 +1,66 @@
 import { useId, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Check, Pencil, Trash2 } from 'lucide-react'
 import Button from '../../../components/ui/Button'
 import ConfirmModal from '../../../components/ui/ConfirmModal'
 import { useDeleteTask } from '../hooks/useDeleteTask'
+import { useMarkTaskDone } from '../hooks/useMarkTaskDone'
 import type { Task } from '../types/task'
+import { getMarkDoneBlock } from '../utils/statusLock'
 import { canDeleteTask } from '../utils/taskMoves'
 import TaskFormModal from './TaskFormModal'
 
 type TaskActionsProps = {
   task: Task
-  // The task list with its chip, opened after a delete
+  // The task list with its chip, opened when the task is gone
   backTo: string
+  // "Mark as done" disappears once it worked, so the page moves the focus
+  onDone: () => void
 }
 
-// Edit and delete on the details page
-export default function TaskActions({ task, backTo }: TaskActionsProps) {
+// Buttons on the details page. Blocked ones are aria-disabled, not disabled: they stay
+// focusable so the reason is read out
+export default function TaskActions({ task, backTo, onDone }: TaskActionsProps) {
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
-  const reasonId = useId()
-  // replace: the browser's Back shouldn't land on a deleted task
-  const deleteTask = useDeleteTask({ onGone: () => void navigate(backTo, { replace: true }) })
+  const doneReasonId = useId()
+  const deleteReasonId = useId()
 
+  // replace: the browser's Back shouldn't land on a deleted task
+  const onGone = () => void navigate(backTo, { replace: true })
+  const markDone = useMarkTaskDone({ onDone, onGone })
+  const deleteTask = useDeleteTask({ onGone })
+
+  const isDone = task.status === 'COMPLETED'
+  const doneBlocked = isDone ? null : getMarkDoneBlock(task)
   const deletable = canDeleteTask(task)
 
   return (
-    <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+    <div className="flex shrink-0 flex-col items-start gap-2 lg:items-end">
       <div className="flex flex-wrap gap-3">
+        {!isDone && (
+          <Button
+            leftIcon={<Check />}
+            aria-disabled={doneBlocked !== null || undefined}
+            aria-describedby={doneBlocked ? doneReasonId : undefined}
+            className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-primary"
+            isLoading={markDone.isPending}
+            onClick={() => {
+              if (!doneBlocked) markDone.mutate(task)
+            }}
+          >
+            Mark as done
+          </Button>
+        )}
         <Button variant="outline" leftIcon={<Pencil />} onClick={() => setEditing(true)}>
           Edit task
         </Button>
-        {/* aria-disabled, not disabled: stays focusable so the reason is read out */}
         <Button
           variant="danger"
           leftIcon={<Trash2 />}
           aria-disabled={!deletable || undefined}
-          aria-describedby={deletable ? undefined : reasonId}
+          aria-describedby={deletable ? undefined : deleteReasonId}
           className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:brightness-100"
           onClick={() => {
             if (deletable) setConfirming(true)
@@ -45,8 +69,13 @@ export default function TaskActions({ task, backTo }: TaskActionsProps) {
           Delete task
         </Button>
       </div>
+      {doneBlocked && (
+        <p id={doneReasonId} className="text-small text-fg-secondary">
+          {doneBlocked}
+        </p>
+      )}
       {!deletable && (
-        <p id={reasonId} className="text-small text-fg-secondary sm:max-w-xs sm:text-right">
+        <p id={deleteReasonId} className="text-small text-fg-secondary">
           This task has a vendor package, so it can't be deleted.
         </p>
       )}

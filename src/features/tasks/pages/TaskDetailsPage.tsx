@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, SearchX } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
@@ -21,6 +22,7 @@ export default function TaskDetailsPage() {
   const { filter } = useTaskFilter()
   const id = parseTaskId(taskId)
   const task = useTask(id)
+  const titleRef = useRef<HTMLHeadingElement>(null)
 
   const backTo = ROUTES.COUPLE_TASKS + taskFilterQuery(filter)
 
@@ -51,12 +53,22 @@ export default function TaskDetailsPage() {
 
       {task.data ? (
         <>
-          <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
             <div className="flex min-w-0 flex-col items-start gap-2">
-              <h1 className="max-w-full text-h2 break-words text-fg">{task.data.title}</h1>
+              <h1
+                ref={titleRef}
+                tabIndex={-1}
+                className="max-w-full text-h2 break-words text-fg outline-none"
+              >
+                {task.data.title}
+              </h1>
               <TaskStatusBadge task={task.data} />
             </div>
-            <TaskActions task={task.data} backTo={backTo} />
+            <TaskActions
+              task={task.data}
+              backTo={backTo}
+              onDone={() => titleRef.current?.focus({ preventScroll: true })}
+            />
           </header>
           <TaskDetails task={task.data} />
         </>

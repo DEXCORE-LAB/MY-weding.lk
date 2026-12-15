@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deleteTask } from '../api/tasksApi'
 import { TASK_ERROR_CODES } from '../constants/taskErrorCodes'
@@ -7,6 +6,7 @@ import { notify } from '../../../lib/notify'
 import { getErrorCode } from '../../../utils/getErrorCode'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
 import { planningKeys } from './planningKeys'
+import { useTaskGone } from './useTaskGone'
 
 type Options = {
   // Called when the task no longer exists, to leave its page
@@ -15,17 +15,7 @@ type Options = {
 
 export function useDeleteTask({ onGone }: Options) {
   const queryClient = useQueryClient()
-  const goneId = useRef<number | null>(null)
-
-  // Drop the cached task only as the page closes; any earlier and it would refetch into a 404
-  useEffect(
-    () => () => {
-      if (goneId.current !== null) {
-        queryClient.removeQueries({ queryKey: planningKeys.taskDetail(goneId.current) })
-      }
-    },
-    [queryClient],
-  )
+  const taskGone = useTaskGone(onGone)
 
   return useMutation({
     // Already deleted elsewhere isn't an error to retry, so it doesn't reach the modal
@@ -42,15 +32,7 @@ export function useDeleteTask({ onGone }: Options) {
     onSuccess: (result, task) => {
       if (result === 'deleted') notify.success(`"${task.title}" deleted`)
       else notify.error('This task no longer exists.')
-
-      goneId.current = task.id
-      // So the old row doesn't flash while the list refreshes
-      queryClient.setQueryData<Task[]>(planningKeys.taskList(), (tasks) =>
-        tasks?.filter((t) => t.id !== task.id),
-      )
-      void queryClient.invalidateQueries({ queryKey: planningKeys.taskList() })
-      void queryClient.invalidateQueries({ queryKey: planningKeys.summary() })
-      onGone()
+      taskGone(task)
     },
 
     // The modal shows the message; here we only refresh the task behind it
