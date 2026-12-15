@@ -1,16 +1,14 @@
-import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, Pencil, SearchX } from 'lucide-react'
+import { ArrowLeft, SearchX } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
-import Button from '../../../components/ui/Button'
 import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { ROUTES } from '../../../constants/routes'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
+import TaskActions from '../components/TaskActions'
 import TaskDetails from '../components/TaskDetails'
 import TaskDetailsSkeleton from '../components/TaskDetailsSkeleton'
-import TaskFormModal from '../components/TaskFormModal'
 import TaskStatusBadge from '../components/TaskStatusBadge'
 import { taskFilterQuery } from '../constants/taskStatus'
 import { parseTaskId, useTask } from '../hooks/useTask'
@@ -23,7 +21,6 @@ export default function TaskDetailsPage() {
   const { filter } = useTaskFilter()
   const id = parseTaskId(taskId)
   const task = useTask(id)
-  const [editing, setEditing] = useState(false)
 
   const backTo = ROUTES.COUPLE_TASKS + taskFilterQuery(filter)
 
@@ -59,17 +56,9 @@ export default function TaskDetailsPage() {
               <h1 className="max-w-full text-h2 break-words text-fg">{task.data.title}</h1>
               <TaskStatusBadge task={task.data} />
             </div>
-            <Button
-              variant="outline"
-              leftIcon={<Pencil />}
-              onClick={() => setEditing(true)}
-              className="shrink-0 self-start"
-            >
-              Edit task
-            </Button>
+            <TaskActions task={task.data} backTo={backTo} />
           </header>
           <TaskDetails task={task.data} />
-          <TaskFormModal open={editing} onClose={() => setEditing(false)} task={task.data} />
         </>
       ) : (
         <>

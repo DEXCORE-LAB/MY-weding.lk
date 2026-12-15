@@ -29,12 +29,14 @@ function NotSet() {
 type CategoryNameProps = {
   name?: string
   isLoading: boolean
+  // Shown when there's no name for the id
+  missingText?: string
 }
 
 // The task only has the id; the name comes from its own request
-function CategoryName({ name, isLoading }: CategoryNameProps) {
+function CategoryName({ name, isLoading, missingText = 'Not available' }: CategoryNameProps) {
   if (name) return name
-  if (!isLoading) return 'Not available'
+  if (!isLoading) return missingText
   return (
     <>
       <Skeleton className="h-5 w-32 rounded-pill" />
@@ -68,6 +70,9 @@ export default function TaskDetails({ task }: TaskDetailsProps) {
             <CategoryName
               name={names.get(task.vendorCategoryId)}
               isLoading={categories.isPending}
+              // The API lists active categories only, and a task's category can't be deleted,
+              // so missing from a loaded list means switched off
+              missingText={categories.data ? 'No longer offered' : undefined}
             />
           )}
         </Field>

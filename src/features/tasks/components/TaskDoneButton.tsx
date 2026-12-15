@@ -42,13 +42,16 @@ export default function TaskDoneButton({ task, onDone }: TaskDoneButtonProps) {
     <Button
       variant="outline"
       iconOnly
-      className="shrink-0"
+      className="shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
       aria-label={
         allowed ? `Mark "${task.title}" as done` : `"${task.title}" ${blockedReason(task)}`
       }
-      disabled={!allowed}
+      // Not disabled: stays focusable so the reason is read out
+      aria-disabled={!allowed || undefined}
       isLoading={markDone.isPending}
-      onClick={() => markDone.mutate(task)}
+      onClick={() => {
+        if (allowed) markDone.mutate(task)
+      }}
     >
       <Check />
     </Button>
