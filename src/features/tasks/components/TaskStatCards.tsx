@@ -1,8 +1,10 @@
-import { CircleAlert, PiggyBank, TriangleAlert } from 'lucide-react'
-import Button from '../../../components/ui/Button'
+import { PiggyBank } from 'lucide-react'
+import ButtonLink from '../../../components/ui/ButtonLink'
+import { ROUTES } from '../../../constants/routes'
 import type { BudgetSummary } from '../types/budget'
 import type { Task } from '../types/task'
-import { formatMoney } from '../utils/formatMoney'
+import BudgetNumbersError from './BudgetNumbersError'
+import BudgetStatCards from './BudgetStatCards'
 import StatCard from './StatCard'
 
 type SummaryState = {
@@ -45,57 +47,36 @@ function BudgetCards({ summary }: { summary: SummaryState }) {
 
   if (summary.isError && !data) {
     return (
-      <div className="flex flex-col items-start gap-3 rounded-card-sm bg-surface p-4 sm:flex-row sm:items-center sm:justify-between lg:col-span-4">
-        <p role="alert" className="flex items-center gap-2 text-body text-fg">
-          <CircleAlert className="size-4.5 shrink-0 text-error" aria-hidden="true" />
-          Couldn't load your budget numbers.
-        </p>
-        <Button variant="outline" isLoading={summary.isFetching} onClick={() => summary.refetch()}>
-          Try again
-        </Button>
-      </div>
+      <BudgetNumbersError
+        onRetry={summary.refetch}
+        isRetrying={summary.isFetching}
+        className="lg:col-span-4"
+      />
     )
   }
 
-  // No total yet: a message instead of numbers. The budget page link comes in step 6
+  // No total yet: a message instead of numbers
   if (data && data.totalBudget === null) {
     return (
-      <div className="flex items-center gap-3 rounded-card-sm bg-surface p-4 lg:col-span-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-card-sm bg-surface p-4 lg:col-span-4">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-soft text-fg-brand">
           <PiggyBank className="size-5" aria-hidden="true" />
         </span>
-        <div>
+        {/* basis: on a phone the link drops to its own line */}
+        <div className="min-w-0 grow basis-48">
           <p className="text-body font-semibold text-fg">Set your budget</p>
           <p className="text-small text-fg-secondary">
             Add your total budget to see what you've spent and what's left.
           </p>
         </div>
+        <ButtonLink to={ROUTES.COUPLE_BUDGET} variant="outline" className="shrink-0">
+          Set budget
+        </ButtonLink>
       </div>
     )
   }
 
-  const money = (amount: number | null | undefined) =>
-    amount === null || amount === undefined ? undefined : formatMoney(amount)
-
-  return (
-    <>
-      <StatCard label="Total budget" value={money(data?.totalBudget)} />
-      <StatCard label="Spent" value={money(data?.spent)} />
-      <StatCard label="Commitments" value={money(data?.commitments)} />
-      <StatCard
-        label="Remaining"
-        value={money(data?.remaining)}
-        note={
-          data?.overBudget && (
-            <span className="flex items-center gap-1.5">
-              <TriangleAlert className="size-4 shrink-0 text-warning" aria-hidden="true" />
-              Over budget
-            </span>
-          )
-        }
-      />
-    </>
-  )
+  return <BudgetStatCards summary={data} />
 }
 
 export default function TaskStatCards({ tasks, tasksFailed, summary }: TaskStatCardsProps) {

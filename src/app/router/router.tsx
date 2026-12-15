@@ -40,6 +40,7 @@ import AuthPageBackground from '../../features/auth/components/AuthPageBackgroun
 import CoupleOverviewPage from '../../features/tasks/pages/CoupleOverviewPage'
 import TasksPage from '../../features/tasks/pages/TasksPage'
 import TaskDetailsPage from '../../features/tasks/pages/TaskDetailsPage'
+import BudgetPage from '../../features/tasks/pages/BudgetPage'
 import GuestManagementPage from '../../features/guests/pages/GuestManagementPage'
 import InvitationsPage from '../../features/invitations/pages/InvitationsPage'
 import RsvpManagementPage from '../../features/invitations/pages/RsvpManagementPage'
@@ -134,6 +135,7 @@ const appRoutes: RouteObject[] = [
           { index: true, element: <CoupleOverviewPage /> },
           { path: ROUTES.COUPLE_TASKS, element: <TasksPage /> },
           { path: ROUTES.COUPLE_TASK_DETAIL, element: <TaskDetailsPage /> },
+          { path: ROUTES.COUPLE_BUDGET, element: <BudgetPage /> },
           { path: ROUTES.COUPLE_VENDORS, element: <VendorDirectoryPage /> },
           { path: ROUTES.COUPLE_VENDOR_DETAIL, element: <VendorProfilePage /> },
           { path: ROUTES.COUPLE_GUESTS, element: <GuestManagementPage /> },

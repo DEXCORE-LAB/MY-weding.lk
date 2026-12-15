@@ -1,9 +1,11 @@
 import { useCallback, useRef, useState } from 'react'
-import { CircleAlert, ListChecks, ListFilter, Plus } from 'lucide-react'
+import { CircleAlert, ListChecks, ListFilter, Plus, Wallet } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import Button from '../../../components/ui/Button'
+import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
+import { ROUTES } from '../../../constants/routes'
 import TaskFilterChips from '../components/TaskFilterChips'
 import TaskFormModal from '../components/TaskFormModal'
 import TaskList from '../components/TaskList'
@@ -78,9 +80,14 @@ export default function TasksPage() {
             Everything to do before the big day, in one place.
           </p>
         </div>
-        <Button leftIcon={<Plus />} onClick={() => setAdding(true)} className="self-start sm:self-auto">
-          Add task manually
-        </Button>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <ButtonLink to={ROUTES.COUPLE_BUDGET} variant="outline" leftIcon={<Wallet />}>
+            Budget
+          </ButtonLink>
+          <Button leftIcon={<Plus />} onClick={() => setAdding(true)}>
+            Add task manually
+          </Button>
+        </div>
       </header>
 
       <TaskFormModal open={adding} onClose={() => setAdding(false)} />
