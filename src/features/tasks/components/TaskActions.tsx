@@ -1,13 +1,15 @@
 import { useId, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Check, Pencil, Trash2 } from 'lucide-react'
+import { Check, ListChecks, Pencil, Trash2 } from 'lucide-react'
 import Button from '../../../components/ui/Button'
 import ConfirmModal from '../../../components/ui/ConfirmModal'
+import { useChangeTaskStatus } from '../hooks/useChangeTaskStatus'
 import { useDeleteTask } from '../hooks/useDeleteTask'
 import { useMarkTaskDone } from '../hooks/useMarkTaskDone'
 import type { Task } from '../types/task'
-import { getMarkDoneBlock } from '../utils/statusLock'
+import { getMarkDoneBlock, isStatusLocked, STATUS_LOCK_REASON } from '../utils/statusLock'
 import { canDeleteTask } from '../utils/taskMoves'
+import ChangeStatusModal from './ChangeStatusModal'
 import TaskFormModal from './TaskFormModal'
 
 type TaskActionsProps = {
@@ -23,17 +25,22 @@ type TaskActionsProps = {
 export default function TaskActions({ task, backTo, onDone }: TaskActionsProps) {
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
+  const [changingStatus, setChangingStatus] = useState(false)
   const [confirming, setConfirming] = useState(false)
-  const doneReasonId = useId()
+  const statusReasonId = useId()
   const deleteReasonId = useId()
 
   // replace: the browser's Back shouldn't land on a deleted task
   const onGone = () => void navigate(backTo, { replace: true })
   const markDone = useMarkTaskDone({ onDone, onGone })
+  const changeStatus = useChangeTaskStatus({ onGone })
   const deleteTask = useDeleteTask({ onGone })
 
   const isDone = task.status === 'COMPLETED'
+  const locked = isStatusLocked(task)
   const doneBlocked = isDone ? null : getMarkDoneBlock(task)
+  // One line for both status buttons; a done task with a package only has "Change status"
+  const statusReason = locked ? STATUS_LOCK_REASON : doneBlocked
   const deletable = canDeleteTask(task)
 
   return (
@@ -43,7 +50,7 @@ export default function TaskActions({ task, backTo, onDone }: TaskActionsProps) 
           <Button
             leftIcon={<Check />}
             aria-disabled={doneBlocked !== null || undefined}
-            aria-describedby={doneBlocked ? doneReasonId : undefined}
+            aria-describedby={doneBlocked ? statusReasonId : undefined}
             className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-primary"
             isLoading={markDone.isPending}
             onClick={() => {
@@ -53,6 +60,18 @@ export default function TaskActions({ task, backTo, onDone }: TaskActionsProps) 
             Mark as done
           </Button>
         )}
+        <Button
+          variant="outline"
+          leftIcon={<ListChecks />}
+          aria-disabled={locked || undefined}
+          aria-describedby={locked ? statusReasonId : undefined}
+          className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
+          onClick={() => {
+            if (!locked) setChangingStatus(true)
+          }}
+        >
+          Change status
+        </Button>
         <Button variant="outline" leftIcon={<Pencil />} onClick={() => setEditing(true)}>
           Edit task
         </Button>
@@ -69,9 +88,9 @@ export default function TaskActions({ task, backTo, onDone }: TaskActionsProps) 
           Delete task
         </Button>
       </div>
-      {doneBlocked && (
-        <p id={doneReasonId} className="text-small text-fg-secondary">
-          {doneBlocked}
+      {statusReason && (
+        <p id={statusReasonId} className="text-small text-fg-secondary">
+          {statusReason}
         </p>
       )}
       {!deletable && (
@@ -80,6 +99,13 @@ export default function TaskActions({ task, backTo, onDone }: TaskActionsProps) 
         </p>
       )}
 
+      {changingStatus && (
+        <ChangeStatusModal
+          task={task}
+          onClose={() => setChangingStatus(false)}
+          onSave={(request) => changeStatus.mutateAsync({ task, request })}
+        />
+      )}
       <TaskFormModal open={editing} onClose={() => setEditing(false)} task={task} />
       {/* Stays open if the refreshed task turns out to have a package */}
       <ConfirmModal
