@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import Button from '../../../components/ui/Button'
 import { BUDGET_CATEGORY_TEXTS } from '../constants/budgetCategoryTexts'
 import type { CategorySummary } from '../types/budget'
@@ -14,22 +14,27 @@ type BudgetCategoryRowProps = {
   // "Uncategorised" only has committed
   amounts: Pick<CategorySummary, 'committed'> &
     Partial<Pick<CategorySummary, 'planned' | 'spent' | 'remaining'>>
-  // Left out = no Edit button ("Uncategorised")
-  onEdit?: () => void
+  // Left out = no buttons ("Uncategorised")
+  actions?: {
+    onEdit: () => void
+    onDelete: () => void
+    // Why it can't be deleted, null = it can
+    deleteBlocked: string | null
+  }
 }
 
 // Amounts: 2x2 on a phone, one line from sm, next to the name from lg
-export default function BudgetCategoryRow({ name, note, amounts, onEdit }: BudgetCategoryRowProps) {
+export default function BudgetCategoryRow({ name, note, amounts, actions }: BudgetCategoryRowProps) {
   const shown = AMOUNTS.filter((key) => amounts[key] !== undefined)
 
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-card-sm border border-line-subtle bg-surface p-4 lg:flex-nowrap lg:gap-6">
-      <div className="min-w-0 flex-1 lg:w-1/3 lg:flex-none">
+      <div className="min-w-0 flex-1 lg:w-1/4 lg:flex-none">
         <h3 className="text-body font-semibold break-words text-fg">{name}</h3>
         {note && <p className="text-small text-fg-secondary">{note}</p>}
       </div>
 
-      {/* Below lg the amounts go under the name and button */}
+      {/* Below lg the amounts go under the name and buttons */}
       <dl className="order-last grid w-full grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 lg:order-none lg:w-auto lg:min-w-0 lg:flex-1">
         {shown.map((key) => (
           <div
@@ -49,16 +54,35 @@ export default function BudgetCategoryRow({ name, note, amounts, onEdit }: Budge
       </dl>
 
       {/* Kept even when empty, so the amounts line up in every row from lg */}
-      <div className="shrink-0 lg:w-9">
-        {onEdit && (
-          <Button
-            iconOnly
-            variant="secondary"
-            aria-label={BUDGET_CATEGORY_TEXTS.edit(name)}
-            onClick={onEdit}
-          >
-            <Pencil aria-hidden="true" />
-          </Button>
+      <div className="flex shrink-0 gap-2 lg:w-20">
+        {actions && (
+          <>
+            <Button
+              iconOnly
+              variant="secondary"
+              aria-label={BUDGET_CATEGORY_TEXTS.edit(name)}
+              onClick={actions.onEdit}
+            >
+              <Pencil aria-hidden="true" />
+            </Button>
+            <Button
+              iconOnly
+              variant="secondary"
+              // Not disabled: stays focusable so the reason is read out
+              aria-disabled={actions.deleteBlocked !== null || undefined}
+              aria-label={
+                actions.deleteBlocked
+                  ? `${BUDGET_CATEGORY_TEXTS.delete(name)}. ${actions.deleteBlocked}`
+                  : BUDGET_CATEGORY_TEXTS.delete(name)
+              }
+              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-subtle"
+              onClick={() => {
+                if (!actions.deleteBlocked) actions.onDelete()
+              }}
+            >
+              <Trash2 aria-hidden="true" />
+            </Button>
+          </>
         )}
       </div>
     </li>

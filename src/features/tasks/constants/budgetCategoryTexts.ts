@@ -29,4 +29,14 @@ export const BUDGET_CATEGORY_TEXTS = {
   saved: (name: string) => `"${name}" saved`,
   nameTaken: 'You already have a budget category with this name',
   gone: 'This category no longer exists.',
+
+  // Delete
+  delete: (name: string) => `Delete "${name}"`,
+  deleteTitle: 'Delete this category?',
+  deleteMessage: (name: string) =>
+    `"${name}" and its planned amount will be removed. Its tasks stay and become uncategorised. This can't be undone.`,
+  confirmDelete: 'Delete',
+  deleted: (name: string) => `"${name}" deleted`,
+  hasExpenses: "This category has expenses, so it can't be deleted.",
+  someHaveExpenses: "Categories with expenses can't be deleted.",
 } as const

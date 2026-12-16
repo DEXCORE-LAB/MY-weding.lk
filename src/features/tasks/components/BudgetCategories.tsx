@@ -7,8 +7,12 @@ import { BUDGET_CATEGORY_TEXTS } from '../constants/budgetCategoryTexts'
 import type { BudgetSummary, CategorySummary } from '../types/budget'
 import BudgetCategoryModal from './BudgetCategoryModal'
 import BudgetCategoryRow from './BudgetCategoryRow'
+import DeleteBudgetCategoryModal from './DeleteBudgetCategoryModal'
 import MoneyText from './MoneyText'
 import StatCard from './StatCard'
+
+// Every expense is above 0, so this is the backend's CATEGORY_HAS_EXPENSES check
+const hasExpenses = (category: CategorySummary) => category.spent > 0
 
 // Only shown once a total is set (LP). Categories come in the couple's list order
 export default function BudgetCategories({ summary }: { summary: BudgetSummary }) {
@@ -16,13 +20,17 @@ export default function BudgetCategories({ summary }: { summary: BudgetSummary }
   const headingRef = useRef<HTMLHeadingElement>(null)
   // 'new' = the add form, null = closed
   const [editing, setEditing] = useState<CategorySummary | 'new' | null>(null)
+  const [deleting, setDeleting] = useState<CategorySummary | null>(null)
   const { categories, plannedTotal, unallocated, uncategorisedCommitted } = summary
   const hasUncategorised = uncategorisedCommitted > 0
 
   const onGone = () => {
     // Closed right away: nothing behind an open modal can take the focus
-    flushSync(() => setEditing(null))
-    // The row and its Edit button are about to disappear
+    flushSync(() => {
+      setEditing(null)
+      setDeleting(null)
+    })
+    // The row goes away, and its buttons with it
     headingRef.current?.focus({ preventScroll: true })
   }
 
@@ -55,6 +63,10 @@ export default function BudgetCategories({ summary }: { summary: BudgetSummary }
         )}
       </div>
 
+      {categories.some(hasExpenses) && (
+        <p className="text-small text-fg-secondary">{BUDGET_CATEGORY_TEXTS.someHaveExpenses}</p>
+      )}
+
       {/* No button in here: it would vanish after the first save and lose the focus */}
       {categories.length === 0 && (
         <EmptyState
@@ -72,7 +84,11 @@ export default function BudgetCategories({ summary }: { summary: BudgetSummary }
               key={category.id}
               name={category.name}
               amounts={category}
-              onEdit={() => setEditing(category)}
+              actions={{
+                onEdit: () => setEditing(category),
+                onDelete: () => setDeleting(category),
+                deleteBlocked: hasExpenses(category) ? BUDGET_CATEGORY_TEXTS.hasExpenses : null,
+              }}
             />
           ))}
           {hasUncategorised && (
@@ -89,6 +105,13 @@ export default function BudgetCategories({ summary }: { summary: BudgetSummary }
         <BudgetCategoryModal
           category={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
+          onGone={onGone}
+        />
+      )}
+      {deleting && (
+        <DeleteBudgetCategoryModal
+          category={deleting}
+          onClose={() => setDeleting(null)}
           onGone={onGone}
         />
       )}
