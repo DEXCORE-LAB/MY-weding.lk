@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { ListFilter, Receipt } from 'lucide-react'
+import { ListFilter, Plus, Receipt } from 'lucide-react'
 import FormField from '../../../components/form/FormField'
 import Select from '../../../components/form/Select'
+import Button from '../../../components/ui/Button'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
@@ -18,6 +19,7 @@ import { planningKeys } from '../hooks/planningKeys'
 import type { CategorySummary, Expense } from '../types/budget'
 import DeleteExpenseModal from './DeleteExpenseModal'
 import ExpenseListSkeleton from './ExpenseListSkeleton'
+import ExpenseModal from './ExpenseModal'
 import ExpenseRow from './ExpenseRow'
 
 const ALL = 'all'
@@ -25,12 +27,16 @@ const ALL = 'all'
 // Only shown once a total is set (LP), like the categories
 export default function BudgetExpenses({ categories }: { categories: CategorySummary[] }) {
   const headingId = useId()
+  const noCategoriesId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const queryClient = useQueryClient()
   const { categoryId, page, setCategory, setPage } = useExpenseFilters(categories.map((c) => c.id))
   const expenses = useExpenses({ categoryId, page })
   const { data, isPlaceholderData } = expenses
+  const [adding, setAdding] = useState(false)
   const [deleting, setDeleting] = useState<Expense | null>(null)
+
+  const hasCategories = categories.length > 0
 
   // The chosen category was deleted somewhere else: back to all of them
   const categoryGone = categoryId !== null && getErrorStatus(expenses.error) === 404
@@ -123,15 +129,33 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2
-          id={headingId}
-          ref={headingRef}
-          tabIndex={-1}
-          className="scroll-mt-6 text-h3 text-fg outline-none"
-        >
-          {EXPENSE_TEXTS.heading}
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2
+            id={headingId}
+            ref={headingRef}
+            tabIndex={-1}
+            className="scroll-mt-6 text-h3 text-fg outline-none"
+          >
+            {EXPENSE_TEXTS.heading}
+          </h2>
+          <Button
+            leftIcon={<Plus />}
+            aria-disabled={!hasCategories || undefined}
+            aria-describedby={hasCategories ? undefined : noCategoriesId}
+            className="shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-primary"
+            onClick={() => {
+              if (hasCategories) setAdding(true)
+            }}
+          >
+            {EXPENSE_TEXTS.add}
+          </Button>
+        </div>
         <p className="text-body text-fg-secondary">{EXPENSE_TEXTS.intro}</p>
+        {!hasCategories && (
+          <p id={noCategoriesId} className="text-small text-fg-secondary">
+            {EXPENSE_TEXTS.noCategories}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -162,6 +186,13 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
 
       {list}
 
+      {adding && (
+        <ExpenseModal
+          categories={categories}
+          initialCategoryId={categoryId}
+          onClose={() => setAdding(false)}
+        />
+      )}
       {deleting && (
         <DeleteExpenseModal
           expense={deleting}

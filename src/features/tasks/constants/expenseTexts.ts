@@ -17,6 +17,24 @@ export const EXPENSE_TEXTS = {
   updating: 'Updating expenses',
   loadError: "Couldn't load expenses",
 
+  // Add
+  add: 'Add expense',
+  noCategories: 'Add a category first. Every expense needs one.',
+  addTitle: 'Add an expense',
+  formIntro: "Only for costs that aren't on a vendor task, so nothing is counted twice.",
+  titleLabel: 'What was it for?',
+  titlePlaceholder: 'e.g. Poruwa items',
+  categoryLabel: 'Category',
+  categoryPlaceholder: 'Choose a category',
+  amountLabel: 'Amount',
+  amountHint: 'In LKR',
+  amountPlaceholder: 'e.g. 12,500',
+  dateLabel: 'Date paid (optional)',
+  dateHint: "Leave it empty if you're not sure.",
+  noteLabel: 'Note (optional)',
+  added: (title: string) => `"${title}" added`,
+  categoryGone: 'This category no longer exists. Choose another one.',
+
   // Delete
   delete: (title: string) => `Delete "${title}"`,
   deleteTitle: 'Delete this expense?',
