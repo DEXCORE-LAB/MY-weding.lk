@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
 import Button from '../../../components/ui/Button'
 
-type ExpensesUpdateErrorProps = {
+type ListUpdateErrorProps = {
   message: string
   // Goes up with every failed refresh
   failures: number
@@ -13,13 +13,13 @@ type ExpensesUpdateErrorProps = {
 }
 
 // A refresh failed, but the old list is still there
-export default function ExpensesUpdateError({
+export default function ListUpdateError({
   message,
   failures,
   isRetrying,
   onRetry,
   nextFocusRef,
-}: ExpensesUpdateErrorProps) {
+}: ListUpdateErrorProps) {
   const buttonRef = useRef<HTMLButtonElement>(null)
 
   useLayoutEffect(() => {

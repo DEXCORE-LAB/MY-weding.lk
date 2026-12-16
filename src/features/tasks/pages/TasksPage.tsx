@@ -6,6 +6,7 @@ import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { ROUTES } from '../../../constants/routes'
+import ListUpdateError from '../components/ListUpdateError'
 import TaskFilterChips from '../components/TaskFilterChips'
 import TaskFormModal from '../components/TaskFormModal'
 import TaskList from '../components/TaskList'
@@ -38,7 +39,7 @@ export default function TasksPage() {
   let list
   if (tasks.isPending) {
     list = <TaskListSkeleton />
-  } else if (tasks.isError) {
+  } else if (!tasks.data) {
     list = (
       <ErrorState
         title="Couldn't load your tasks"
@@ -131,6 +132,17 @@ export default function TasksPage() {
               Try again
             </Button>
           </div>
+        )}
+
+        {/* The last refresh failed, so what's on screen can be old. An empty list too (LP) */}
+        {tasks.isError && tasks.data && (
+          <ListUpdateError
+            message="Couldn't update your tasks."
+            failures={tasks.errorUpdateCount}
+            isRetrying={tasks.isFetching}
+            onRetry={tasks.refetch}
+            nextFocusRef={listHeadingRef}
+          />
         )}
 
         {list}

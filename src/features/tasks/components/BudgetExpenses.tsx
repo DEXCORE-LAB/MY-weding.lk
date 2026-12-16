@@ -21,7 +21,7 @@ import DeleteExpenseModal from './DeleteExpenseModal'
 import ExpenseListSkeleton from './ExpenseListSkeleton'
 import ExpenseModal from './ExpenseModal'
 import ExpenseRow from './ExpenseRow'
-import ExpensesUpdateError from './ExpensesUpdateError'
+import ListUpdateError from './ListUpdateError'
 
 const ALL = 'all'
 
@@ -207,7 +207,7 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
       </div>
 
       {isOutOfDate && (
-        <ExpensesUpdateError
+        <ListUpdateError
           message={EXPENSE_TEXTS.updateError}
           failures={expenses.errorUpdateCount}
           isRetrying={expenses.isFetching}
