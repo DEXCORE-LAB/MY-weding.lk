@@ -22,6 +22,7 @@ import {
   type EditTaskFormValues,
 } from '../schemas/taskSchema'
 import type { Task } from '../types/task'
+import { rejectHalfTypedDate } from '../utils/halfTypedDate'
 import {
   BUDGET_CATEGORY_GONE,
   getTaskFieldError,
@@ -30,6 +31,18 @@ import {
 import { canToggleSelfTask, hasActivePackage } from '../utils/taskMoves'
 import TaskCommonFields from './TaskCommonFields'
 import VendorCategoryField from './VendorCategoryField'
+
+const resolver = rejectHalfTypedDate(zodResolver(editTaskSchema), 'dueDate')
+
+// Top to bottom, hidden ones too
+const FIELDS = [
+  'title',
+  'selfTask',
+  'vendorCategoryId',
+  'dueDate',
+  'estimatedCost',
+  'budgetCategoryId',
+] as const
 
 function toFormValues(task: Task): EditTaskFormInput {
   return {
@@ -65,12 +78,16 @@ export default function EditTaskForm({ task, onClose }: EditTaskFormProps) {
     setError,
     setValue,
     getValues,
+    trigger,
     control,
     formState: { errors, isSubmitting },
   } = useForm<EditTaskFormInput, unknown, EditTaskFormValues>({
-    resolver: zodResolver(editTaskSchema),
+    resolver,
     defaultValues: toFormValues(task),
   })
+
+  // The focus goes to the first wrong field in this order, not in the order they appeared
+  FIELDS.forEach((name) => register(name))
 
   const selfTask = useWatch({ control, name: 'selfTask' })
 
@@ -184,7 +201,15 @@ export default function EditTaskForm({ task, onClose }: EditTaskFormProps) {
         </fieldset>
 
         <TaskCommonFields
-          dueDate={{ registration: register('dueDate'), error: errors.dueDate?.message }}
+          dueDate={{
+            registration: register('dueDate', {
+              // Clearing a half-typed date sends no change event
+              onBlur: () => {
+                if (errors.dueDate) void trigger('dueDate')
+              },
+            }),
+            error: errors.dueDate?.message,
+          }}
           estimatedCost={{
             registration: register('estimatedCost'),
             error: errors.estimatedCost?.message,

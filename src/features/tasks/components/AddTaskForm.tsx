@@ -24,6 +24,7 @@ import {
   type AddTaskFormInput,
   type AddTaskFormValues,
 } from '../schemas/taskSchema'
+import { rejectHalfTypedDate } from '../utils/halfTypedDate'
 import {
   BUDGET_CATEGORY_GONE,
   getTaskFieldError,
@@ -32,6 +33,8 @@ import {
 import ExternalVendorFields from './ExternalVendorFields'
 import TaskCommonFields from './TaskCommonFields'
 import VendorCategoryField from './VendorCategoryField'
+
+const resolver = rejectHalfTypedDate(zodResolver(addTaskSchema), 'dueDate')
 
 const DEFAULT_VALUES: AddTaskFormInput = {
   title: '',
@@ -45,6 +48,20 @@ const DEFAULT_VALUES: AddTaskFormInput = {
   estimatedCost: '',
   budgetCategoryId: '',
 }
+
+// Top to bottom, hidden ones too
+const FIELDS = [
+  'title',
+  'selfTask',
+  'vendorCategoryId',
+  'addVendorManually',
+  'externalVendorName',
+  'externalVendorContact',
+  'externalPrice',
+  'dueDate',
+  'estimatedCost',
+  'budgetCategoryId',
+] as const
 
 type AddTaskFormProps = {
   onClose: () => void
@@ -64,12 +81,16 @@ export default function AddTaskForm({ onClose }: AddTaskFormProps) {
     handleSubmit,
     setError,
     setValue,
+    trigger,
     control,
     formState: { errors, isSubmitting },
   } = useForm<AddTaskFormInput, unknown, AddTaskFormValues>({
-    resolver: zodResolver(addTaskSchema),
+    resolver,
     defaultValues: DEFAULT_VALUES,
   })
+
+  // The focus goes to the first wrong field in this order, not in the order they appeared
+  FIELDS.forEach((name) => register(name))
 
   const selfTask = useWatch({ control, name: 'selfTask' })
   const addVendorManually = useWatch({ control, name: 'addVendorManually' })
@@ -178,7 +199,15 @@ export default function AddTaskForm({ onClose }: AddTaskFormProps) {
         </fieldset>
 
         <TaskCommonFields
-          dueDate={{ registration: register('dueDate'), error: errors.dueDate?.message }}
+          dueDate={{
+            registration: register('dueDate', {
+              // Clearing a half-typed date sends no change event
+              onBlur: () => {
+                if (errors.dueDate) void trigger('dueDate')
+              },
+            }),
+            error: errors.dueDate?.message,
+          }}
           estimatedCost={{
             registration: register('estimatedCost'),
             error: errors.estimatedCost?.message,

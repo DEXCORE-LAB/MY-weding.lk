@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { useForm, type Resolver } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Receipt } from 'lucide-react'
 import FormAlert from '../../../components/form/FormAlert'
@@ -25,22 +25,12 @@ import {
 } from '../schemas/expenseSchema'
 import type { CategorySummary, Expense } from '../types/budget'
 import { formatAmount } from '../utils/formatMoney'
+import { rejectHalfTypedDate } from '../utils/halfTypedDate'
 
 // In form order, for the focus
 const FIELDS = ['title', 'budgetCategoryId', 'amount', 'paidOn', 'note'] as const
 
-const schemaResolver = zodResolver(expenseSchema)
-
-// A half-typed date reads as '', so it would be saved as no date. Only the input knows
-const resolver: Resolver<ExpenseFormInput, unknown, ExpenseFormValues> = (
-  values,
-  context,
-  options,
-) => {
-  const input = options.fields.paidOn?.ref
-  const isHalfTyped = input instanceof HTMLInputElement && input.validity.badInput
-  return schemaResolver(isHalfTyped ? { ...values, paidOn: 'half-typed' } : values, context, options)
-}
+const resolver = rejectHalfTypedDate(zodResolver(expenseSchema), 'paidOn')
 
 type ExpenseModalProps = {
   // null = add a new one
