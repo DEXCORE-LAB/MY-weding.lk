@@ -1,3 +1,5 @@
+import { Pencil } from 'lucide-react'
+import Button from '../../../components/ui/Button'
 import { BUDGET_CATEGORY_TEXTS } from '../constants/budgetCategoryTexts'
 import type { CategorySummary } from '../types/budget'
 import { cn } from '../../../utils/cn'
@@ -12,20 +14,23 @@ type BudgetCategoryRowProps = {
   // "Uncategorised" only has committed
   amounts: Pick<CategorySummary, 'committed'> &
     Partial<Pick<CategorySummary, 'planned' | 'spent' | 'remaining'>>
+  // Left out = no Edit button ("Uncategorised")
+  onEdit?: () => void
 }
 
 // Amounts: 2x2 on a phone, one line from sm, next to the name from lg
-export default function BudgetCategoryRow({ name, note, amounts }: BudgetCategoryRowProps) {
+export default function BudgetCategoryRow({ name, note, amounts, onEdit }: BudgetCategoryRowProps) {
   const shown = AMOUNTS.filter((key) => amounts[key] !== undefined)
 
   return (
-    <li className="grid gap-3 rounded-card-sm border border-line-subtle bg-surface p-4 lg:grid-cols-12 lg:items-center lg:gap-6">
-      <div className="min-w-0 lg:col-span-4">
+    <li className="flex flex-wrap items-center gap-3 rounded-card-sm border border-line-subtle bg-surface p-4 lg:flex-nowrap lg:gap-6">
+      <div className="min-w-0 flex-1 lg:w-1/3 lg:flex-none">
         <h3 className="text-body font-semibold break-words text-fg">{name}</h3>
         {note && <p className="text-small text-fg-secondary">{note}</p>}
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 lg:col-span-8">
+      {/* Below lg the amounts go under the name and button */}
+      <dl className="order-last grid w-full grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 lg:order-none lg:w-auto lg:min-w-0 lg:flex-1">
         {shown.map((key) => (
           <div
             key={key}
@@ -42,6 +47,20 @@ export default function BudgetCategoryRow({ name, note, amounts }: BudgetCategor
           </div>
         ))}
       </dl>
+
+      {/* Kept even when empty, so the amounts line up in every row from lg */}
+      <div className="shrink-0 lg:w-9">
+        {onEdit && (
+          <Button
+            iconOnly
+            variant="secondary"
+            aria-label={BUDGET_CATEGORY_TEXTS.edit(name)}
+            onClick={onEdit}
+          >
+            <Pencil aria-hidden="true" />
+          </Button>
+        )}
+      </div>
     </li>
   )
 }

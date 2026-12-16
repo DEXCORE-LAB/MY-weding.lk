@@ -1,8 +1,11 @@
-import { useId } from 'react'
-import { Tags } from 'lucide-react'
+import { useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { Plus, Tags } from 'lucide-react'
+import Button from '../../../components/ui/Button'
 import EmptyState from '../../../components/ui/EmptyState'
 import { BUDGET_CATEGORY_TEXTS } from '../constants/budgetCategoryTexts'
-import type { BudgetSummary } from '../types/budget'
+import type { BudgetSummary, CategorySummary } from '../types/budget'
+import BudgetCategoryModal from './BudgetCategoryModal'
 import BudgetCategoryRow from './BudgetCategoryRow'
 import MoneyText from './MoneyText'
 import StatCard from './StatCard'
@@ -10,14 +13,34 @@ import StatCard from './StatCard'
 // Only shown once a total is set (LP). Categories come in the couple's list order
 export default function BudgetCategories({ summary }: { summary: BudgetSummary }) {
   const headingId = useId()
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  // 'new' = the add form, null = closed
+  const [editing, setEditing] = useState<CategorySummary | 'new' | null>(null)
   const { categories, plannedTotal, unallocated, uncategorisedCommitted } = summary
   const hasUncategorised = uncategorisedCommitted > 0
 
+  const onGone = () => {
+    // Closed right away: nothing behind an open modal can take the focus
+    flushSync(() => setEditing(null))
+    // The row and its Edit button are about to disappear
+    headingRef.current?.focus({ preventScroll: true })
+  }
+
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
-      <h2 id={headingId} className="text-h3 text-fg">
-        {BUDGET_CATEGORY_TEXTS.heading}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2
+          id={headingId}
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-h3 text-fg outline-none"
+        >
+          {BUDGET_CATEGORY_TEXTS.heading}
+        </h2>
+        <Button leftIcon={<Plus />} onClick={() => setEditing('new')}>
+          {BUDGET_CATEGORY_TEXTS.add}
+        </Button>
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <StatCard
@@ -32,14 +55,25 @@ export default function BudgetCategories({ summary }: { summary: BudgetSummary }
         )}
       </div>
 
+      {/* No button in here: it would vanish after the first save and lose the focus */}
       {categories.length === 0 && (
-        <EmptyState icon={Tags} title={BUDGET_CATEGORY_TEXTS.empty} titleAs="h3" />
+        <EmptyState
+          icon={Tags}
+          title={BUDGET_CATEGORY_TEXTS.empty}
+          description={BUDGET_CATEGORY_TEXTS.emptyDescription}
+          titleAs="h3"
+        />
       )}
 
       {(categories.length > 0 || hasUncategorised) && (
         <ul className="flex flex-col gap-3">
           {categories.map((category) => (
-            <BudgetCategoryRow key={category.id} name={category.name} amounts={category} />
+            <BudgetCategoryRow
+              key={category.id}
+              name={category.name}
+              amounts={category}
+              onEdit={() => setEditing(category)}
+            />
           ))}
           {hasUncategorised && (
             <BudgetCategoryRow
@@ -49,6 +83,14 @@ export default function BudgetCategories({ summary }: { summary: BudgetSummary }
             />
           )}
         </ul>
+      )}
+
+      {editing && (
+        <BudgetCategoryModal
+          category={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+          onGone={onGone}
+        />
       )}
     </section>
   )
