@@ -21,6 +21,7 @@ import DeleteExpenseModal from './DeleteExpenseModal'
 import ExpenseListSkeleton from './ExpenseListSkeleton'
 import ExpenseModal from './ExpenseModal'
 import ExpenseRow from './ExpenseRow'
+import ExpensesUpdateError from './ExpensesUpdateError'
 
 const ALL = 'all'
 
@@ -91,6 +92,9 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
   // The old list was empty: show the skeleton, not a flash of "No expenses"
   const isLoadingFromEmpty = isPlaceholderData && data?.content.length === 0
   const isLoading = expenses.isPending || categoryGone || isPastEnd || isLoadingFromEmpty
+
+  // The last refresh failed, so what's on screen can be old. An empty list too (LP)
+  const isOutOfDate = expenses.isError && data !== undefined && !isLoading
 
   let list
   if (isLoading) {
@@ -201,6 +205,16 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
           </p>
         </div>
       </div>
+
+      {isOutOfDate && (
+        <ExpensesUpdateError
+          message={EXPENSE_TEXTS.updateError}
+          failures={expenses.errorUpdateCount}
+          isRetrying={expenses.isFetching}
+          onRetry={expenses.refetch}
+          nextFocusRef={headingRef}
+        />
+      )}
 
       {list}
 

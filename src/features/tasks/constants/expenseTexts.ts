@@ -16,6 +16,7 @@ export const EXPENSE_TEXTS = {
   loading: 'Loading expenses',
   updating: 'Updating expenses',
   loadError: "Couldn't load expenses",
+  updateError: "Couldn't update your expenses.",
 
   // Add
   add: 'Add expense',
