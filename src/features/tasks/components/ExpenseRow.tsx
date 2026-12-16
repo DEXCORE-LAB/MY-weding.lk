@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import Button from '../../../components/ui/Button'
 import { EXPENSE_TEXTS } from '../constants/expenseTexts'
 import type { Expense } from '../types/budget'
@@ -23,11 +23,13 @@ type ExpenseRowProps = {
   expense: Expense
   // undefined = not in the summary, then it's left out
   categoryName?: string
+  // Gets the pencil button, for the focus afterwards
+  onEdit: (button: HTMLButtonElement) => void
   onDelete: () => void
 }
 
 // The amount goes under the text on a phone
-export default function ExpenseRow({ expense, categoryName, onDelete }: ExpenseRowProps) {
+export default function ExpenseRow({ expense, categoryName, onEdit, onDelete }: ExpenseRowProps) {
   const details = [categoryName, dateText(expense.paidOn)].filter(Boolean)
 
   return (
@@ -45,15 +47,24 @@ export default function ExpenseRow({ expense, categoryName, onDelete }: ExpenseR
         {formatMoney(expense.amount)}
       </p>
 
-      <Button
-        iconOnly
-        variant="secondary"
-        aria-label={EXPENSE_TEXTS.delete(expense.title)}
-        className="shrink-0"
-        onClick={onDelete}
-      >
-        <Trash2 aria-hidden="true" />
-      </Button>
+      <div className="flex shrink-0 gap-2">
+        <Button
+          iconOnly
+          variant="secondary"
+          aria-label={EXPENSE_TEXTS.edit(expense.title)}
+          onClick={(event) => onEdit(event.currentTarget)}
+        >
+          <Pencil aria-hidden="true" />
+        </Button>
+        <Button
+          iconOnly
+          variant="secondary"
+          aria-label={EXPENSE_TEXTS.delete(expense.title)}
+          onClick={onDelete}
+        >
+          <Trash2 aria-hidden="true" />
+        </Button>
+      </div>
     </li>
   )
 }

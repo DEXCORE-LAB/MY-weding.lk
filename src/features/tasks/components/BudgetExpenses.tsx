@@ -34,6 +34,8 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
   const expenses = useExpenses({ categoryId, page })
   const { data, isPlaceholderData } = expenses
   const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState<Expense | null>(null)
+  const pencilRef = useRef<HTMLButtonElement>(null)
   const [deleting, setDeleting] = useState<Expense | null>(null)
 
   const hasCategories = categories.length > 0
@@ -69,9 +71,21 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
 
   const onGone = () => {
     // Closed right away: nothing behind an open modal can take the focus
-    flushSync(() => setDeleting(null))
-    // The row goes away, and its button with it
+    flushSync(() => {
+      setEditing(null)
+      setDeleting(null)
+    })
+    // The row goes away, and its buttons with it
     headingRef.current?.focus({ preventScroll: true })
+  }
+
+  const closeEdit = () => {
+    // Also shows the new rows, so we know if this one is still here
+    flushSync(() => setEditing(null))
+    const pencil = pencilRef.current
+    // Even if the modal did it already: a row that moves in the list loses the focus
+    if (pencil?.isConnected) pencil.focus()
+    else headingRef.current?.focus({ preventScroll: true })
   }
 
   // The old list was empty: show the skeleton, not a flash of "No expenses"
@@ -117,6 +131,10 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
               key={expense.id}
               expense={expense}
               categoryName={categories.find((c) => c.id === expense.budgetCategoryId)?.name}
+              onEdit={(button) => {
+                pencilRef.current = button
+                setEditing(expense)
+              }}
               onDelete={() => setDeleting(expense)}
             />
           ))}
@@ -188,9 +206,19 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
 
       {adding && (
         <ExpenseModal
+          expense={null}
           categories={categories}
           initialCategoryId={categoryId}
           onClose={() => setAdding(false)}
+        />
+      )}
+      {editing && (
+        <ExpenseModal
+          expense={editing}
+          categories={categories}
+          initialCategoryId={editing.budgetCategoryId}
+          onClose={closeEdit}
+          onGone={onGone}
         />
       )}
       {deleting && (

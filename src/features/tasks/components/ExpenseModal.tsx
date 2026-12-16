@@ -12,15 +12,19 @@ import Modal from '../../../components/ui/Modal'
 import { notify } from '../../../lib/notify'
 import { applyFieldErrors } from '../../../utils/applyFieldErrors'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
-import { getErrorStatus } from '../../../utils/getErrorStatus'
 import { EXPENSE_TEXTS as TEXTS } from '../constants/expenseTexts'
-import { useSaveExpense } from '../hooks/useSaveExpense'
+import {
+  ExpenseCategoryGoneError,
+  ExpenseGoneError,
+  useSaveExpense,
+} from '../hooks/useSaveExpense'
 import {
   expenseSchema,
   type ExpenseFormInput,
   type ExpenseFormValues,
 } from '../schemas/expenseSchema'
-import type { CategorySummary } from '../types/budget'
+import type { CategorySummary, Expense } from '../types/budget'
+import { formatAmount } from '../utils/formatMoney'
 
 // In form order, for the focus
 const FIELDS = ['title', 'budgetCategoryId', 'amount', 'paidOn', 'note'] as const
@@ -39,21 +43,29 @@ const resolver: Resolver<ExpenseFormInput, unknown, ExpenseFormValues> = (
 }
 
 type ExpenseModalProps = {
+  // null = add a new one
+  expense: Expense | null
   categories: CategorySummary[]
-  // The list's filter; null = nothing chosen yet
+  // The expense's own, or the list's filter when adding; null = nothing chosen yet
   initialCategoryId: number | null
   onClose: () => void
+  // Edit only: the expense was deleted somewhere else. Closes the modal too
+  onGone?: () => void
 }
 
 // Render it only while open, so every opening starts fresh
 export default function ExpenseModal({
+  expense,
   categories,
   initialCategoryId,
   onClose,
+  onGone,
 }: ExpenseModalProps) {
   const formId = useId()
   const saveExpense = useSaveExpense()
   const [formError, setFormError] = useState<string | null>(null)
+  // Not in the list (page out of date): start empty, so we never send a category nobody sees
+  const isListed = categories.some((c) => c.id === initialCategoryId)
 
   const {
     register,
@@ -67,11 +79,11 @@ export default function ExpenseModal({
   } = useForm<ExpenseFormInput, unknown, ExpenseFormValues>({
     resolver,
     defaultValues: {
-      title: '',
-      budgetCategoryId: initialCategoryId === null ? '' : String(initialCategoryId),
-      amount: '',
-      paidOn: '',
-      note: '',
+      title: expense?.title ?? '',
+      budgetCategoryId: isListed ? String(initialCategoryId) : '',
+      amount: expense ? formatAmount(expense.amount) : '',
+      paidOn: expense?.paidOn ?? '',
+      note: expense?.note ?? '',
     },
   })
 
@@ -83,11 +95,14 @@ export default function ExpenseModal({
   const onSubmit = async (values: ExpenseFormValues) => {
     setFormError(null)
     try {
-      const saved = await saveExpense.mutateAsync({ values })
+      const saved = await saveExpense.mutateAsync({ id: expense?.id ?? null, values })
       onClose()
-      notify.success(TEXTS.added(saved.title))
+      notify.success(expense ? TEXTS.saved(saved.title) : TEXTS.added(saved.title))
     } catch (error) {
-      if (getErrorStatus(error) === 404) {
+      if (error instanceof ExpenseGoneError) {
+        onGone?.()
+        notify.error(TEXTS.gone)
+      } else if (error instanceof ExpenseCategoryGoneError) {
         setValue('budgetCategoryId', '')
         setError(
           'budgetCategoryId',
@@ -109,7 +124,7 @@ export default function ExpenseModal({
       open
       onClose={onClose}
       icon={Receipt}
-      title={TEXTS.addTitle}
+      title={expense ? TEXTS.editTitle : TEXTS.addTitle}
       description={TEXTS.formIntro}
       dismissible={!isSubmitting}
       footer={
@@ -118,7 +133,7 @@ export default function ExpenseModal({
             {TEXTS.cancel}
           </Button>
           <Button type="submit" form={formId} isLoading={isSubmitting}>
-            {TEXTS.add}
+            {expense ? TEXTS.save : TEXTS.add}
           </Button>
         </>
       }

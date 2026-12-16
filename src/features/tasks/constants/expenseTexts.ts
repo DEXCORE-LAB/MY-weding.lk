@@ -35,6 +35,12 @@ export const EXPENSE_TEXTS = {
   added: (title: string) => `"${title}" added`,
   categoryGone: 'This category no longer exists. Choose another one.',
 
+  // Edit
+  edit: (title: string) => `Edit "${title}"`,
+  editTitle: 'Edit expense',
+  save: 'Save changes',
+  saved: (title: string) => `"${title}" saved`,
+
   // Delete
   delete: (title: string) => `Delete "${title}"`,
   deleteTitle: 'Delete this expense?',
