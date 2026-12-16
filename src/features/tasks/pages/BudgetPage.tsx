@@ -9,6 +9,7 @@ import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
 import { ROUTES } from '../../../constants/routes'
 import BudgetCategories from '../components/BudgetCategories'
+import BudgetExpenses from '../components/BudgetExpenses'
 import BudgetNumbersError from '../components/BudgetNumbersError'
 import BudgetStatCards from '../components/BudgetStatCards'
 import BudgetWarnings from '../components/BudgetWarnings'
@@ -57,6 +58,7 @@ export default function BudgetPage() {
               <BudgetStatCards summary={data} />
             </section>
             <BudgetCategories summary={data} />
+            <BudgetExpenses categories={data.categories} />
           </div>
         )}
       </div>
