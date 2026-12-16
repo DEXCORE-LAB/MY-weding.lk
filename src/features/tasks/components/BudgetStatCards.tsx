@@ -1,6 +1,7 @@
 import { TriangleAlert } from 'lucide-react'
 import type { BudgetSummary } from '../types/budget'
 import { formatMoney } from '../utils/formatMoney'
+import MoneyText from './MoneyText'
 import StatCard from './StatCard'
 
 type BudgetStatCardsProps = {
@@ -12,6 +13,7 @@ type BudgetStatCardsProps = {
 export default function BudgetStatCards({ summary }: BudgetStatCardsProps) {
   const money = (amount: number | null | undefined) =>
     amount === null || amount === undefined ? undefined : formatMoney(amount)
+  const remaining = summary?.remaining ?? undefined
 
   return (
     <>
@@ -20,7 +22,8 @@ export default function BudgetStatCards({ summary }: BudgetStatCardsProps) {
       <StatCard label="Commitments" value={money(summary?.commitments)} />
       <StatCard
         label="Remaining"
-        value={money(summary?.remaining)}
+        // The only one that can go below 0
+        value={remaining === undefined ? undefined : <MoneyText amount={remaining} />}
         note={
           summary?.overBudget && (
             <span className="flex items-center gap-1.5">
