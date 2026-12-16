@@ -1,3 +1,5 @@
+import { Trash2 } from 'lucide-react'
+import Button from '../../../components/ui/Button'
 import { EXPENSE_TEXTS } from '../constants/expenseTexts'
 import type { Expense } from '../types/budget'
 import { formatDate } from '../utils/formatDate'
@@ -21,15 +23,16 @@ type ExpenseRowProps = {
   expense: Expense
   // undefined = not in the summary, then it's left out
   categoryName?: string
+  onDelete: () => void
 }
 
 // The amount goes under the text on a phone
-export default function ExpenseRow({ expense, categoryName }: ExpenseRowProps) {
+export default function ExpenseRow({ expense, categoryName, onDelete }: ExpenseRowProps) {
   const details = [categoryName, dateText(expense.paidOn)].filter(Boolean)
 
   return (
-    <li className="flex flex-col gap-2 rounded-card-sm border border-line-subtle bg-surface p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-      <div className="min-w-0 sm:flex-1">
+    <li className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-card-sm border border-line-subtle bg-surface p-4 sm:flex-nowrap sm:gap-x-6">
+      <div className="min-w-0 flex-1">
         <h3 className="text-body font-semibold break-words text-fg">{expense.title}</h3>
         <p className="text-small break-words text-fg-secondary">{details.join(' · ')}</p>
         {/* Always in full (LP), with the couple's own line breaks */}
@@ -38,7 +41,19 @@ export default function ExpenseRow({ expense, categoryName }: ExpenseRowProps) {
         )}
       </div>
 
-      <p className="shrink-0 text-body font-semibold text-fg">{formatMoney(expense.amount)}</p>
+      <p className="order-last w-full text-body font-semibold text-fg sm:order-none sm:w-auto sm:shrink-0">
+        {formatMoney(expense.amount)}
+      </p>
+
+      <Button
+        iconOnly
+        variant="secondary"
+        aria-label={EXPENSE_TEXTS.delete(expense.title)}
+        className="shrink-0"
+        onClick={onDelete}
+      >
+        <Trash2 aria-hidden="true" />
+      </Button>
     </li>
   )
 }

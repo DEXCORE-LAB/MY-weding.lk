@@ -16,4 +16,15 @@ export const EXPENSE_TEXTS = {
   loading: 'Loading expenses',
   updating: 'Updating expenses',
   loadError: "Couldn't load expenses",
+
+  // Delete
+  delete: (title: string) => `Delete "${title}"`,
+  deleteTitle: 'Delete this expense?',
+  // With the amount: two expenses can have the same title
+  deleteMessage: (title: string, amount: string) =>
+    `"${title}" (${amount}) will be removed from your budget. This can't be undone.`,
+  cancel: 'Cancel',
+  confirmDelete: 'Delete',
+  deleted: (title: string) => `"${title}" deleted`,
+  gone: 'This expense no longer exists.',
 } as const

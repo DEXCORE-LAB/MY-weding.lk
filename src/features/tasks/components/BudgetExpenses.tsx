@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { ListFilter, Receipt } from 'lucide-react'
 import FormField from '../../../components/form/FormField'
@@ -14,7 +15,8 @@ import { EXPENSE_TEXTS } from '../constants/expenseTexts'
 import { useExpenseFilters } from '../hooks/useExpenseFilters'
 import { useExpenses } from '../hooks/useExpenses'
 import { planningKeys } from '../hooks/planningKeys'
-import type { CategorySummary } from '../types/budget'
+import type { CategorySummary, Expense } from '../types/budget'
+import DeleteExpenseModal from './DeleteExpenseModal'
 import ExpenseListSkeleton from './ExpenseListSkeleton'
 import ExpenseRow from './ExpenseRow'
 
@@ -28,6 +30,7 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
   const { categoryId, page, setCategory, setPage } = useExpenseFilters(categories.map((c) => c.id))
   const expenses = useExpenses({ categoryId, page })
   const { data, isPlaceholderData } = expenses
+  const [deleting, setDeleting] = useState<Expense | null>(null)
 
   // The chosen category was deleted somewhere else: back to all of them
   const categoryGone = categoryId !== null && getErrorStatus(expenses.error) === 404
@@ -55,6 +58,13 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
   const showAll = () => {
     setCategory(null)
     // The button is about to disappear
+    headingRef.current?.focus({ preventScroll: true })
+  }
+
+  const onGone = () => {
+    // Closed right away: nothing behind an open modal can take the focus
+    flushSync(() => setDeleting(null))
+    // The row goes away, and its button with it
     headingRef.current?.focus({ preventScroll: true })
   }
 
@@ -101,6 +111,7 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
               key={expense.id}
               expense={expense}
               categoryName={categories.find((c) => c.id === expense.budgetCategoryId)?.name}
+              onDelete={() => setDeleting(expense)}
             />
           ))}
         </ul>
@@ -150,6 +161,14 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
       </div>
 
       {list}
+
+      {deleting && (
+        <DeleteExpenseModal
+          expense={deleting}
+          onClose={() => setDeleting(null)}
+          onGone={onGone}
+        />
+      )}
     </section>
   )
 }
