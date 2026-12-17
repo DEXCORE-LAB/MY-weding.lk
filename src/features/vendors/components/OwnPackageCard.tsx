@@ -1,0 +1,44 @@
+import { Lock, UserRound, type LucideIcon } from 'lucide-react'
+import { MONTHLY_EDIT_LIMIT } from '../constants/packageLimits'
+import type { OwnPackage } from '../types/package'
+import PackageCard from './PackageCard'
+import PackageStatusBadge from './PackageStatusBadge'
+
+function InfoBadge({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-pill bg-soft px-2.5 py-0.5 text-small font-medium text-fg">
+      <Icon className="size-3.5 text-fg-brand" aria-hidden="true" />
+      {label}
+    </span>
+  )
+}
+
+function editsText(left: number) {
+  return left > 0
+    ? `${left} of ${MONTHLY_EDIT_LIMIT} edits left this month`
+    : 'No edits left this month'
+}
+
+// The public card plus what only the vendor sees
+export default function OwnPackageCard({ ownPackage }: { ownPackage: OwnPackage }) {
+  const { status, visibility, locked, editsLeftThisMonth } = ownPackage
+
+  return (
+    <PackageCard
+      vendorPackage={ownPackage}
+      badges={
+        <>
+          <PackageStatusBadge status={status} />
+          {visibility === 'PRIVATE' && <InfoBadge icon={UserRound} label="Private" />}
+          {locked && <InfoBadge icon={Lock} label="Locked" />}
+        </>
+      }
+      footer={
+        // Null = edits don't count for this package
+        editsLeftThisMonth !== null && (
+          <p className="text-small text-fg-secondary">{editsText(editsLeftThisMonth)}</p>
+        )
+      }
+    />
+  )
+}
