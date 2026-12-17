@@ -37,6 +37,7 @@ export const ROUTES = {
   COUPLE: '/couple',
   COUPLE_TASKS: '/couple/tasks',
   COUPLE_TASK_DETAIL: '/couple/tasks/:taskId',
+  COUPLE_BUDGET: '/couple/budget',
   COUPLE_VENDORS: '/couple/vendors',
   COUPLE_VENDOR_DETAIL: '/couple/vendors/:id',
   COUPLE_GUESTS: '/couple/guests',

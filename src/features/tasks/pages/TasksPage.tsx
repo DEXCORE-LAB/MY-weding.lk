@@ -1,9 +1,152 @@
-// Placeholder — Member 3 (later sprint)
+import { useCallback, useRef, useState } from 'react'
+import { CircleAlert, ListChecks, ListFilter, Plus, Wallet } from 'lucide-react'
+import PageContainer from '../../../components/layout/PageContainer'
+import Button from '../../../components/ui/Button'
+import ButtonLink from '../../../components/ui/ButtonLink'
+import EmptyState from '../../../components/ui/EmptyState'
+import ErrorState from '../../../components/ui/ErrorState'
+import { ROUTES } from '../../../constants/routes'
+import ListUpdateError from '../components/ListUpdateError'
+import TaskFilterChips from '../components/TaskFilterChips'
+import TaskFormModal from '../components/TaskFormModal'
+import TaskList from '../components/TaskList'
+import TaskListSkeleton from '../components/TaskListSkeleton'
+import TaskStatCards from '../components/TaskStatCards'
+import { countTasksByFilter, matchesTaskFilter } from '../constants/taskStatus'
+import { useBudgetSummary } from '../hooks/useBudgetSummary'
+import { useTaskFilter } from '../hooks/useTaskFilter'
+import { useTasks } from '../hooks/useTasks'
+import { useVendorCategoryNames } from '../hooks/useVendorCategoryNames'
+
+// /couple/tasks (SMW-108). Tasks, summary and vendor category names load separately,
+// so one failing doesn't break the others
 export default function TasksPage() {
+  const tasks = useTasks()
+  const summary = useBudgetSummary()
+  const { categories, getCategoryText } = useVendorCategoryNames()
+  const { filter, setFilter } = useTaskFilter()
+  const listHeadingRef = useRef<HTMLHeadingElement>(null)
+  const [adding, setAdding] = useState(false)
+
+  // After the done circle: its row may have left this filter, so focus the list heading
+  const focusList = useCallback(() => {
+    listHeadingRef.current?.focus({ preventScroll: true })
+  }, [])
+
+  const counts = tasks.data ? countTasksByFilter(tasks.data) : undefined
+  const visible = tasks.data?.filter((task) => matchesTaskFilter(task, filter))
+
+  let list
+  if (tasks.isPending) {
+    list = <TaskListSkeleton />
+  } else if (!tasks.data) {
+    list = (
+      <ErrorState
+        title="Couldn't load your tasks"
+        titleAs="h3"
+        error={tasks.error}
+        onRetry={tasks.refetch}
+        isRetrying={tasks.isFetching}
+      />
+    )
+  } else if (tasks.data.length === 0) {
+    list = (
+      <EmptyState
+        icon={ListChecks}
+        title="No tasks yet"
+        description="Tasks you add will show up here."
+        titleAs="h3"
+      />
+    )
+  } else if (!visible || visible.length === 0) {
+    list = (
+      <EmptyState
+        icon={ListFilter}
+        title="No tasks here"
+        description="Nothing matches this filter right now."
+        titleAs="h3"
+        action={{ label: 'Show all tasks', onClick: () => setFilter('all') }}
+      />
+    )
+  } else {
+    list = <TaskList tasks={visible} getCategoryText={getCategoryText}onDone={focusList} />
+  }
+
   return (
-    <section className="p-8">
-      <h1 className="text-h2 font-semibold text-fg">Tasks</h1>
-      <p className="mt-2 text-fg-secondary">Coming soon</p>
-    </section>
+    <PageContainer className="flex flex-col gap-8 py-10">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-h2 text-fg">Wedding task list</h1>
+          <p className="text-body text-fg-secondary">
+            Everything to do before the big day, in one place.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <ButtonLink to={ROUTES.COUPLE_BUDGET} variant="outline" leftIcon={<Wallet />}>
+            Budget
+          </ButtonLink>
+          <Button leftIcon={<Plus />} onClick={() => setAdding(true)}>
+            Add task manually
+          </Button>
+        </div>
+      </header>
+
+      <TaskFormModal open={adding} onClose={() => setAdding(false)} />
+
+      <TaskStatCards
+        tasks={tasks.data}
+        tasksFailed={tasks.isError}
+        summary={{
+          data: summary.data,
+          isError: summary.isError,
+          isFetching: summary.isFetching,
+          refetch: summary.refetch,
+        }}
+      />
+
+      <section aria-labelledby="task-list-heading" className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h2
+            id="task-list-heading"
+            ref={listHeadingRef}
+            tabIndex={-1}
+            className="text-h3 text-fg outline-none"
+          >
+            Tasks
+          </h2>
+          <TaskFilterChips value={filter} counts={counts} onChange={setFilter} />
+        </div>
+
+        {/* Names are extra: rows still work without them */}
+        {categories.isError && (
+          <div className="flex flex-col items-start gap-3 rounded-card-sm bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p role="alert" className="flex items-center gap-2 text-body text-fg">
+              <CircleAlert className="size-4.5 shrink-0 text-error" aria-hidden="true" />
+              Couldn't load the vendor category names.
+            </p>
+            <Button
+              variant="outline"
+              isLoading={categories.isFetching}
+              onClick={() => categories.refetch()}
+            >
+              Try again
+            </Button>
+          </div>
+        )}
+
+        {/* The last refresh failed, so what's on screen can be old. An empty list too (LP) */}
+        {tasks.isError && tasks.data && (
+          <ListUpdateError
+            message="Couldn't update your tasks."
+            failures={tasks.errorUpdateCount}
+            isRetrying={tasks.isFetching}
+            onRetry={tasks.refetch}
+            nextFocusRef={listHeadingRef}
+          />
+        )}
+
+        {list}
+      </section>
+    </PageContainer>
   )
 }

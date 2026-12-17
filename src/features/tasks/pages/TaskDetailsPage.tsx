@@ -1,16 +1,93 @@
-import { useParams } from 'react-router'
+import { useRef } from 'react'
+import { Link, useParams } from 'react-router'
+import { ArrowLeft, SearchX } from 'lucide-react'
+import PageContainer from '../../../components/layout/PageContainer'
+import ButtonLink from '../../../components/ui/ButtonLink'
+import EmptyState from '../../../components/ui/EmptyState'
+import ErrorState from '../../../components/ui/ErrorState'
+import { ROUTES } from '../../../constants/routes'
+import { getErrorStatus } from '../../../utils/getErrorStatus'
+import TaskActions from '../components/TaskActions'
+import TaskDetails from '../components/TaskDetails'
+import TaskDetailsSkeleton from '../components/TaskDetailsSkeleton'
+import TaskStatusBadge from '../components/TaskStatusBadge'
+import { taskFilterQuery } from '../constants/taskStatus'
+import { parseTaskId, useTask } from '../hooks/useTask'
+import { useTaskFilter } from '../hooks/useTaskFilter'
 
-// Placeholder — Member 3 (later sprint)
+// /couple/tasks/:taskId (SMW-108)
 export default function TaskDetailsPage() {
   const { taskId } = useParams()
+  // The list's chip, carried here in the URL
+  const { filter } = useTaskFilter()
+  const id = parseTaskId(taskId)
+  const task = useTask(id)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  const backTo = ROUTES.COUPLE_TASKS + taskFilterQuery(filter)
+
+  // Another couple's task is a 404 too
+  if (id === null || getErrorStatus(task.error) === 404) {
+    return (
+      <PageContainer className="py-10">
+        <h1 className="sr-only">Task details</h1>
+        <EmptyState
+          icon={SearchX}
+          title="Task not found"
+          description="It may have been deleted, or the link is wrong."
+          actionSlot={<ButtonLink to={backTo}>Back to tasks</ButtonLink>}
+        />
+      </PageContainer>
+    )
+  }
 
   return (
-    <section className="p-8">
-      <h1 className="text-h2 font-semibold text-fg">Task Details</h1>
-      <p className="mt-2 text-fg-secondary">Coming soon</p>
-      <p className="mt-2 text-fg-tertiary">
-        Task ID: <span className="font-medium text-fg-accent">{taskId}</span>
-      </p>
-    </section>
+    <PageContainer className="flex flex-col gap-6 py-10">
+      <Link
+        to={backTo}
+        className="inline-flex items-center gap-1.5 self-start rounded-input text-body font-medium text-fg-brand hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+      >
+        <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+        Back to tasks
+      </Link>
+
+      {task.data ? (
+        <>
+          <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+            <div className="flex min-w-0 flex-col items-start gap-2">
+              <h1
+                ref={titleRef}
+                tabIndex={-1}
+                className="max-w-full text-h2 break-words text-fg outline-none"
+              >
+                {task.data.title}
+              </h1>
+              <TaskStatusBadge task={task.data} />
+            </div>
+            <TaskActions
+              task={task.data}
+              backTo={backTo}
+              onDone={() => titleRef.current?.focus({ preventScroll: true })}
+            />
+          </header>
+          <TaskDetails task={task.data} />
+        </>
+      ) : (
+        <>
+          {/* The task title is the h1 once it loads */}
+          <h1 className="sr-only">Task details</h1>
+          {task.isError ? (
+            <ErrorState
+              title="Couldn't load this task"
+              error={task.error}
+              onRetry={task.refetch}
+              isRetrying={task.isFetching}
+            />
+          ) : (
+            <TaskDetailsSkeleton />
+          )}
+        </>
+      )}
+    </PageContainer>
   )
 }
