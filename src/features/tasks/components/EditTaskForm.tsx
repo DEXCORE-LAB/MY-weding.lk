@@ -23,6 +23,7 @@ import {
 } from '../schemas/taskSchema'
 import type { Task } from '../types/task'
 import { rejectHalfTypedDate } from '../utils/halfTypedDate'
+import { toMoneyInput } from '../utils/moneyInput'
 import {
   BUDGET_CATEGORY_GONE,
   getTaskFieldError,
@@ -50,7 +51,7 @@ function toFormValues(task: Task): EditTaskFormInput {
     selfTask: task.vendorCategoryId === null,
     vendorCategoryId: task.vendorCategoryId === null ? '' : String(task.vendorCategoryId),
     budgetCategoryId: task.budgetCategoryId === null ? '' : String(task.budgetCategoryId),
-    estimatedCost: task.estimatedCost === null ? '' : String(task.estimatedCost),
+    estimatedCost: toMoneyInput(task.estimatedCost),
     dueDate: task.dueDate ?? '',
   }
 }
@@ -90,6 +91,7 @@ export default function EditTaskForm({ task, onClose }: EditTaskFormProps) {
   FIELDS.forEach((name) => register(name))
 
   const selfTask = useWatch({ control, name: 'selfTask' })
+  const estimatedCost = useWatch({ control, name: 'estimatedCost' })
 
   const taskGone = async () => {
     notify.error('This task no longer exists.')
@@ -213,6 +215,7 @@ export default function EditTaskForm({ task, onClose }: EditTaskFormProps) {
           estimatedCost={{
             registration: register('estimatedCost'),
             error: errors.estimatedCost?.message,
+            value: estimatedCost,
           }}
           budgetCategoryId={{
             registration: register('budgetCategoryId'),

@@ -1,11 +1,11 @@
 import { z } from 'zod'
+import { removeCommas } from '../utils/moneyInput'
 
 // Field rules shared by the task and budget schemas. Inputs are strings (what the form
 // holds); outputs are what the API expects
 
-// Digits, or digits with thousands commas ("25000" or "25,000"), and up to 2 decimals.
-// Stray commas like "1,,000" or ",500" don't match, so a typo is never read as a number
-const MONEY_PATTERN = /^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/
+// Digits and up to 2 decimals. Commas are removed first (LP), wherever they are
+const MONEY_PATTERN = /^\d+(\.\d{1,2})?$/
 const MONEY_MESSAGE = 'Enter an amount in LKR, e.g. 25000 or 25000.50'
 
 // Backend @Digits(integer = 10, fraction = 2)
@@ -13,14 +13,16 @@ const MAX_WHOLE_DIGITS = 10
 const TOO_LARGE_MESSAGE = 'Enter an amount up to 9,999,999,999.99'
 
 function moneyProblem(value: string) {
-  if (!MONEY_PATTERN.test(value)) return MONEY_MESSAGE
-  // Commas only come off after the pattern passed; leading zeros don't count
-  const whole = value.replace(/,/g, '').split('.')[0].replace(/^0+(?=\d)/, '')
+  const plain = removeCommas(value)
+  // Only commas is an error, not an empty field
+  if (!MONEY_PATTERN.test(plain)) return MONEY_MESSAGE
+  // Leading zeros don't count
+  const whole = plain.split('.')[0].replace(/^0+(?=\d)/, '')
   return whole.length > MAX_WHOLE_DIGITS ? TOO_LARGE_MESSAGE : null
 }
 
 function toAmount(value: string) {
-  return Number(value.replace(/,/g, ''))
+  return Number(removeCommas(value))
 }
 
 // One check, so a field never shows two money errors at once; '' is left to the caller

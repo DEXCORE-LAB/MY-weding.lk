@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Tags } from 'lucide-react'
 import FormAlert from '../../../components/form/FormAlert'
@@ -21,7 +21,8 @@ import {
   type BudgetCategoryFormValues,
 } from '../schemas/budgetCategorySchema'
 import type { CategorySummary } from '../types/budget'
-import { formatAmount } from '../utils/formatMoney'
+import { toMoneyInput } from '../utils/moneyInput'
+import MoneyField from './MoneyField'
 
 type BudgetCategoryModalProps = {
   // null = add a new one
@@ -46,14 +47,16 @@ export default function BudgetCategoryModal({
     handleSubmit,
     setError,
     setFocus,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<BudgetCategoryFormInput, unknown, BudgetCategoryFormValues>({
     resolver: zodResolver(budgetCategorySchema),
     defaultValues: {
       name: category?.name ?? '',
-      plannedAmount: category ? formatAmount(category.planned) : '',
+      plannedAmount: toMoneyInput(category?.planned ?? null),
     },
   })
+  const plannedText = useWatch({ control, name: 'plannedAmount' })
 
   // Save loses focus while it's disabled, so go back to the first field
   useEffect(() => {
@@ -108,18 +111,14 @@ export default function BudgetCategoryModal({
           <Input data-autofocus autoComplete="off" {...register('name')} />
         </FormField>
 
-        <FormField
+        <MoneyField
           label={TEXTS.plannedLabel}
           hint={TEXTS.plannedHint}
+          placeholder={TEXTS.plannedPlaceholder}
+          value={plannedText}
           error={errors.plannedAmount?.message}
-        >
-          <Input
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder={TEXTS.plannedPlaceholder}
-            {...register('plannedAmount')}
-          />
-        </FormField>
+          registration={register('plannedAmount')}
+        />
       </form>
     </Modal>
   )

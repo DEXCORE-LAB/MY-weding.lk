@@ -17,6 +17,7 @@ import { getTaskStatusLabel } from '../constants/taskStatus'
 import { getChangeStatusSchema, type ChangeStatusFormValues } from '../schemas/changeStatusSchema'
 import { externalVendorSchema, toExternalVendorRequest } from '../schemas/externalVendorSchema'
 import type { Task, TaskStatusRequest } from '../types/task'
+import { toMoneyInput } from '../utils/moneyInput'
 import { STATUS_LOCK_REASON } from '../utils/statusLock'
 import { findStatusOption, getStatusOptions } from '../utils/statusOptions'
 import { EXTERNAL_VENDOR_FIELDS, getTaskFieldError } from '../utils/taskFormErrors'
@@ -55,7 +56,7 @@ export default function ChangeStatusModal({ task, onClose, onSave }: ChangeStatu
   // Empty unless the task has an outside vendor
   const savedName = task.externalVendorName ?? ''
   const savedContact = task.externalVendorContact ?? ''
-  const savedPrice = task.externalPrice === null ? '' : String(task.externalPrice)
+  const savedPrice = toMoneyInput(task.externalPrice)
 
   const {
     register,
@@ -78,6 +79,7 @@ export default function ChangeStatusModal({ task, onClose, onSave }: ChangeStatu
     },
   })
   const chosen = findStatusOption(options, useWatch({ control, name: 'status' }))
+  const externalPrice = useWatch({ control, name: 'externalPrice' })
 
   // The task changed under the dialog, so the options did too: start again
   useEffect(() => {
@@ -206,6 +208,7 @@ export default function ChangeStatusModal({ task, onClose, onSave }: ChangeStatu
                 price={{
                   registration: register('externalPrice'),
                   error: errors.externalPrice?.message,
+                  value: externalPrice,
                 }}
               />
             )}

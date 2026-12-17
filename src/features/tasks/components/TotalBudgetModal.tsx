@@ -3,8 +3,6 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { PiggyBank } from 'lucide-react'
 import FormAlert from '../../../components/form/FormAlert'
-import FormField from '../../../components/form/FormField'
-import Input from '../../../components/form/Input'
 import Button from '../../../components/ui/Button'
 import Modal from '../../../components/ui/Modal'
 import { notify } from '../../../lib/notify'
@@ -18,6 +16,8 @@ import {
   type TotalBudgetFormValues,
 } from '../schemas/budgetSchema'
 import { formatAmount } from '../utils/formatMoney'
+import { toMoneyInput } from '../utils/moneyInput'
+import MoneyField from './MoneyField'
 
 type TotalBudgetModalProps = {
   // null = not set yet
@@ -47,13 +47,12 @@ export default function TotalBudgetModal({ totalBudget, onClose, onSaved }: Tota
     formState: { errors, isSubmitting },
   } = useForm<TotalBudgetFormInput, unknown, TotalBudgetFormValues>({
     resolver: zodResolver(totalBudgetSchema),
-    defaultValues: { totalBudget: totalBudget === null ? '' : formatAmount(totalBudget) },
+    defaultValues: { totalBudget: toMoneyInput(totalBudget) },
   })
+  const totalText = useWatch({ control, name: 'totalBudget' })
 
-  // Compared as a number, so "2500000" matches 2.5M too
-  const typed = totalBudgetSchema.safeParse({
-    totalBudget: useWatch({ control, name: 'totalBudget' }),
-  })
+  // Compared as a number, so "2500000.00" matches 2.5M too
+  const typed = totalBudgetSchema.safeParse({ totalBudget: totalText })
   const amount = typed.success ? typed.data.totalBudget : null
 
   // Save loses focus while it's disabled, so go back to the field
@@ -98,15 +97,15 @@ export default function TotalBudgetModal({ totalBudget, onClose, onSaved }: Tota
       >
         {formError && <FormAlert>{formError}</FormAlert>}
 
-        <FormField label="Total budget" hint="In LKR" error={errors.totalBudget?.message}>
-          <Input
-            data-autofocus
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="e.g. 2,500,000"
-            {...register('totalBudget')}
-          />
-        </FormField>
+        <MoneyField
+          data-autofocus
+          label="Total budget"
+          hint="In LKR"
+          placeholder="e.g. 2500000"
+          value={totalText}
+          error={errors.totalBudget?.message}
+          registration={register('totalBudget')}
+        />
 
         <div role="group" aria-labelledby={presetsId} className="flex flex-col gap-1.5">
           <p id={presetsId} className="text-body font-semibold text-fg">
@@ -123,7 +122,7 @@ export default function TotalBudgetModal({ totalBudget, onClose, onSaved }: Tota
                   // So "1.5M" isn't what's read out (LP)
                   aria-label={`LKR ${formatAmount(preset.amount)}`}
                   onClick={() => {
-                    setValue('totalBudget', formatAmount(preset.amount))
+                    setValue('totalBudget', toMoneyInput(preset.amount))
                     clearErrors('totalBudget')
                   }}
                 >

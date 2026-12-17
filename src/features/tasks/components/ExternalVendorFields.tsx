@@ -1,6 +1,7 @@
 import type { UseFormRegisterReturn } from 'react-hook-form'
 import FormField from '../../../components/form/FormField'
 import Input from '../../../components/form/Input'
+import MoneyField from './MoneyField'
 
 type Field = {
   registration: UseFormRegisterReturn
@@ -10,7 +11,7 @@ type Field = {
 type ExternalVendorFieldsProps = {
   name: Field
   contact: Field
-  price: Field
+  price: Field & { value: string }
 }
 
 // Outside vendor box: the same in the add form and the "Change status" dialog
@@ -24,14 +25,12 @@ export default function ExternalVendorFields({ name, contact, price }: ExternalV
         <FormField label="Contact (optional)" hint="Phone number or email" error={contact.error}>
           <Input autoComplete="off" {...contact.registration} />
         </FormField>
-        <FormField label="Vendor price (optional)" hint="In LKR" error={price.error}>
-          <Input
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="e.g. 25,000"
-            {...price.registration}
-          />
-        </FormField>
+        <MoneyField
+          label="Vendor price (optional)"
+          hint="In LKR"
+          placeholder="e.g. 25000"
+          {...price}
+        />
       </div>
     </div>
   )

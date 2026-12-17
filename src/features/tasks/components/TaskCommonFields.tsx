@@ -3,6 +3,7 @@ import FormField from '../../../components/form/FormField'
 import Input from '../../../components/form/Input'
 import Select from '../../../components/form/Select'
 import { useBudgetCategories } from '../hooks/useBudgetCategories'
+import MoneyField from './MoneyField'
 import OptionsLoadError from './OptionsLoadError'
 
 type Field = {
@@ -12,7 +13,7 @@ type Field = {
 
 type TaskCommonFieldsProps = {
   dueDate: Field
-  estimatedCost: Field
+  estimatedCost: Field & { value: string }
   budgetCategoryId: Field
 }
 
@@ -31,18 +32,12 @@ export default function TaskCommonFields({
         <FormField label="Due date (optional)" error={dueDate.error}>
           <Input type="date" {...dueDate.registration} />
         </FormField>
-        <FormField
+        <MoneyField
           label="Budget (optional)"
           hint="Your estimate in LKR"
-          error={estimatedCost.error}
-        >
-          <Input
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="e.g. 25,000"
-            {...estimatedCost.registration}
-          />
-        </FormField>
+          placeholder="e.g. 25000"
+          {...estimatedCost}
+        />
       </div>
 
       <div className="flex flex-col gap-2">

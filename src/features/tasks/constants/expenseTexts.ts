@@ -29,7 +29,7 @@ export const EXPENSE_TEXTS = {
   categoryPlaceholder: 'Choose a category',
   amountLabel: 'Amount',
   amountHint: 'In LKR',
-  amountPlaceholder: 'e.g. 12,500',
+  amountPlaceholder: 'e.g. 12500',
   dateLabel: 'Date paid (optional)',
   dateHint: "Leave it empty if you're not sure.",
   noteLabel: 'Note (optional)',

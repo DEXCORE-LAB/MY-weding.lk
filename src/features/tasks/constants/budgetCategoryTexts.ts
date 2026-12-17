@@ -22,7 +22,7 @@ export const BUDGET_CATEGORY_TEXTS = {
   nameLabel: 'Category name',
   plannedLabel: 'Planned amount',
   plannedHint: 'In LKR',
-  plannedPlaceholder: 'e.g. 250,000',
+  plannedPlaceholder: 'e.g. 250000',
   cancel: 'Cancel',
   save: 'Save',
   added: (name: string) => `"${name}" added`,

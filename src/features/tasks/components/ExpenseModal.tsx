@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Receipt } from 'lucide-react'
 import FormAlert from '../../../components/form/FormAlert'
@@ -24,8 +24,9 @@ import {
   type ExpenseFormValues,
 } from '../schemas/expenseSchema'
 import type { CategorySummary, Expense } from '../types/budget'
-import { formatAmount } from '../utils/formatMoney'
 import { rejectHalfTypedDate } from '../utils/halfTypedDate'
+import { toMoneyInput } from '../utils/moneyInput'
+import MoneyField from './MoneyField'
 
 // In form order, for the focus
 const FIELDS = ['title', 'budgetCategoryId', 'amount', 'paidOn', 'note'] as const
@@ -65,17 +66,19 @@ export default function ExpenseModal({
     setFocus,
     setValue,
     trigger,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ExpenseFormInput, unknown, ExpenseFormValues>({
     resolver,
     defaultValues: {
       title: expense?.title ?? '',
       budgetCategoryId: isListed ? String(initialCategoryId) : '',
-      amount: expense ? formatAmount(expense.amount) : '',
+      amount: toMoneyInput(expense?.amount ?? null),
       paidOn: expense?.paidOn ?? '',
       note: expense?.note ?? '',
     },
   })
+  const amountText = useWatch({ control, name: 'amount' })
 
   // Save loses focus while it's disabled, so go back to the first field
   useEffect(() => {
@@ -154,14 +157,14 @@ export default function ExpenseModal({
         </FormField>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <FormField label={TEXTS.amountLabel} hint={TEXTS.amountHint} error={errors.amount?.message}>
-            <Input
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder={TEXTS.amountPlaceholder}
-              {...register('amount')}
-            />
-          </FormField>
+          <MoneyField
+            label={TEXTS.amountLabel}
+            hint={TEXTS.amountHint}
+            placeholder={TEXTS.amountPlaceholder}
+            value={amountText}
+            error={errors.amount?.message}
+            registration={register('amount')}
+          />
           <FormField label={TEXTS.dateLabel} hint={TEXTS.dateHint} error={errors.paidOn?.message}>
             <Input
               type="date"

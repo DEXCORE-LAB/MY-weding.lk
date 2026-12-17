@@ -9,7 +9,7 @@ export function formatMoney(amount: number) {
   return amount < 0 ? `-${text}` : text
 }
 
-// For filling a money field: 2500000 -> "2,500,000", 2500000.5 -> "2,500,000.50"
+// Without "LKR" or ".00": 2500000 -> "2,500,000". For a money field use toMoneyInput
 export function formatAmount(amount: number) {
   return lkr.format(amount).replace(/\.00$/, '')
 }

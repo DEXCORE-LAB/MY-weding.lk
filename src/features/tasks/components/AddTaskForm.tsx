@@ -94,6 +94,8 @@ export default function AddTaskForm({ onClose }: AddTaskFormProps) {
 
   const selfTask = useWatch({ control, name: 'selfTask' })
   const addVendorManually = useWatch({ control, name: 'addVendorManually' })
+  const externalPrice = useWatch({ control, name: 'externalPrice' })
+  const estimatedCost = useWatch({ control, name: 'estimatedCost' })
 
   const showError = (error: unknown) => {
     if (applyFieldErrors(error, setError, TASK_REQUEST_FIELDS)) return
@@ -191,6 +193,7 @@ export default function AddTaskForm({ onClose }: AddTaskFormProps) {
                   price={{
                     registration: register('externalPrice'),
                     error: errors.externalPrice?.message,
+                    value: externalPrice,
                   }}
                 />
               )}
@@ -211,6 +214,7 @@ export default function AddTaskForm({ onClose }: AddTaskFormProps) {
           estimatedCost={{
             registration: register('estimatedCost'),
             error: errors.estimatedCost?.message,
+            value: estimatedCost,
           }}
           budgetCategoryId={{
             registration: register('budgetCategoryId'),
