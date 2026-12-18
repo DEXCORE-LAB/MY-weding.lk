@@ -7,7 +7,7 @@ import { comparePackages } from '../api/packagesApi'
 import { packageKeys } from './packageKeys'
 
 // The login couldn't be refreshed, so compare was never called
-export class SessionCheckError extends Error {
+class SessionCheckError extends Error {
   constructor() {
     super("Couldn't confirm your login.")
     this.name = 'SessionCheckError'

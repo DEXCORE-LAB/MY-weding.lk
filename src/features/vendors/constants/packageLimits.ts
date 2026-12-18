@@ -1,4 +1,4 @@
-// Free plan. Changes when the Pro plan arrives (6); the API doesn't send the limit yet
+// Free plan. Changes when the Pro plan arrives; the API doesn't send the limit yet
 export const PUBLIC_PACKAGE_LIMIT = 3
 
 // Edits per package per month (Sri Lanka time)

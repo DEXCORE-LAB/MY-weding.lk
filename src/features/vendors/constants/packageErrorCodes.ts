@@ -9,5 +9,3 @@ export const PACKAGE_ERROR_CODES = {
   // any /vendor/packages call, 403: vendor not approved (e.g. suspended) or has no profile
   VENDOR_NOT_APPROVED: 'VENDOR_NOT_APPROVED',
 } as const
-
-export type PackageErrorCode = (typeof PACKAGE_ERROR_CODES)[keyof typeof PACKAGE_ERROR_CODES]

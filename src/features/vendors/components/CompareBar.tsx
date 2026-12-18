@@ -5,9 +5,8 @@ import { ROUTES } from '../../../constants/routes'
 import { COMPARE_LIMIT } from '../constants/packageLimits'
 import { useCompareList } from '../hooks/useCompareList'
 
-// Put it last in the page content. Sticky, not fixed: it stays at the bottom of the
-// screen while scrolling, but takes its own space, so it never covers the last cards
-// or the footer
+// Last in the page content. Sticky, not fixed: it keeps its own space, so it never
+// covers the last cards or the footer
 export default function CompareBar() {
   const compareList = useCompareList()
   const count = compareList.ids.length
