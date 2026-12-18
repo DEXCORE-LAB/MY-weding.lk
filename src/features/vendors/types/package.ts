@@ -44,3 +44,14 @@ export type PackageListing = {
   privatePackage: boolean
   attributes: PackageAttribute[]
 }
+
+// Body of POST /vendor/packages. Public only: no coupleUserId field (SN's rule)
+export type PackageCreateRequest = {
+  name: string
+  description: string | null
+  price: number
+  advancePercent: number
+  visibility: 'PUBLIC'
+  // key -> value as text, e.g. { coverage_hours: '8', album_included: 'false' }
+  attributes: Record<string, string>
+}
