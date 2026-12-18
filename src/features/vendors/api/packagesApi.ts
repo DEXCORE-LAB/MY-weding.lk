@@ -1,5 +1,13 @@
 import { api } from '../../../lib/axios'
 import type { OwnPackage, PackageListing } from '../types/package'
+import type { VendorMe } from '../types/vendorMe'
+
+// Vendor: own business and category, for the package form.
+// 403 VENDOR_NOT_APPROVED when not approved; 403 without a code for other roles
+export async function getVendorMe(signal?: AbortSignal) {
+  const { data } = await api.get<VendorMe>('/vendor/me', { signal })
+  return data
+}
 
 // Vendor: own packages
 
