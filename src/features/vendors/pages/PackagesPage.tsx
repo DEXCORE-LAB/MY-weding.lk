@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { Package, ShieldAlert } from 'lucide-react'
+import { Package, Plus, ShieldAlert } from 'lucide-react'
 import FormAlert from '../../../components/form/FormAlert'
 import PageContainer from '../../../components/layout/PageContainer'
 import ButtonLink from '../../../components/ui/ButtonLink'
@@ -61,19 +61,27 @@ export default function PackagesPage() {
   } else {
     content = (
       <section aria-labelledby="own-packages-heading" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2
-            id="own-packages-heading"
-            ref={headingRef}
-            tabIndex={-1}
-            className="text-h3 text-fg outline-none"
-          >
-            Your packages
-          </h2>
-          <p className="text-body text-fg-secondary">
-            {used} of {PUBLIC_PACKAGE_LIMIT} packages used.
-            {used >= PUBLIC_PACKAGE_LIMIT && ' Delete one to add another.'}
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h2
+              id="own-packages-heading"
+              ref={headingRef}
+              tabIndex={-1}
+              className="text-h3 text-fg outline-none"
+            >
+              Your packages
+            </h2>
+            <p className="text-body text-fg-secondary">
+              {used} of {PUBLIC_PACKAGE_LIMIT} packages used.
+              {used >= PUBLIC_PACKAGE_LIMIT && ' Delete one to add another.'}
+            </p>
+          </div>
+          {/* At the limit the text above says what to do instead */}
+          {used < PUBLIC_PACKAGE_LIMIT && (
+            <ButtonLink to={ROUTES.VENDOR_PACKAGES_NEW} leftIcon={<Plus />}>
+              New package
+            </ButtonLink>
+          )}
         </div>
 
         {packages.isError && (

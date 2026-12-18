@@ -58,6 +58,7 @@ export const ROUTES = {
   VENDOR: '/vendor',
   VENDOR_BUSINESS_PROFILE: '/vendor/profile',
   VENDOR_PACKAGES: '/vendor/packages',
+  VENDOR_PACKAGES_NEW: '/vendor/packages/new',
   VENDOR_BOOKINGS: '/vendor/bookings',
   VENDOR_CALENDAR: '/vendor/calendar',
   VENDOR_MESSAGES: '/vendor/messages',

@@ -1,5 +1,5 @@
 import { api } from '../../../lib/axios'
-import type { OwnPackage, PackageListing } from '../types/package'
+import type { OwnPackage, PackageCreateRequest, PackageListing } from '../types/package'
 import type { VendorMe } from '../types/vendorMe'
 
 // Vendor: own business and category, for the package form.
@@ -14,6 +14,12 @@ export async function getVendorMe(signal?: AbortSignal) {
 // Every status, private ones too; deleted ones are left out
 export async function getOwnPackages(signal?: AbortSignal) {
   const { data } = await api.get<OwnPackage[]>('/vendor/packages', { signal })
+  return data
+}
+
+// 201 with the new package, always a DRAFT. 400 PACKAGE_LIMIT_REACHED at the limit
+export async function createPackage(body: PackageCreateRequest) {
+  const { data } = await api.post<OwnPackage>('/vendor/packages', body)
   return data
 }
 

@@ -54,6 +54,7 @@ import CoupleSupportPage from '../../features/support/pages/CoupleSupportPage'
 import VendorOverviewPage from '../../features/vendors/pages/VendorOverviewPage'
 import BusinessProfilePage from '../../features/vendors/pages/BusinessProfilePage'
 import PackagesPage from '../../features/vendors/pages/PackagesPage'
+import NewPackagePage from '../../features/vendors/pages/NewPackagePage'
 import VendorBookingsPage from '../../features/bookings/pages/VendorBookingsPage'
 import VendorCalendarPage from '../../features/bookings/pages/VendorCalendarPage'
 import VendorMessagesPage from '../../features/messaging/pages/VendorMessagesPage'
@@ -166,6 +167,7 @@ const appRoutes: RouteObject[] = [
           { index: true, element: <VendorOverviewPage /> },
           { path: ROUTES.VENDOR_BUSINESS_PROFILE, element: <BusinessProfilePage /> },
           { path: ROUTES.VENDOR_PACKAGES, element: <PackagesPage /> },
+          { path: ROUTES.VENDOR_PACKAGES_NEW, element: <NewPackagePage /> },
           { path: ROUTES.VENDOR_BOOKINGS, element: <VendorBookingsPage /> },
           { path: ROUTES.VENDOR_CALENDAR, element: <VendorCalendarPage /> },
           { path: ROUTES.VENDOR_MESSAGES, element: <VendorMessagesPage /> },
