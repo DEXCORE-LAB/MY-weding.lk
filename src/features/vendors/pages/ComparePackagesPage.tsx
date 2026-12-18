@@ -108,12 +108,6 @@ export default function ComparePackagesPage() {
           </p>
           {clearAllButton}
         </div>
-        {tooMany && (
-          <FormAlert variant="info">
-            You can compare up to {COMPARE_LIMIT} packages, so only the first {COMPARE_LIMIT}{' '}
-            are shown.
-          </FormAlert>
-        )}
         <CompareTable
           listings={compare.data}
           onRemove={remove}
@@ -132,6 +126,13 @@ export default function ComparePackagesPage() {
           See prices, advances and what&apos;s included side by side.
         </p>
       </header>
+      {/* Outside content so it shows in every state, not only with results */}
+      {tooMany && (
+        <FormAlert variant="info">
+          You can compare up to {COMPARE_LIMIT} packages, so only the first {COMPARE_LIMIT}{' '}
+          are shown.
+        </FormAlert>
+      )}
       {content}
     </PageContainer>
   )
