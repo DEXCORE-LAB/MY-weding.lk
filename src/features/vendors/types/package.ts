@@ -45,13 +45,18 @@ export type PackageListing = {
   attributes: PackageAttribute[]
 }
 
-// Body of POST /vendor/packages. Public only: no coupleUserId field (SN's rule)
-export type PackageCreateRequest = {
+// What the vendor fills in, for create and edit
+export type PackageFields = {
   name: string
   description: string | null
   price: number
   advancePercent: number
-  visibility: 'PUBLIC'
   // key -> value as text, e.g. { coverage_hours: '8', album_included: 'false' }
   attributes: Record<string, string>
 }
+
+// Body of POST /vendor/packages. Public only: no coupleUserId field (SN's rule)
+export type PackageCreateRequest = PackageFields & { visibility: 'PUBLIC' }
+
+// Body of PUT /vendor/packages/{id}. Visibility and couple stay as created, so never sent
+export type PackageUpdateRequest = PackageFields

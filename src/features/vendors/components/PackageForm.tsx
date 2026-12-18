@@ -1,8 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { useForm, useWatch, type Path } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
 import CharacterCount from '../../../components/form/CharacterCount'
 import FormAlert from '../../../components/form/FormAlert'
 import FormField from '../../../components/form/FormField'
@@ -12,34 +10,35 @@ import Textarea from '../../../components/form/Textarea'
 import Button from '../../../components/ui/Button'
 import ButtonLink from '../../../components/ui/ButtonLink'
 import { ROUTES } from '../../../constants/routes'
-import { notify } from '../../../lib/notify'
 import { applyFieldErrors } from '../../../utils/applyFieldErrors'
 import { formatPrice } from '../../../utils/formatPrice'
-import { getErrorCode } from '../../../utils/getErrorCode'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 // N's money field and rules, reused as LP asked (rule 5); no tasks file changes
 import MoneyField from '../../tasks/components/MoneyField'
 import { optionalMoney } from '../../tasks/schemas/formFields'
-import { PACKAGE_ERROR_CODES } from '../constants/packageErrorCodes'
-import { PUBLIC_PACKAGE_LIMIT } from '../constants/packageLimits'
-import { packageKeys } from '../hooks/packageKeys'
-import { useCreatePackage } from '../hooks/useCreatePackage'
 import {
   ADVANCE_MAX,
   ADVANCE_MIN,
   PACKAGE_DESCRIPTION_MAX,
   buildPackageSchema,
-  emptyPackageForm,
   type PackageFormInput,
 } from '../schemas/packageSchema'
-import type { PackageCreateRequest } from '../types/package'
+import type { PackageFields } from '../types/package'
 import type { CategoryAttribute } from '../types/vendor'
 import PackageAttributeFields from './PackageAttributeFields'
 
-type NewPackageFormProps = {
+type PackageFormProps = {
   // The vendor's category, from /categories matched by /vendor/me
   categoryName: string
   fields: readonly CategoryAttribute[]
+  // Read once, when the form first renders
+  defaultValues: PackageFormInput
+  submitLabel: string
+  // Throws on failure; the page shows its own success toast and moves on
+  onSave: (values: PackageFields) => Promise<unknown>
+  // The page's own error codes: a string goes in the alert, true = handled,
+  // false = let the form handle it (fieldErrors or the backend message)
+  onSaveError: (error: unknown) => string | boolean
 }
 
 const ADVANCE_OPTIONS = Array.from({ length: ADVANCE_MAX - ADVANCE_MIN + 1 }, (_, i) => {
@@ -47,10 +46,15 @@ const ADVANCE_OPTIONS = Array.from({ length: ADVANCE_MAX - ADVANCE_MIN + 1 }, (_
   return { value: percent, label: `${percent}%` }
 })
 
-export default function NewPackageForm({ categoryName, fields }: NewPackageFormProps) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
-  const createPackage = useCreatePackage()
+// The package form for both create and edit (SMW-110)
+export default function PackageForm({
+  categoryName,
+  fields,
+  defaultValues,
+  submitLabel,
+  onSave,
+  onSaveError,
+}: PackageFormProps) {
   const [formError, setFormError] = useState<string | null>(null)
   const descriptionCountId = useId()
 
@@ -75,10 +79,7 @@ export default function NewPackageForm({ categoryName, fields }: NewPackageFormP
     setFocus,
     getFieldState,
     formState: { errors, isSubmitting },
-  } = useForm<PackageFormInput, unknown, PackageCreateRequest>({
-    resolver,
-    defaultValues: emptyPackageForm(fields),
-  })
+  } = useForm<PackageFormInput, unknown, PackageFields>({ resolver, defaultValues })
 
   const priceText = useWatch({ control, name: 'price' })
   const advanceText = useWatch({ control, name: 'advancePercent' })
@@ -90,22 +91,16 @@ export default function NewPackageForm({ categoryName, fields }: NewPackageFormP
       ? `${formatPrice(Math.round((price * Number(advanceText)) / 100))} paid at booking`
       : `${ADVANCE_MIN}% to ${ADVANCE_MAX}% of the price, paid at booking`
 
-  const onSubmit = async (body: PackageCreateRequest) => {
+  const onSubmit = async (values: PackageFields) => {
     setFormError(null)
     try {
-      const saved = await createPackage.mutateAsync(body)
-      notify.success(`"${saved.name}" saved as a draft. Publish it when you're ready.`)
-      navigate(ROUTES.VENDOR_PACKAGES)
+      await onSave(values)
     } catch (error) {
-      const code = getErrorCode(error)
-      if (code === PACKAGE_ERROR_CODES.PACKAGE_LIMIT_REACHED) {
-        // Another tab used the last place; the page then shows the limit state
-        notify.error(
-          `You've used all ${PUBLIC_PACKAGE_LIMIT} packages. Delete one to add another.`,
-        )
-        void queryClient.invalidateQueries({ queryKey: packageKeys.own() })
-      } else if (code === PACKAGE_ERROR_CODES.VENDOR_NOT_APPROVED) {
-        setFormError("Your vendor account isn't approved right now, so you can't add packages.")
+      const handled = onSaveError(error)
+      if (typeof handled === 'string') {
+        setFormError(handled)
+      } else if (handled) {
+        // The page dealt with it
       } else if (applyFieldErrors(error, setError, fieldNames)) {
         // The server's order can differ from the form's
         const firstWrong = fieldNames.find((name) => getFieldState(name).error)
@@ -166,7 +161,7 @@ export default function NewPackageForm({ categoryName, fields }: NewPackageFormP
 
       <div className="flex flex-wrap gap-3">
         <Button type="submit" isLoading={isSubmitting}>
-          Save as draft
+          {submitLabel}
         </Button>
         <ButtonLink to={ROUTES.VENDOR_PACKAGES} variant="secondary">
           Cancel

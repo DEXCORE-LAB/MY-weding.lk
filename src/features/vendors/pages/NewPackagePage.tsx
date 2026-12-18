@@ -1,18 +1,24 @@
 import { ArrowLeft, CircleSlash, PackageX, ShieldAlert } from 'lucide-react'
-import { Link } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate } from 'react-router'
 import PageContainer from '../../../components/layout/PageContainer'
 import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
 import { ROUTES } from '../../../constants/routes'
+import { notify } from '../../../lib/notify'
 import { getErrorCode } from '../../../utils/getErrorCode'
-import NewPackageForm from '../components/NewPackageForm'
+import PackageForm from '../components/PackageForm'
 import { PACKAGE_ERROR_CODES } from '../constants/packageErrorCodes'
 import { PUBLIC_PACKAGE_LIMIT } from '../constants/packageLimits'
+import { packageKeys } from '../hooks/packageKeys'
 import { useCategories } from '../hooks/useCategories'
+import { useCreatePackage } from '../hooks/useCreatePackage'
 import { useOwnPackages } from '../hooks/useOwnPackages'
 import { useVendorMe } from '../hooks/useVendorMe'
+import { emptyPackageForm } from '../schemas/packageSchema'
+import type { PackageFields } from '../types/package'
 import { countUsedPackages } from '../utils/countUsedPackages'
 
 const backLinkClasses =
@@ -23,6 +29,9 @@ export default function NewPackagePage() {
   const me = useVendorMe()
   const categories = useCategories()
   const packages = useOwnPackages()
+  const createPackage = useCreatePackage()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   const notApproved = [me.error, packages.error].some(
     (error) => getErrorCode(error) === PACKAGE_ERROR_CODES.VENDOR_NOT_APPROVED,
@@ -35,6 +44,27 @@ export default function NewPackagePage() {
     if (me.isError) void me.refetch()
     if (categories.isError) void categories.refetch()
     if (packages.isError) void packages.refetch()
+  }
+
+  // Create is public only (SN's rule), so visibility is always PUBLIC
+  const save = async (values: PackageFields) => {
+    const saved = await createPackage.mutateAsync({ ...values, visibility: 'PUBLIC' })
+    notify.success(`"${saved.name}" saved as a draft. Publish it when you're ready.`)
+    navigate(ROUTES.VENDOR_PACKAGES)
+  }
+
+  const saveError = (error: unknown) => {
+    const code = getErrorCode(error)
+    if (code === PACKAGE_ERROR_CODES.PACKAGE_LIMIT_REACHED) {
+      // Another tab used the last place; the page then shows the limit state
+      notify.error(`You've used all ${PUBLIC_PACKAGE_LIMIT} packages. Delete one to add another.`)
+      void queryClient.invalidateQueries({ queryKey: packageKeys.own() })
+      return true
+    }
+    if (code === PACKAGE_ERROR_CODES.VENDOR_NOT_APPROVED) {
+      return "Your vendor account isn't approved right now, so you can't add packages."
+    }
+    return false
   }
 
   let content
@@ -78,7 +108,16 @@ export default function NewPackagePage() {
       />
     )
   } else {
-    content = <NewPackageForm categoryName={category.name} fields={category.attributes} />
+    content = (
+      <PackageForm
+        categoryName={category.name}
+        fields={category.attributes}
+        defaultValues={emptyPackageForm(category.attributes)}
+        submitLabel="Save as draft"
+        onSave={save}
+        onSaveError={saveError}
+      />
+    )
   }
 
   return (

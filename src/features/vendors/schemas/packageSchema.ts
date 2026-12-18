@@ -1,7 +1,7 @@
 import { z } from 'zod'
 // N's shared field rules, reused as LP asked (rule 5); no tasks file changes
 import { optionalText, positiveMoney, requiredText } from '../../tasks/schemas/formFields'
-import type { PackageCreateRequest } from '../types/package'
+import type { PackageFields } from '../types/package'
 import type { CategoryAttribute } from '../types/vendor'
 
 // Same limits as the backend PackageCreateRequest
@@ -68,26 +68,25 @@ const advanceOptions = new Set(
   Array.from({ length: ADVANCE_MAX - ADVANCE_MIN + 1 }, (_, i) => String(ADVANCE_MIN + i)),
 )
 
-// Built from the vendor's category fields (GET /categories, matched by /vendor/me's code)
+// Built from the vendor's category fields (GET /categories, matched by /vendor/me's code).
+// Gives the fields only; the create page adds visibility PUBLIC itself
 export function buildPackageSchema(
   fields: readonly CategoryAttribute[],
-): z.ZodType<PackageCreateRequest, PackageFormInput> {
-  return z
-    .object({
-      name: requiredText(PACKAGE_NAME_MAX, 'Enter a package name'),
-      description: optionalText(PACKAGE_DESCRIPTION_MAX),
-      // Whole rupees only (LP's rule 5)
-      price: positiveMoney('Enter the price').refine(
-        (value) => Number.isInteger(value),
-        'Use whole rupees, no cents',
-      ),
-      advancePercent: z
-        .string()
-        .refine((value) => advanceOptions.has(value), 'Choose the advance')
-        .transform(Number),
-      attributes: attributesSchema(fields),
-    })
-    .transform((values) => ({ ...values, visibility: 'PUBLIC' as const }))
+): z.ZodType<PackageFields, PackageFormInput> {
+  return z.object({
+    name: requiredText(PACKAGE_NAME_MAX, 'Enter a package name'),
+    description: optionalText(PACKAGE_DESCRIPTION_MAX),
+    // Whole rupees only (LP's rule 5)
+    price: positiveMoney('Enter the price').refine(
+      (value) => Number.isInteger(value),
+      'Use whole rupees, no cents',
+    ),
+    advancePercent: z
+      .string()
+      .refine((value) => advanceOptions.has(value), 'Choose the advance')
+      .transform(Number),
+    attributes: attributesSchema(fields),
+  })
 }
 
 // Empty form: checkboxes start unticked, everything else empty
