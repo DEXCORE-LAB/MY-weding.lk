@@ -1,4 +1,6 @@
-import { Lock, UserRound, type LucideIcon } from 'lucide-react'
+import { Lock, Pencil, UserRound, type LucideIcon } from 'lucide-react'
+import ButtonLink from '../../../components/ui/ButtonLink'
+import { ROUTES } from '../../../constants/routes'
 import { MONTHLY_EDIT_LIMIT } from '../constants/packageLimits'
 import type { OwnPackage } from '../types/package'
 import PackageActions from './PackageActions'
@@ -27,7 +29,10 @@ type OwnPackageCardProps = {
 
 // The public card plus what only the vendor sees
 export default function OwnPackageCard({ ownPackage, onListChange }: OwnPackageCardProps) {
-  const { status, visibility, locked, editsLeftThisMonth } = ownPackage
+  const { id, name, status, visibility, locked, editsLeftThisMonth } = ownPackage
+  // LP: no editing of private packages here until Sprint 3. Locked = confirmed booking.
+  // At 0 edits left the line above the buttons already says "No edits left this month"
+  const canEdit = visibility === 'PUBLIC' && !locked && editsLeftThisMonth !== 0
 
   return (
     <PackageCard
@@ -45,7 +50,22 @@ export default function OwnPackageCard({ ownPackage, onListChange }: OwnPackageC
           {editsLeftThisMonth !== null && (
             <p className="text-small text-fg-secondary">{editsText(editsLeftThisMonth)}</p>
           )}
-          <PackageActions ownPackage={ownPackage} onListChange={onListChange} />
+          <PackageActions
+            ownPackage={ownPackage}
+            onListChange={onListChange}
+            editLink={
+              canEdit && (
+                <ButtonLink
+                  to={ROUTES.vendorPackageEdit(id)}
+                  variant="outline"
+                  leftIcon={<Pencil />}
+                >
+                  Edit
+                  <span className="sr-only"> &quot;{name}&quot;</span>
+                </ButtonLink>
+              )
+            }
+          />
         </div>
       }
     />

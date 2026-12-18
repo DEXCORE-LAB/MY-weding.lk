@@ -59,6 +59,7 @@ export const ROUTES = {
   VENDOR_BUSINESS_PROFILE: '/vendor/profile',
   VENDOR_PACKAGES: '/vendor/packages',
   VENDOR_PACKAGES_NEW: '/vendor/packages/new',
+  VENDOR_PACKAGE_EDIT: '/vendor/packages/:id/edit',
   VENDOR_BOOKINGS: '/vendor/bookings',
   VENDOR_CALENDAR: '/vendor/calendar',
   VENDOR_MESSAGES: '/vendor/messages',
@@ -93,6 +94,8 @@ export const ROUTES = {
   coupleForumThread: (id: string | number) => `/couple/forum/${encodeURIComponent(id)}`,
   coupleGalleryPost: (postId: string | number) =>
     `/couple/gallery/${encodeURIComponent(postId)}`,
+  vendorPackageEdit: (id: string | number) =>
+    `/vendor/packages/${encodeURIComponent(id)}/edit`,
   adminVendorApproval: (id: string | number) =>
     `/admin/vendor-approvals/${encodeURIComponent(id)}`,
 

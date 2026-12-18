@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Eye, EyeOff, Trash2 } from 'lucide-react'
 import Button from '../../../components/ui/Button'
 import ConfirmModal from '../../../components/ui/ConfirmModal'
@@ -10,6 +10,8 @@ import type { OwnPackage } from '../types/package'
 type PackageActionsProps = {
   ownPackage: OwnPackage
   onListChange: () => void
+  // Optional link shown first in the row (the card's Edit link)
+  editLink?: ReactNode
 }
 
 function unpublishMessage({ name, visibility }: OwnPackage) {
@@ -24,7 +26,11 @@ function deleteMessage({ name, visibility }: OwnPackage) {
 }
 
 // Buttons on one of the vendor's package cards
-export default function PackageActions({ ownPackage, onListChange }: PackageActionsProps) {
+export default function PackageActions({
+  ownPackage,
+  onListChange,
+  editLink,
+}: PackageActionsProps) {
   const { publish, unpublish, remove, busy } = usePackageActions(ownPackage, { onListChange })
   const [confirming, setConfirming] = useState<'unpublish' | 'delete' | null>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -59,6 +65,7 @@ export default function PackageActions({ ownPackage, onListChange }: PackageActi
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
+        {editLink}
         {/* One button for both, so the focus stays on it when the label changes */}
         <Button
           ref={toggleRef}
