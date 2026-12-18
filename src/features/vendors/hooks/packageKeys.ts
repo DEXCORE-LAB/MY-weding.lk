@@ -5,6 +5,8 @@ export const packageKeys = {
   all,
   // The logged-in vendor's packages
   own: () => [...all, 'own'] as const,
+  // One own package, under own() so reloading the list reloads it too
+  ownOne: (id: number) => [...packageKeys.own(), id] as const,
   // Private packages made for the logged-in couple
   couple: () => [...all, 'couple'] as const,
   compares: () => [...all, 'compare'] as const,

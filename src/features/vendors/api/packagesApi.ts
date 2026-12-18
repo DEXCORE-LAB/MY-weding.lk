@@ -1,5 +1,10 @@
 import { api } from '../../../lib/axios'
-import type { OwnPackage, PackageCreateRequest, PackageListing } from '../types/package'
+import type {
+  OwnPackage,
+  PackageCreateRequest,
+  PackageListing,
+  PackageUpdateRequest,
+} from '../types/package'
 import type { VendorMe } from '../types/vendorMe'
 
 // Vendor: own business and category, for the package form.
@@ -31,6 +36,19 @@ export async function publishPackage(id: number) {
 // A draft stays a draft
 export async function unpublishPackage(id: number) {
   const { data } = await api.post<OwnPackage>(`/vendor/packages/${id}/unpublish`)
+  return data
+}
+
+// One own package; 404 for another vendor's or a deleted one
+export async function getOwnPackage(id: number, signal?: AbortSignal) {
+  const { data } = await api.get<OwnPackage>(`/vendor/packages/${id}`, { signal })
+  return data
+}
+
+// Replaces the fields and every attribute (one left out is removed). 400 PACKAGE_LOCKED or
+// PACKAGE_EDIT_LIMIT_REACHED; visibility and couple stay as created, so they're never sent
+export async function updatePackage(id: number, body: PackageUpdateRequest) {
+  const { data } = await api.put<OwnPackage>(`/vendor/packages/${id}`, body)
   return data
 }
 
