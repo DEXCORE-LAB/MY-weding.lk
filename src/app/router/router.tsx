@@ -41,6 +41,7 @@ import CoupleOverviewPage from '../../features/tasks/pages/CoupleOverviewPage'
 import TasksPage from '../../features/tasks/pages/TasksPage'
 import TaskDetailsPage from '../../features/tasks/pages/TaskDetailsPage'
 import BudgetPage from '../../features/tasks/pages/BudgetPage'
+import CouplePackagesPage from '../../features/vendors/pages/CouplePackagesPage'
 import GuestManagementPage from '../../features/guests/pages/GuestManagementPage'
 import InvitationsPage from '../../features/invitations/pages/InvitationsPage'
 import RsvpManagementPage from '../../features/invitations/pages/RsvpManagementPage'
@@ -138,6 +139,7 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.COUPLE_BUDGET, element: <BudgetPage /> },
           { path: ROUTES.COUPLE_VENDORS, element: <VendorDirectoryPage /> },
           { path: ROUTES.COUPLE_VENDOR_DETAIL, element: <VendorProfilePage /> },
+          { path: ROUTES.COUPLE_PACKAGES, element: <CouplePackagesPage /> },
           { path: ROUTES.COUPLE_GUESTS, element: <GuestManagementPage /> },
           { path: ROUTES.COUPLE_INVITATIONS, element: <InvitationsPage /> },
           { path: ROUTES.COUPLE_RSVP, element: <RsvpManagementPage /> },

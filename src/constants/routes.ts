@@ -40,6 +40,7 @@ export const ROUTES = {
   COUPLE_BUDGET: '/couple/budget',
   COUPLE_VENDORS: '/couple/vendors',
   COUPLE_VENDOR_DETAIL: '/couple/vendors/:id',
+  COUPLE_PACKAGES: '/couple/packages',
   COUPLE_GUESTS: '/couple/guests',
   COUPLE_INVITATIONS: '/couple/invitations',
   COUPLE_RSVP: '/couple/rsvp',

@@ -3,11 +3,11 @@ import Skeleton from '../../../components/ui/Skeleton'
 import { PUBLIC_PACKAGE_LIMIT } from '../constants/packageLimits'
 import { packageGridClasses } from './packageGridClasses'
 
-// Same shape as the vendor's package cards, for the first load
-export default function OwnPackagesSkeleton() {
+// Same shape as the package cards, for the first load
+export default function OwnPackagesSkeleton({ label = 'Loading your packages' }: { label?: string }) {
   return (
     <div>
-      <Loader label="Loading your packages" className="sr-only" />
+      <Loader label={label} className="sr-only" />
       <ul className={packageGridClasses} aria-hidden="true">
         {Array.from({ length: PUBLIC_PACKAGE_LIMIT }, (_, i) => (
           <li
