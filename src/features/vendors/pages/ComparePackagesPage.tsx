@@ -1,5 +1,5 @@
-import { Scale, X } from 'lucide-react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { LogIn, Scale, X } from 'lucide-react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import FormAlert from '../../../components/form/FormAlert'
 import PageContainer from '../../../components/layout/PageContainer'
 import Button from '../../../components/ui/Button'
@@ -13,7 +13,7 @@ import CompareSkeleton from '../components/CompareSkeleton'
 import CompareTable from '../components/CompareTable'
 import { COMPARE_LIMIT } from '../constants/packageLimits'
 import { useCategories } from '../hooks/useCategories'
-import { SessionCheckError, useComparePackages } from '../hooks/useComparePackages'
+import { useComparePackages } from '../hooks/useComparePackages'
 import { parseCompareIds } from '../utils/parseCompareIds'
 
 // /vendors/compare?ids=6,8 (SMW-110). One route for everyone, so links follow the role
@@ -23,7 +23,8 @@ export default function ComparePackagesPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const categories = useCategories()
-  const compare = useComparePackages(ids)
+  const { query: compare, loginLost } = useComparePackages(ids)
+  const location = useLocation()
 
   const isCouple = user?.role === 'COUPLE'
   const vendorsLink = isCouple ? ROUTES.COUPLE_VENDORS : ROUTES.VENDORS
@@ -51,17 +52,22 @@ export default function ComparePackagesPage() {
         actionSlot={<ButtonLink to={vendorsLink}>Browse vendors</ButtonLink>}
       />
     )
-  } else if (compare.isPending) {
-    content = <CompareSkeleton />
-  } else if (compare.error instanceof SessionCheckError) {
+  } else if (loginLost) {
+    // The user was just logged out; no guest results until a reload (SN's rule)
     content = (
-      <ErrorState
+      <EmptyState
+        icon={LogIn}
         title="Couldn't confirm your login"
-        message="We check your login first so your private packages are included. Please try again."
-        onRetry={compare.refetch}
-        isRetrying={compare.isFetching}
+        description="Log in again to compare these packages, including any made just for you."
+        actionSlot={
+          <ButtonLink to={ROUTES.loginWithRedirect(location.pathname + location.search)}>
+            Log in
+          </ButtonLink>
+        }
       />
     )
+  } else if (compare.isPending) {
+    content = <CompareSkeleton />
   } else if (getErrorStatus(compare.error) === 404) {
     // The backend doesn't say which one, so let the visitor remove ids
     content = (

@@ -59,6 +59,14 @@ export function setSessionExpiredHandler(handler: (() => void) | null) {
 // The last failed refresh we reported, so 5 queued requests show one "expired" message
 let reportedRefresh: Promise<string> | null = null
 
+// Logs the user out once per failed refresh, however many callers waited on it
+function reportExpired(refreshing: Promise<string>) {
+  if (reportedRefresh !== refreshing) {
+    reportedRefresh = refreshing
+    sessionExpiredHandler?.()
+  }
+}
+
 // 401 = access token expired: refresh once, then retry the request with the new token
 api.interceptors.response.use(undefined, async (error: unknown) => {
   if (!axios.isAxiosError(error) || error.response?.status !== 401 || !error.config) throw error
@@ -78,14 +86,23 @@ api.interceptors.response.use(undefined, async (error: unknown) => {
   try {
     await refreshing
   } catch {
-    if (reportedRefresh !== refreshing) {
-      reportedRefresh = refreshing
-      sessionExpiredHandler?.()
-    }
+    reportExpired(refreshing)
     throw error
   }
   return api(config)
 })
+
+// For code that refreshes on its own (e.g. before compare): a failed refresh logs out
+// the same way as one started by a 401. Shares the running refresh, if there is one
+export async function refreshSessionOrExpire() {
+  const refreshing = refreshSession()
+  try {
+    return await refreshing
+  } catch (error) {
+    reportExpired(refreshing)
+    throw error
+  }
+}
 
 let refreshPromise: Promise<string> | null = null
 
