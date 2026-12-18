@@ -16,6 +16,8 @@ export const ROUTES = {
   TERMS: '/terms',
   VENDORS: '/vendors',
   VENDOR_DETAIL: '/vendors/:id',
+  // One route for everyone; ranks above /vendors/:id
+  VENDORS_COMPARE: '/vendors/compare',
   GALLERY: '/gallery',
   GALLERY_POST: '/gallery/:postId',
   FORUM: '/forum',
@@ -79,6 +81,9 @@ export const ROUTES = {
 
   // Build URLs for param routes
   vendorDetail: (id: string | number) => `/vendors/${encodeURIComponent(id)}`,
+  // Ids are numbers, so the commas can stay unencoded
+  vendorsCompare: (ids: readonly number[]) =>
+    ids.length > 0 ? `/vendors/compare?ids=${ids.join(',')}` : '/vendors/compare',
   galleryPost: (postId: string | number) => `/gallery/${encodeURIComponent(postId)}`,
   forumThread: (id: string | number) => `/forum/${encodeURIComponent(id)}`,
   rsvp: (token: string) => `/rsvp/${encodeURIComponent(token)}`,

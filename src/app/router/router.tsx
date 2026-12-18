@@ -19,6 +19,7 @@ import TermsPage from '../../features/public/pages/TermsPage'
 import NotFoundPage from '../../features/public/pages/NotFoundPage'
 import VendorDirectoryPage from '../../features/vendors/pages/VendorDirectoryPage'
 import VendorProfilePage from '../../features/vendors/pages/VendorProfilePage'
+import ComparePackagesPage from '../../features/vendors/pages/ComparePackagesPage'
 import GalleryPage from '../../features/gallery/pages/GalleryPage'
 import GalleryPostPage from '../../features/gallery/pages/GalleryPostPage'
 import ForumPage from '../../features/forum/pages/ForumPage'
@@ -92,6 +93,7 @@ const appRoutes: RouteObject[] = [
       { path: ROUTES.TERMS, element: <TermsPage /> },
       { path: ROUTES.VENDORS, element: <VendorDirectoryPage /> },
       { path: ROUTES.VENDOR_DETAIL, element: <VendorProfilePage /> },
+      { path: ROUTES.VENDORS_COMPARE, element: <ComparePackagesPage /> },
       { path: ROUTES.GALLERY, element: <GalleryPage /> },
       { path: ROUTES.GALLERY_POST, element: <GalleryPostPage /> },
       { path: ROUTES.FORUM, element: <ForumPage /> },
