@@ -9,6 +9,8 @@ import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
 import { cn } from '../../../utils/cn'
 import { formatPrice } from '../../../utils/formatPrice'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
+import AddToCompareButton from '../components/AddToCompareButton'
+import CompareBar from '../components/CompareBar'
 import PackageCard from '../components/PackageCard'
 import PortfolioSection from '../components/PortfolioSection'
 import VendorContactList from '../components/VendorContactList'
@@ -72,7 +74,16 @@ function VendorProfile({ vendor }: { vendor: VendorDetail }) {
               <ul className="grid gap-4 sm:grid-cols-2">
                 {vendor.packages.map((vendorPackage) => (
                   <li key={vendorPackage.id}>
-                    <PackageCard vendorPackage={vendorPackage} />
+                    <PackageCard
+                      vendorPackage={vendorPackage}
+                      footer={
+                        <AddToCompareButton
+                          packageId={vendorPackage.id}
+                          packageName={vendorPackage.name}
+                          categoryCode={category.code}
+                        />
+                      }
+                    />
                   </li>
                 ))}
               </ul>
@@ -155,6 +166,7 @@ export default function VendorProfilePage() {
         Back to vendors
       </Link>
       {content}
+      <CompareBar />
     </PageContainer>
   )
 }

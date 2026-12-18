@@ -6,6 +6,8 @@ import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { ROUTES } from '../../../constants/routes'
+import AddToCompareButton from '../components/AddToCompareButton'
+import CompareBar from '../components/CompareBar'
 import OwnPackagesSkeleton from '../components/OwnPackagesSkeleton'
 import PackageCard from '../components/PackageCard'
 import { packageGridClasses } from '../components/packageGridClasses'
@@ -65,10 +67,20 @@ export default function CouplePackagesPage() {
                     </p>
                   }
                   footer={
-                    <Link to={ROUTES.coupleVendorDetail(listing.vendorId)} className={linkClasses}>
-                      View vendor
-                      <span className="sr-only"> {listing.vendorBusinessName}</span>
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <AddToCompareButton
+                        packageId={listing.id}
+                        packageName={listing.name}
+                        categoryCode={listing.categoryCode}
+                      />
+                      <Link
+                        to={ROUTES.coupleVendorDetail(listing.vendorId)}
+                        className={linkClasses}
+                      >
+                        View vendor
+                        <span className="sr-only"> {listing.vendorBusinessName}</span>
+                      </Link>
+                    </div>
                   }
                 />
               </li>
@@ -88,6 +100,7 @@ export default function CouplePackagesPage() {
         </p>
       </header>
       {content}
+      <CompareBar />
     </PageContainer>
   )
 }

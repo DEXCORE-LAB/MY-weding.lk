@@ -13,6 +13,7 @@ import CompareSkeleton from '../components/CompareSkeleton'
 import CompareTable from '../components/CompareTable'
 import { COMPARE_LIMIT } from '../constants/packageLimits'
 import { useCategories } from '../hooks/useCategories'
+import { useCompareList } from '../hooks/useCompareList'
 import { useComparePackages } from '../hooks/useComparePackages'
 import { parseCompareIds } from '../utils/parseCompareIds'
 
@@ -25,6 +26,7 @@ export default function ComparePackagesPage() {
   const categories = useCategories()
   const { query: compare, loginLost } = useComparePackages(ids)
   const location = useLocation()
+  const compareList = useCompareList()
 
   const isCouple = user?.role === 'COUPLE'
   const vendorsLink = isCouple ? ROUTES.COUPLE_VENDORS : ROUTES.VENDORS
@@ -33,8 +35,15 @@ export default function ComparePackagesPage() {
   const categoryName = (code: string) => categories.data?.find((c) => c.code === code)?.name
 
   const showIds = (next: number[]) => navigate(ROUTES.vendorsCompare(next))
-  const remove = (id: number) => showIds(ids.filter((other) => other !== id))
-  const clearAll = () => showIds([])
+  // Keep the saved "Add to compare" list in step; ids not in it are left alone
+  const remove = (id: number) => {
+    compareList.removeIds([id])
+    showIds(ids.filter((other) => other !== id))
+  }
+  const clearAll = () => {
+    compareList.removeIds(ids)
+    showIds([])
+  }
 
   const clearAllButton = (
     <Button variant="outline" leftIcon={<X />} onClick={clearAll}>
