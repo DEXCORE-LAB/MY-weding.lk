@@ -1,6 +1,7 @@
 import { Lock, UserRound, type LucideIcon } from 'lucide-react'
 import { MONTHLY_EDIT_LIMIT } from '../constants/packageLimits'
 import type { OwnPackage } from '../types/package'
+import PackageActions from './PackageActions'
 import PackageCard from './PackageCard'
 import PackageStatusBadge from './PackageStatusBadge'
 
@@ -19,8 +20,13 @@ function editsText(left: number) {
     : 'No edits left this month'
 }
 
+type OwnPackageCardProps = {
+  ownPackage: OwnPackage
+  onListChange: () => void
+}
+
 // The public card plus what only the vendor sees
-export default function OwnPackageCard({ ownPackage }: { ownPackage: OwnPackage }) {
+export default function OwnPackageCard({ ownPackage, onListChange }: OwnPackageCardProps) {
   const { status, visibility, locked, editsLeftThisMonth } = ownPackage
 
   return (
@@ -34,10 +40,13 @@ export default function OwnPackageCard({ ownPackage }: { ownPackage: OwnPackage 
         </>
       }
       footer={
-        // Null = edits don't count for this package
-        editsLeftThisMonth !== null && (
-          <p className="text-small text-fg-secondary">{editsText(editsLeftThisMonth)}</p>
-        )
+        <div className="flex flex-col gap-3 border-t border-line-subtle pt-4">
+          {/* Null = edits don't count for this package */}
+          {editsLeftThisMonth !== null && (
+            <p className="text-small text-fg-secondary">{editsText(editsLeftThisMonth)}</p>
+          )}
+          <PackageActions ownPackage={ownPackage} onListChange={onListChange} />
+        </div>
       }
     />
   )

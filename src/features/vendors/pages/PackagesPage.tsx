@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef } from 'react'
 import { Package, ShieldAlert } from 'lucide-react'
 import FormAlert from '../../../components/form/FormAlert'
 import PageContainer from '../../../components/layout/PageContainer'
@@ -20,6 +21,20 @@ export default function PackagesPage() {
   const { data } = packages
   const notApproved = getErrorCode(packages.error) === PACKAGE_ERROR_CODES.VENDOR_NOT_APPROVED
   const used = data ? countUsedPackages(data) : 0
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  // Set when a card or its Delete button is about to go; focus the heading once it has
+  const focusAfterUpdate = useRef(false)
+
+  const onListChange = useCallback(() => {
+    focusAfterUpdate.current = true
+  }, [])
+
+  // An effect runs after the dialog gives the focus back, so the heading wins
+  useEffect(() => {
+    if (!focusAfterUpdate.current) return
+    focusAfterUpdate.current = false
+    headingRef.current?.focus({ preventScroll: true })
+  }, [data])
 
   let content
   // First: it also wins over an older list still in the cache
@@ -47,7 +62,12 @@ export default function PackagesPage() {
     content = (
       <section aria-labelledby="own-packages-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <h2 id="own-packages-heading" className="text-h3 text-fg">
+          <h2
+            id="own-packages-heading"
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-h3 text-fg outline-none"
+          >
             Your packages
           </h2>
           <p className="text-body text-fg-secondary">
@@ -71,7 +91,7 @@ export default function PackagesPage() {
           <ul className={packageGridClasses}>
             {data.map((ownPackage) => (
               <li key={ownPackage.id}>
-                <OwnPackageCard ownPackage={ownPackage} />
+                <OwnPackageCard ownPackage={ownPackage} onListChange={onListChange} />
               </li>
             ))}
           </ul>
