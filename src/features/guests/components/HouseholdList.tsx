@@ -13,8 +13,13 @@ import HouseholdListSkeleton from './HouseholdListSkeleton'
 import HouseholdModal from './HouseholdModal'
 import ListUpdateError from './ListUpdateError'
 
+type HouseholdListProps = {
+  // Filters the guest list to this household
+  onShowGuests: (householdId: number) => void
+}
+
 // All households, sorted by name (not paged)
-export default function HouseholdList() {
+export default function HouseholdList({ onShowGuests }: HouseholdListProps) {
   const headingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const households = useHouseholds()
@@ -79,6 +84,7 @@ export default function HouseholdList() {
               setEditing(household)
             }}
             onDelete={() => setDeleting(household)}
+            onShowGuests={() => onShowGuests(household.id)}
           />
         ))}
       </ul>

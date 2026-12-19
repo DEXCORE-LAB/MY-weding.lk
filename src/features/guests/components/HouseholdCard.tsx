@@ -1,5 +1,6 @@
-import { Mail, Pencil, Phone, Trash2 } from 'lucide-react'
+import { Mail, Pencil, Phone, Trash2, Users } from 'lucide-react'
 import Button from '../../../components/ui/Button'
+import { GUEST_TEXTS } from '../constants/guestTexts'
 import { HOUSEHOLD_TEXTS as TEXTS } from '../constants/householdTexts'
 import { SIDE_LABELS } from '../constants/guestOptions'
 import type { Household } from '../types/guest'
@@ -9,10 +10,16 @@ type HouseholdCardProps = {
   // Gets the pencil button, for the focus afterwards
   onEdit: (button: HTMLButtonElement) => void
   onDelete: () => void
+  onShowGuests: () => void
 }
 
 // The RSVP link button comes in step 6
-export default function HouseholdCard({ household, onEdit, onDelete }: HouseholdCardProps) {
+export default function HouseholdCard({
+  household,
+  onEdit,
+  onDelete,
+  onShowGuests,
+}: HouseholdCardProps) {
   const { name, side, guestCount, contactEmail, contactPhone, notes } = household
   const hasDetails = contactEmail || contactPhone || notes
 
@@ -69,6 +76,20 @@ export default function HouseholdCard({ household, onEdit, onDelete }: Household
             </div>
           )}
         </dl>
+      )}
+
+      {/* At the bottom, so the buttons line up across a row of cards */}
+      {guestCount > 0 && (
+        <div className="mt-auto flex flex-wrap gap-2 pt-1">
+          <Button
+            variant="outline"
+            leftIcon={<Users />}
+            aria-label={GUEST_TEXTS.showGuestsOf(name)}
+            onClick={onShowGuests}
+          >
+            {GUEST_TEXTS.showGuests}
+          </Button>
+        </div>
       )}
     </li>
   )

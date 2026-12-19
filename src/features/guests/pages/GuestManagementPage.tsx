@@ -1,12 +1,23 @@
+import { useRef } from 'react'
 import PageContainer from '../../../components/layout/PageContainer'
+import GuestList from '../components/GuestList'
 import GuestStatCards from '../components/GuestStatCards'
 import HouseholdList from '../components/HouseholdList'
+import { useGuestFilters } from '../hooks/useGuestFilters'
 import { useGuestSummary } from '../hooks/useGuestSummary'
 
-// /couple/guests (SMW-114). Summary and households load separately,
-// so one failing doesn't break the other
+// /couple/guests (SMW-114). Summary, households and guests load separately,
+// so one failing doesn't break the others
 export default function GuestManagementPage() {
   const summary = useGuestSummary()
+  const { setHousehold } = useGuestFilters()
+  const guestHeadingRef = useRef<HTMLHeadingElement>(null)
+
+  const showGuestsOf = (householdId: number) => {
+    setHousehold(householdId)
+    guestHeadingRef.current?.focus({ preventScroll: true })
+    guestHeadingRef.current?.scrollIntoView({ block: 'start' })
+  }
 
   return (
     <PageContainer className="flex flex-col gap-8 py-10">
@@ -26,7 +37,9 @@ export default function GuestManagementPage() {
         refetch={summary.refetch}
       />
 
-      <HouseholdList />
+      <HouseholdList onShowGuests={showGuestsOf} />
+
+      <GuestList headingRef={guestHeadingRef} />
     </PageContainer>
   )
 }
