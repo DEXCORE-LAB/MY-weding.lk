@@ -1,5 +1,6 @@
-// Every text in the guest list page's guests section
+// Texts for the guest list page's numbers and guests section
 export const GUEST_TEXTS = {
+  summaryError: "Couldn't load your guest numbers.",
   heading: 'Guests',
   intro: 'Everyone you invite, with their reply.',
   searchLabel: 'Search guests',

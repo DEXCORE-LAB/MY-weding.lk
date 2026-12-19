@@ -11,6 +11,7 @@ import { useGuestSummary } from '../hooks/useGuestSummary'
 export default function GuestManagementPage() {
   const summary = useGuestSummary()
   const { setHousehold } = useGuestFilters()
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const guestHeadingRef = useRef<HTMLHeadingElement>(null)
 
   const showGuestsOf = (householdId: number) => {
@@ -24,7 +25,9 @@ export default function GuestManagementPage() {
       <title>Guest list – Start My Wedding</title>
 
       <header className="flex flex-col gap-1">
-        <h1 className="text-h2 text-fg">Guest list</h1>
+        <h1 ref={titleRef} tabIndex={-1} className="text-h2 text-fg outline-none">
+          Guest list
+        </h1>
         <p className="text-body text-fg-secondary">
           Your households, their guests and who's coming, in one place.
         </p>
@@ -33,8 +36,10 @@ export default function GuestManagementPage() {
       <GuestStatCards
         data={summary.data}
         isError={summary.isError}
+        failures={summary.errorUpdateCount}
         isFetching={summary.isFetching}
         refetch={summary.refetch}
+        nextFocusRef={titleRef}
       />
 
       <HouseholdList onShowGuests={showGuestsOf} />
