@@ -26,4 +26,42 @@ export const GUEST_TEXTS = {
   householdGone: 'That household no longer exists, so all guests are shown.',
   showGuests: 'Show guests',
   showGuestsOf: (household: string) => `Show guests of "${household}"`,
+
+  // Add
+  add: 'Add guest',
+  noHouseholds: 'Add a household first. Every guest belongs to one.',
+  addTitle: 'Add a guest',
+  formIntro: 'One person on your guest list.',
+  nameLabel: 'Full name',
+  namePlaceholder: 'e.g. Nimal Perera',
+  householdPlaceholder: 'Choose a household',
+  sideHint: "Filled in from the household. Change it if this guest is on the other side.",
+  sidePlaceholder: 'Choose a side',
+  phoneLabel: 'Phone (optional)',
+  phoneHint: 'e.g. +94771234567',
+  emailLabel: 'Email (optional)',
+  replyLabel: 'Reply',
+  replyHint: "Guests can also answer through their household's RSVP link.",
+  tableLabel: 'Table (optional)',
+  tableHint: 'e.g. Table 7. Only for guests who are attending.',
+  added: (name: string) => `"${name}" added`,
+  householdGoneField: 'This household no longer exists. Choose another one.',
+  tableNeedsAccepted: 'Only guests who are attending can get a table.',
+
+  // Edit
+  edit: (name: string) => `Edit "${name}"`,
+  editTitle: 'Edit guest',
+  save: 'Save changes',
+  saved: (name: string) => `"${name}" saved`,
+
+  // Delete
+  delete: (name: string) => `Delete "${name}"`,
+  deleteTitle: 'Delete this guest?',
+  // With the household: two guests can have the same name
+  deleteMessage: (name: string, household: string) =>
+    `"${name}" (${household}) will be removed from your guest list. This can't be undone.`,
+  cancel: 'Cancel',
+  confirmDelete: 'Delete',
+  deleted: (name: string) => `"${name}" deleted`,
+  gone: 'This guest no longer exists.',
 } as const
