@@ -9,6 +9,8 @@ export const vendorKeys = {
   details: () => [...vendorKeys.all, 'detail'] as const,
   detail: (id: number) => [...vendorKeys.details(), id] as const,
   portfolio: (id: number) => [...vendorKeys.detail(id), 'portfolio'] as const,
+  // The logged-in vendor's own business; per user, so a new login never reuses it
+  me: (userId: number | null) => [...vendorKeys.all, 'me', { userId }] as const,
 }
 
 export const categoryKeys = {

@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
-import { SearchX, Store } from 'lucide-react'
+import { Gift, SearchX, Store } from 'lucide-react'
+import { Link } from 'react-router'
 import PageContainer from '../../../components/layout/PageContainer'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
 import Pagination from '../../../components/ui/Pagination'
+import { ROUTES } from '../../../constants/routes'
+import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
 import { notify } from '../../../lib/notify'
 import FilterSidebar from '../components/FilterSidebar'
 import VendorCard from '../components/VendorCard'
@@ -27,6 +30,7 @@ export default function VendorDirectoryPage() {
   const vendors = useVendors({ filters: apiFilters, page, size: PAGE_SIZE })
   const { data, isPlaceholderData } = vendors
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
+  const { inCouple } = useAreaRoutes()
 
   // Without categories the page still works, the list just shows "All categories".
   // Only toast when the vendors loaded; if both failed the ErrorState says enough
@@ -115,6 +119,16 @@ export default function VendorDirectoryPage() {
           Browse photographers, halls, caterers, astrologers and more across Sri Lanka. Filter
           by category, district and budget to find the right fit.
         </p>
+        {/* TODO(M2): move to the couple sidebar once it exists */}
+        {inCouple && (
+          <Link
+            to={ROUTES.COUPLE_PACKAGES}
+            className="inline-flex items-center gap-1.5 self-start text-body font-medium text-fg-brand underline-offset-4 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+          >
+            <Gift className="size-4" aria-hidden="true" />
+            Your private packages
+          </Link>
+        )}
       </header>
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">

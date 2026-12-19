@@ -19,6 +19,7 @@ import TermsPage from '../../features/public/pages/TermsPage'
 import NotFoundPage from '../../features/public/pages/NotFoundPage'
 import VendorDirectoryPage from '../../features/vendors/pages/VendorDirectoryPage'
 import VendorProfilePage from '../../features/vendors/pages/VendorProfilePage'
+import ComparePackagesPage from '../../features/vendors/pages/ComparePackagesPage'
 import GalleryPage from '../../features/gallery/pages/GalleryPage'
 import GalleryPostPage from '../../features/gallery/pages/GalleryPostPage'
 import ForumPage from '../../features/forum/pages/ForumPage'
@@ -41,6 +42,7 @@ import CoupleOverviewPage from '../../features/tasks/pages/CoupleOverviewPage'
 import TasksPage from '../../features/tasks/pages/TasksPage'
 import TaskDetailsPage from '../../features/tasks/pages/TaskDetailsPage'
 import BudgetPage from '../../features/tasks/pages/BudgetPage'
+import CouplePackagesPage from '../../features/vendors/pages/CouplePackagesPage'
 import GuestManagementPage from '../../features/guests/pages/GuestManagementPage'
 import InvitationsPage from '../../features/invitations/pages/InvitationsPage'
 import RsvpManagementPage from '../../features/invitations/pages/RsvpManagementPage'
@@ -52,6 +54,8 @@ import CoupleSupportPage from '../../features/support/pages/CoupleSupportPage'
 import VendorOverviewPage from '../../features/vendors/pages/VendorOverviewPage'
 import BusinessProfilePage from '../../features/vendors/pages/BusinessProfilePage'
 import PackagesPage from '../../features/vendors/pages/PackagesPage'
+import NewPackagePage from '../../features/vendors/pages/NewPackagePage'
+import EditPackagePage from '../../features/vendors/pages/EditPackagePage'
 import VendorBookingsPage from '../../features/bookings/pages/VendorBookingsPage'
 import VendorCalendarPage from '../../features/bookings/pages/VendorCalendarPage'
 import VendorMessagesPage from '../../features/messaging/pages/VendorMessagesPage'
@@ -91,6 +95,7 @@ const appRoutes: RouteObject[] = [
       { path: ROUTES.TERMS, element: <TermsPage /> },
       { path: ROUTES.VENDORS, element: <VendorDirectoryPage /> },
       { path: ROUTES.VENDOR_DETAIL, element: <VendorProfilePage /> },
+      { path: ROUTES.VENDORS_COMPARE, element: <ComparePackagesPage /> },
       { path: ROUTES.GALLERY, element: <GalleryPage /> },
       { path: ROUTES.GALLERY_POST, element: <GalleryPostPage /> },
       { path: ROUTES.FORUM, element: <ForumPage /> },
@@ -138,6 +143,7 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.COUPLE_BUDGET, element: <BudgetPage /> },
           { path: ROUTES.COUPLE_VENDORS, element: <VendorDirectoryPage /> },
           { path: ROUTES.COUPLE_VENDOR_DETAIL, element: <VendorProfilePage /> },
+          { path: ROUTES.COUPLE_PACKAGES, element: <CouplePackagesPage /> },
           { path: ROUTES.COUPLE_GUESTS, element: <GuestManagementPage /> },
           { path: ROUTES.COUPLE_INVITATIONS, element: <InvitationsPage /> },
           { path: ROUTES.COUPLE_RSVP, element: <RsvpManagementPage /> },
@@ -162,6 +168,8 @@ const appRoutes: RouteObject[] = [
           { index: true, element: <VendorOverviewPage /> },
           { path: ROUTES.VENDOR_BUSINESS_PROFILE, element: <BusinessProfilePage /> },
           { path: ROUTES.VENDOR_PACKAGES, element: <PackagesPage /> },
+          { path: ROUTES.VENDOR_PACKAGES_NEW, element: <NewPackagePage /> },
+          { path: ROUTES.VENDOR_PACKAGE_EDIT, element: <EditPackagePage /> },
           { path: ROUTES.VENDOR_BOOKINGS, element: <VendorBookingsPage /> },
           { path: ROUTES.VENDOR_CALENDAR, element: <VendorCalendarPage /> },
           { path: ROUTES.VENDOR_MESSAGES, element: <VendorMessagesPage /> },

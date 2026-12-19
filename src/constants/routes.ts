@@ -16,6 +16,8 @@ export const ROUTES = {
   TERMS: '/terms',
   VENDORS: '/vendors',
   VENDOR_DETAIL: '/vendors/:id',
+  // One route for everyone; ranks above /vendors/:id
+  VENDORS_COMPARE: '/vendors/compare',
   GALLERY: '/gallery',
   GALLERY_POST: '/gallery/:postId',
   FORUM: '/forum',
@@ -40,6 +42,7 @@ export const ROUTES = {
   COUPLE_BUDGET: '/couple/budget',
   COUPLE_VENDORS: '/couple/vendors',
   COUPLE_VENDOR_DETAIL: '/couple/vendors/:id',
+  COUPLE_PACKAGES: '/couple/packages',
   COUPLE_GUESTS: '/couple/guests',
   COUPLE_INVITATIONS: '/couple/invitations',
   COUPLE_RSVP: '/couple/rsvp',
@@ -55,6 +58,8 @@ export const ROUTES = {
   VENDOR: '/vendor',
   VENDOR_BUSINESS_PROFILE: '/vendor/profile',
   VENDOR_PACKAGES: '/vendor/packages',
+  VENDOR_PACKAGES_NEW: '/vendor/packages/new',
+  VENDOR_PACKAGE_EDIT: '/vendor/packages/:id/edit',
   VENDOR_BOOKINGS: '/vendor/bookings',
   VENDOR_CALENDAR: '/vendor/calendar',
   VENDOR_MESSAGES: '/vendor/messages',
@@ -78,6 +83,9 @@ export const ROUTES = {
 
   // Build URLs for param routes
   vendorDetail: (id: string | number) => `/vendors/${encodeURIComponent(id)}`,
+  // Ids are numbers, so the commas can stay unencoded
+  vendorsCompare: (ids: readonly number[]) =>
+    ids.length > 0 ? `/vendors/compare?ids=${ids.join(',')}` : '/vendors/compare',
   galleryPost: (postId: string | number) => `/gallery/${encodeURIComponent(postId)}`,
   forumThread: (id: string | number) => `/forum/${encodeURIComponent(id)}`,
   rsvp: (token: string) => `/rsvp/${encodeURIComponent(token)}`,
@@ -86,6 +94,8 @@ export const ROUTES = {
   coupleForumThread: (id: string | number) => `/couple/forum/${encodeURIComponent(id)}`,
   coupleGalleryPost: (postId: string | number) =>
     `/couple/gallery/${encodeURIComponent(postId)}`,
+  vendorPackageEdit: (id: string | number) =>
+    `/vendor/packages/${encodeURIComponent(id)}/edit`,
   adminVendorApproval: (id: string | number) =>
     `/admin/vendor-approvals/${encodeURIComponent(id)}`,
 

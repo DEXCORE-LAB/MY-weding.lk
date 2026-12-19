@@ -1,17 +1,23 @@
+import type { ReactNode } from 'react'
 import { formatPrice } from '../../../utils/formatPrice'
 import type { VendorPackage } from '../types/vendor'
 import { formatAttributeValue } from '../utils/formatAttributeValue'
 
 type PackageCardProps = {
   vendorPackage: VendorPackage
+  // Optional extras above the name and at the bottom; the public profile uses neither
+  badges?: ReactNode
+  footer?: ReactNode
 }
 
-export default function PackageCard({ vendorPackage }: PackageCardProps) {
+export default function PackageCard({ vendorPackage, badges, footer }: PackageCardProps) {
   const { name, description, price, advancePercent, attributes } = vendorPackage
   const advance = Math.round((price * advancePercent) / 100)
 
   return (
     <article className="flex flex-col gap-4 rounded-card-sm border border-line-subtle bg-surface p-4 sm:p-5">
+      {badges && <div className="flex flex-wrap gap-2">{badges}</div>}
+
       <div className="flex flex-col gap-1">
         <h3 className="text-h4 text-fg">{name}</h3>
         <p className="text-h3 text-fg">{formatPrice(price)}</p>
@@ -36,6 +42,8 @@ export default function PackageCard({ vendorPackage }: PackageCardProps) {
           ))}
         </dl>
       )}
+
+      {footer}
     </article>
   )
 }
