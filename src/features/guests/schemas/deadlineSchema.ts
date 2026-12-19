@@ -13,7 +13,7 @@ export function todayInColombo() {
   return `${part('year')}-${part('month')}-${part('day')}`
 }
 
-// yyyy-mm-dd from <input type="date">; empty = no deadline (null). Check when backend step 4 is done
+// yyyy-mm-dd from <input type="date">; empty = no deadline (null). Today is allowed, like the backend
 export const deadlineSchema = z.object({
   deadline: z
     .string()

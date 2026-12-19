@@ -12,6 +12,7 @@ import HouseholdCard from './HouseholdCard'
 import HouseholdListSkeleton from './HouseholdListSkeleton'
 import HouseholdModal from './HouseholdModal'
 import ListUpdateError from './ListUpdateError'
+import RsvpLinkModal from './RsvpLinkModal'
 
 type HouseholdListProps = {
   // Filters the guest list to this household
@@ -28,12 +29,14 @@ export default function HouseholdList({ onShowGuests }: HouseholdListProps) {
   const [editing, setEditing] = useState<Household | 'new' | null>(null)
   const pencilRef = useRef<HTMLButtonElement | null>(null)
   const [deleting, setDeleting] = useState<Household | null>(null)
+  const [linkFor, setLinkFor] = useState<Household | null>(null)
 
   const onGone = () => {
     // Closed right away: nothing behind an open modal can take the focus
     flushSync(() => {
       setEditing(null)
       setDeleting(null)
+      setLinkFor(null)
     })
     // The card goes away, and its buttons with it
     headingRef.current?.focus({ preventScroll: true })
@@ -85,6 +88,7 @@ export default function HouseholdList({ onShowGuests }: HouseholdListProps) {
             }}
             onDelete={() => setDeleting(household)}
             onShowGuests={() => onShowGuests(household.id)}
+            onRsvpLink={() => setLinkFor(household)}
           />
         ))}
       </ul>
@@ -129,6 +133,9 @@ export default function HouseholdList({ onShowGuests }: HouseholdListProps) {
           onClose={closeEdit}
           onGone={onGone}
         />
+      )}
+      {linkFor && (
+        <RsvpLinkModal household={linkFor} onClose={() => setLinkFor(null)} onGone={onGone} />
       )}
       {deleting && (
         <DeleteHouseholdModal

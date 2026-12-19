@@ -2,7 +2,7 @@
 export const GUEST_ERROR_CODES = {
   // add / edit guest, 400: tableLabel sent while rsvpStatus isn't ACCEPTED
   GUEST_TABLE_NEEDS_ACCEPTED: 'GUEST_TABLE_NEEDS_ACCEPTED',
-  // set deadline, 400: date before today. Check when backend step 4 is done
+  // set deadline, 400: date before today (Asia/Colombo)
   RSVP_DEADLINE_IN_PAST: 'RSVP_DEADLINE_IN_PAST',
 } as const
 

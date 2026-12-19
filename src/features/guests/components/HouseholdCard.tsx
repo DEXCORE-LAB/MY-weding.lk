@@ -1,7 +1,8 @@
-import { Mail, Pencil, Phone, Trash2, Users } from 'lucide-react'
+import { Link2, Mail, Pencil, Phone, Trash2, Users } from 'lucide-react'
 import Button from '../../../components/ui/Button'
 import { GUEST_TEXTS } from '../constants/guestTexts'
 import { HOUSEHOLD_TEXTS as TEXTS } from '../constants/householdTexts'
+import { RSVP_LINK_TEXTS } from '../constants/rsvpLinkTexts'
 import { SIDE_LABELS } from '../constants/guestOptions'
 import type { Household } from '../types/guest'
 
@@ -11,14 +12,15 @@ type HouseholdCardProps = {
   onEdit: (button: HTMLButtonElement) => void
   onDelete: () => void
   onShowGuests: () => void
+  onRsvpLink: () => void
 }
 
-// The RSVP link button comes in step 6
 export default function HouseholdCard({
   household,
   onEdit,
   onDelete,
   onShowGuests,
+  onRsvpLink,
 }: HouseholdCardProps) {
   const { name, side, guestCount, contactEmail, contactPhone, notes } = household
   const hasDetails = contactEmail || contactPhone || notes
@@ -79,8 +81,16 @@ export default function HouseholdCard({
       )}
 
       {/* At the bottom, so the buttons line up across a row of cards */}
-      {guestCount > 0 && (
-        <div className="mt-auto flex flex-wrap gap-2 pt-1">
+      <div className="mt-auto flex flex-wrap gap-2 pt-1">
+        <Button
+          variant="outline"
+          leftIcon={<Link2 />}
+          aria-label={RSVP_LINK_TEXTS.openFor(name)}
+          onClick={onRsvpLink}
+        >
+          {RSVP_LINK_TEXTS.open}
+        </Button>
+        {guestCount > 0 && (
           <Button
             variant="outline"
             leftIcon={<Users />}
@@ -89,8 +99,8 @@ export default function HouseholdCard({
           >
             {GUEST_TEXTS.showGuests}
           </Button>
-        </div>
-      )}
+        )}
+      </div>
     </li>
   )
 }
