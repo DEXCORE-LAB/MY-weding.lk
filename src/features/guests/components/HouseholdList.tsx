@@ -1,11 +1,16 @@
-import { useId, useRef } from 'react'
-import { House } from 'lucide-react'
+import { useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { House, Plus } from 'lucide-react'
+import Button from '../../../components/ui/Button'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { HOUSEHOLD_TEXTS as TEXTS } from '../constants/householdTexts'
 import { useHouseholds } from '../hooks/useHouseholds'
+import type { Household } from '../types/guest'
+import DeleteHouseholdModal from './DeleteHouseholdModal'
 import HouseholdCard from './HouseholdCard'
 import HouseholdListSkeleton from './HouseholdListSkeleton'
+import HouseholdModal from './HouseholdModal'
 import ListUpdateError from './ListUpdateError'
 
 // All households, sorted by name (not paged)
@@ -14,6 +19,30 @@ export default function HouseholdList() {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const households = useHouseholds()
   const { data } = households
+  // 'new' = the add form, null = closed
+  const [editing, setEditing] = useState<Household | 'new' | null>(null)
+  const pencilRef = useRef<HTMLButtonElement | null>(null)
+  const [deleting, setDeleting] = useState<Household | null>(null)
+
+  const onGone = () => {
+    // Closed right away: nothing behind an open modal can take the focus
+    flushSync(() => {
+      setEditing(null)
+      setDeleting(null)
+    })
+    // The card goes away, and its buttons with it
+    headingRef.current?.focus({ preventScroll: true })
+  }
+
+  const closeEdit = () => {
+    const wasNew = editing === 'new'
+    flushSync(() => setEditing(null))
+    if (wasNew) return
+    // A renamed household moves in the list (sorted by name) and can lose the focus
+    const pencil = pencilRef.current
+    if (pencil?.isConnected) pencil.focus()
+    else headingRef.current?.focus({ preventScroll: true })
+  }
 
   let list
   if (households.isPending) {
@@ -42,7 +71,15 @@ export default function HouseholdList() {
     list = (
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {data.map((household) => (
-          <HouseholdCard key={household.id} household={household} />
+          <HouseholdCard
+            key={household.id}
+            household={household}
+            onEdit={(button) => {
+              pencilRef.current = button
+              setEditing(household)
+            }}
+            onDelete={() => setDeleting(household)}
+          />
         ))}
       </ul>
     )
@@ -51,9 +88,19 @@ export default function HouseholdList() {
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id={headingId} ref={headingRef} tabIndex={-1} className="text-h3 text-fg outline-none">
-          {TEXTS.heading}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2
+            id={headingId}
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-h3 text-fg outline-none"
+          >
+            {TEXTS.heading}
+          </h2>
+          <Button leftIcon={<Plus />} onClick={() => setEditing('new')}>
+            {TEXTS.add}
+          </Button>
+        </div>
         <p className="text-body text-fg-secondary">{TEXTS.intro}</p>
       </div>
 
@@ -69,6 +116,21 @@ export default function HouseholdList() {
       )}
 
       {list}
+
+      {editing && (
+        <HouseholdModal
+          household={editing === 'new' ? null : editing}
+          onClose={closeEdit}
+          onGone={onGone}
+        />
+      )}
+      {deleting && (
+        <DeleteHouseholdModal
+          household={deleting}
+          onClose={() => setDeleting(null)}
+          onGone={onGone}
+        />
+      )}
     </section>
   )
 }

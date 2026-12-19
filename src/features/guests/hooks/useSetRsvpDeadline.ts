@@ -3,7 +3,7 @@ import { getErrorStatus } from '../../../utils/getErrorStatus'
 import { setRsvpDeadline } from '../api/householdsApi'
 import { guestKeys } from './guestKeys'
 
-// deadline null clears it. Check when backend step 4 is done
+// deadline null clears it
 export function useSetRsvpDeadline(householdId: number) {
   const queryClient = useQueryClient()
 

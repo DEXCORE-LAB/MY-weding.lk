@@ -78,14 +78,13 @@ export type GuestSummary = {
   households: number
 }
 
-// GET/POST /couple/households/{id}/rsvp-link. deadline is yyyy-mm-dd or null.
-// Check when backend step 4 is done: written from the plan, not from the backend
+// GET/POST /couple/households/{id}/rsvp-link and PUT .../rsvp-deadline. deadline is yyyy-mm-dd or null
 export type RsvpLink = {
   url: string
   deadline: string | null
 }
 
-// PUT /couple/households/{id}/rsvp-deadline; null clears it. Check when backend step 4 is done
+// PUT /couple/households/{id}/rsvp-deadline; deadline null clears it
 export type RsvpDeadlineRequest = {
   deadline: string | null
 }

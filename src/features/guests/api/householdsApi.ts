@@ -26,7 +26,7 @@ export async function deleteHousehold(id: number) {
   await api.delete(`/couple/households/${id}`)
 }
 
-// RSVP link (check when backend step 4 is done)
+// RSVP link
 
 // null = no link yet (the backend sends 404)
 export async function getRsvpLink(householdId: number, signal?: AbortSignal) {

@@ -1,20 +1,43 @@
-import { Mail, Phone } from 'lucide-react'
+import { Mail, Pencil, Phone, Trash2 } from 'lucide-react'
+import Button from '../../../components/ui/Button'
 import { HOUSEHOLD_TEXTS as TEXTS } from '../constants/householdTexts'
 import { SIDE_LABELS } from '../constants/guestOptions'
 import type { Household } from '../types/guest'
 
-// Read-only for now: edit, delete and the RSVP link come in the next steps
-export default function HouseholdCard({ household }: { household: Household }) {
+type HouseholdCardProps = {
+  household: Household
+  // Gets the pencil button, for the focus afterwards
+  onEdit: (button: HTMLButtonElement) => void
+  onDelete: () => void
+}
+
+// The RSVP link button comes in step 6
+export default function HouseholdCard({ household, onEdit, onDelete }: HouseholdCardProps) {
   const { name, side, guestCount, contactEmail, contactPhone, notes } = household
   const hasDetails = contactEmail || contactPhone || notes
 
   return (
     <li className="flex flex-col gap-3 rounded-card-sm border border-line-subtle bg-surface p-4">
-      <div className="min-w-0">
-        <h3 className="text-body font-semibold break-words text-fg">{name}</h3>
-        <p className="text-small text-fg-secondary">
-          {SIDE_LABELS[side]} · {TEXTS.guestCount(guestCount)}
-        </p>
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-body font-semibold break-words text-fg">{name}</h3>
+          <p className="text-small text-fg-secondary">
+            {SIDE_LABELS[side]} · {TEXTS.guestCount(guestCount)}
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <Button
+            iconOnly
+            variant="secondary"
+            aria-label={TEXTS.edit(name)}
+            onClick={(event) => onEdit(event.currentTarget)}
+          >
+            <Pencil aria-hidden="true" />
+          </Button>
+          <Button iconOnly variant="secondary" aria-label={TEXTS.delete(name)} onClick={onDelete}>
+            <Trash2 aria-hidden="true" />
+          </Button>
+        </div>
       </div>
 
       {hasDetails && (
