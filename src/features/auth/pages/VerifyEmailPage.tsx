@@ -20,20 +20,11 @@ import { clearPendingVerification, getPendingVerification } from '../utils/pendi
 import { saveVendorApplicationToken } from '../utils/vendorApplicationToken'
 import { formatPhone } from '../utils/formatPhone'
 import couplePhoto from '../../../assets/auth/auth-verify-email.webp'
-import phonePhoto from '../../../assets/auth/auth-verify-phone.webp'
 import vendorPhoto from '../../../assets/auth/verify-vendor.jpg'
 
 // On the photo (desktop only). Not "two-step": we only verify the email
 const PHOTO_TITLE = 'Your account is protected.'
 const PHOTO_TEXT = 'Email verification keeps your plans, payments and messages safe.'
-
-// SMS view (SMW-94), text from the Figma frame
-const SMS_PHOTO = {
-  image: phonePhoto,
-  imagePosition: 'center 30%',
-  imageTitle: 'One more step to stay secure.',
-  imageText: "We'll text you a one-time code. It only takes a few seconds.",
-}
 
 function BackLink({ to, children }: { to: string; children: string }) {
   return (
@@ -203,7 +194,8 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthSplitCard
-      {...(showSms ? SMS_PHOTO : photoProps)}
+      // Same photo and text for both methods: only the form side changes
+      {...photoProps}
       icon={showSms ? Smartphone : Mail}
       title={showSms ? 'Verify your phone' : 'Verify your email'}
       description={
