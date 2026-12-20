@@ -13,6 +13,9 @@ export type PendingVerification = {
   accountType: AccountType
   // ms timestamp; the resend button stays disabled until then
   resendAvailableAt: number
+  // ms timestamp of the newest code the backend sent (SMW-94). Missing when we only know of
+  // a 429, or in entries saved before it existed: the page then hides the expiry timer
+  codeSentAt?: number
 }
 
 function isPendingVerification(value: unknown): value is PendingVerification {
@@ -23,7 +26,9 @@ function isPendingVerification(value: unknown): value is PendingVerification {
     v.email !== '' &&
     (v.accountType === 'COUPLE' || v.accountType === 'VENDOR') &&
     typeof v.resendAvailableAt === 'number' &&
-    Number.isFinite(v.resendAvailableAt)
+    Number.isFinite(v.resendAvailableAt) &&
+    (v.codeSentAt === undefined ||
+      (typeof v.codeSentAt === 'number' && Number.isFinite(v.codeSentAt)))
   )
 }
 
@@ -47,18 +52,32 @@ function write(value: PendingVerification) {
   }
 }
 
-// Right after register (or a resend): the backend just sent a code, so the cooldown starts
-// now. waitSeconds: a 429's Retry-After instead (banner, SMW-93 step 6)
+// Right after register (or a resend): the backend just sent a code, so the cooldown and the
+// code's expiry start now. waitSeconds: a 429's Retry-After instead (banner, SMW-93 step 6),
+// with codeSent false: no new code went out, so an earlier send time for this email is kept
 export function savePendingVerification(
   email: string,
   accountType: AccountType,
   waitSeconds = RESEND_COOLDOWN_SECONDS,
+  codeSent = true,
 ) {
-  write({ email, accountType, resendAvailableAt: Date.now() + waitSeconds * 1000 })
+  const now = Date.now()
+  const previous = getPendingVerification()
+  const codeSentAt = codeSent ? now : previous?.email === email ? previous.codeSentAt : undefined
+  write({ email, accountType, resendAvailableAt: now + waitSeconds * 1000, codeSentAt })
 }
 
-// After a resend (cooldown from now) or a 429 (cooldown from Retry-After). Only for the
-// stored email, so a resend for someone else never moves this countdown
+// After a successful resend: new code, new cooldown. Only for the stored email
+export function markCodeSent(email: string) {
+  const pending = getPendingVerification()
+  if (pending?.email === email) {
+    const now = Date.now()
+    write({ ...pending, resendAvailableAt: now + RESEND_COOLDOWN_SECONDS * 1000, codeSentAt: now })
+  }
+}
+
+// After a 429 (cooldown from Retry-After; the send time stays). Only for the stored email,
+// so a resend for someone else never moves this countdown
 export function setResendAvailableIn(email: string, seconds: number) {
   const pending = getPendingVerification()
   if (pending?.email === email) {

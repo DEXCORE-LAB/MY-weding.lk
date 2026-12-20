@@ -11,6 +11,7 @@ import FormField from '../../../components/form/FormField'
 import { verifyEmail } from '../api/authApi'
 import { useResendVerification } from '../hooks/useResendVerification'
 import ResendCodeButton from './ResendCodeButton'
+import CodeExpiryTimer from './CodeExpiryTimer'
 import { AUTH_ERROR_CODES } from '../constants/authErrorCodes'
 import { verifyCodeSchema, type VerifyCodeFormValues } from '../schemas/verifyEmailSchema'
 import type { VerifyEmailResponse } from '../types/auth'
@@ -23,6 +24,8 @@ type VerifyCodeFormProps = {
   email: string
   // ms timestamp from storage; unknown (0) = allowed now, a 429 then sets the real wait
   resendAvailableAt?: number
+  // ms timestamp of the newest code (SMW-94); unknown = no expiry timer
+  codeSentAt?: number
   // Runs after a 2xx; the vendor token is in result, couples get null
   onVerified: (result: VerifyEmailResponse | null) => Promise<void> | void
 }
@@ -32,12 +35,16 @@ type VerifyCodeFormProps = {
 export default function VerifyCodeForm({
   email,
   resendAvailableAt = 0,
+  codeSentAt,
   onVerified,
 }: VerifyCodeFormProps) {
   const [formError, setFormError] = useState<string | null>(null)
   // Too many tries: only a new code unlocks it
   const [locked, setLocked] = useState(false)
   const [resendAt, setResendAt] = useState(resendAvailableAt)
+  const [sentAt, setSentAt] = useState(codeSentAt)
+  // Screen readers only hear these two moments, never the ticking numbers
+  const [announcement, setAnnouncement] = useState('')
   // Bumped to move focus to the code field: the resend button remounts disabled (key),
   // so the focus it had would be lost
   const [focusCodeCount, setFocusCodeCount] = useState(0)
@@ -60,6 +67,7 @@ export default function VerifyCodeForm({
   }, [focusCodeCount, setFocus])
 
   const handleResend = async () => {
+    setAnnouncement('')
     const result = await resend(email)
     if (result.status === 'sent' || result.status === 'cooldown') {
       setResendAt(Date.now() + result.waitSeconds * 1000)
@@ -68,6 +76,7 @@ export default function VerifyCodeForm({
     if (result.status === 'sent') {
       // The old code is dead now: start clean
       reset({ code: '' })
+      setSentAt(Date.now())
       setLocked(false)
       setFormError(null)
     }
@@ -95,28 +104,44 @@ export default function VerifyCodeForm({
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
       {formError && <FormAlert>{formError}</FormAlert>}
 
-      <FormField
-        label="Verification code"
-        hint={`6 digits. The code expires ${CODE_EXPIRY_MINUTES} minutes after we send it.`}
-        error={errors.code?.message}
-      >
-        <Controller
-          name="code"
-          control={control}
-          render={({ field }) => (
-            <CodeInput
-              ref={field.ref}
-              name={field.name}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              disabled={locked}
-              // The only thing to do on this page
-              autoFocus
-            />
-          )}
-        />
-      </FormField>
+      {/* Timer sits close under the boxes */}
+      <div className="flex flex-col gap-2">
+        <FormField
+          label="Verification code"
+          // With a known send time the timer below says it
+          hint={
+            sentAt === undefined
+              ? `6 digits. The code expires ${CODE_EXPIRY_MINUTES} minutes after we send it.`
+              : undefined
+          }
+          error={errors.code?.message}
+        >
+          <Controller
+            name="code"
+            control={control}
+            render={({ field }) => (
+              <CodeInput
+                ref={field.ref}
+                name={field.name}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                disabled={locked}
+                // The only thing to do on this page
+                autoFocus
+              />
+            )}
+          />
+        </FormField>
+
+        {sentAt !== undefined && (
+          <CodeExpiryTimer
+            key={sentAt}
+            expiresAt={sentAt + CODE_EXPIRY_MINUTES * 60_000}
+            onExpired={() => setAnnouncement('Code expired. Get a new code below.')}
+          />
+        )}
+      </div>
 
       <Button
         type="submit"
@@ -125,7 +150,7 @@ export default function VerifyCodeForm({
         isLoading={isSubmitting}
         disabled={locked}
       >
-        Verify email
+        Verify and continue
       </Button>
 
       <ResendCodeButton
@@ -133,7 +158,12 @@ export default function VerifyCodeForm({
         availableAt={resendAt}
         isSending={isSending}
         onResend={handleResend}
+        onAvailable={() => setAnnouncement('Resend code is available.')}
       />
+
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
     </form>
   )
 }

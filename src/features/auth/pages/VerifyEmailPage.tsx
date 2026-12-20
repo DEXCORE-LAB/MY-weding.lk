@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { ArrowLeft, MailCheck } from 'lucide-react'
+import { ArrowLeft, Mail, MailCheck } from 'lucide-react'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
 import { notify } from '../../../lib/notify'
@@ -10,23 +10,31 @@ import FormAlert from '../../../components/form/FormAlert'
 import AuthSplitCard from '../components/AuthSplitCard'
 import VerifyCodeForm from '../components/VerifyCodeForm'
 import VerifyEmailAddressForm from '../components/VerifyEmailAddressForm'
+import VerificationMethodToggle, {
+  SMS_VERIFICATION_ENABLED,
+  type VerificationMethod,
+} from '../components/VerificationMethodToggle'
 import { authLinkClasses } from '../components/authLinkClasses'
 import type { AccountType, VerifyEmailResponse } from '../types/auth'
 import { clearPendingVerification, getPendingVerification } from '../utils/pendingVerification'
 import { saveVendorApplicationToken } from '../utils/vendorApplicationToken'
-import couplePhoto from '../../../assets/auth/verify-couple.jpg'
+import couplePhoto from '../../../assets/auth/auth-verify-email.webp'
 import vendorPhoto from '../../../assets/auth/verify-vendor.jpg'
 
 // On the photo (desktop only). Not "two-step": we only verify the email
 const PHOTO_TITLE = 'Your account is protected.'
 const PHOTO_TEXT = 'Email verification keeps your plans, payments and messages safe.'
 
-const backHome = (
-  <Link to={ROUTES.HOME} className={`inline-flex items-center gap-1.5 ${authLinkClasses}`}>
-    <ArrowLeft className="size-4" aria-hidden="true" />
-    Back to home
-  </Link>
-)
+function BackLink({ to, children }: { to: string; children: string }) {
+  return (
+    <Link to={to} className={`inline-flex items-center gap-1.5 ${authLinkClasses}`}>
+      <ArrowLeft className="size-4" aria-hidden="true" />
+      {children}
+    </Link>
+  )
+}
+
+const backHome = <BackLink to={ROUTES.HOME}>Back to home</BackLink>
 
 // The form disappears in these views, so focus moves to the message
 function ResultView({ children }: { children: ReactNode }) {
@@ -51,6 +59,8 @@ export default function VerifyEmailPage() {
   // "Use a different email": back to the email form, keeping what they typed
   const [changingEmail, setChangingEmail] = useState(false)
   const [vendorAlreadyVerified, setVendorAlreadyVerified] = useState(false)
+  // Only switchable when VITE_SMS_VERIFICATION is "true"; SMS itself isn't built yet
+  const [method, setMethod] = useState<VerificationMethod>('EMAIL')
 
   // Logged in and not known to be verified: their own email (null = unknown, so allow it)
   const sessionEmail = user && user.emailVerified !== true ? user.email : null
@@ -59,8 +69,12 @@ export default function VerifyEmailPage() {
     pending?.accountType ??
     (sessionEmail && user && user.role !== 'ADMIN' ? user.role : undefined)
 
-  // Unknown account type → the couple photo
-  const photo = accountType === 'VENDOR' ? vendorPhoto : couplePhoto
+  // Unknown account type → the couple photo (cropped like the couple register page)
+  const photo =
+    accountType === 'VENDOR'
+      ? { image: vendorPhoto }
+      : { image: couplePhoto, imagePosition: 'center 30%' }
+  const photoProps = { ...photo, imageTitle: PHOTO_TITLE, imageText: PHOTO_TEXT }
 
   const handleVerified = async (result: VerifyEmailResponse | null) => {
     if (!email) return
@@ -92,9 +106,7 @@ export default function VerifyEmailPage() {
     return (
       <AuthSplitCard
         icon={MailCheck}
-        image={photo}
-        imageTitle={PHOTO_TITLE}
-        imageText={PHOTO_TEXT}
+        {...photoProps}
         title="Email already verified"
         description="This email was verified earlier."
         footer={backHome}
@@ -116,9 +128,7 @@ export default function VerifyEmailPage() {
     return (
       <AuthSplitCard
         icon={MailCheck}
-        image={photo}
-        imageTitle={PHOTO_TITLE}
-        imageText={PHOTO_TEXT}
+        {...photoProps}
         title="Email already verified"
         description={
           <>
@@ -137,10 +147,8 @@ export default function VerifyEmailPage() {
   if (!email) {
     return (
       <AuthSplitCard
-        icon={MailCheck}
-        image={photo}
-        imageTitle={PHOTO_TITLE}
-        imageText={PHOTO_TEXT}
+        icon={Mail}
+        {...photoProps}
         title="Verify your email"
         description="Enter the email you registered with, then the 6-digit code we sent to it."
         footer={backHome}
@@ -158,44 +166,60 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthSplitCard
-      icon={MailCheck}
-        image={photo}
-        imageTitle={PHOTO_TITLE}
-        imageText={PHOTO_TEXT}
-      title="Check your email"
+      icon={Mail}
+      {...photoProps}
+      title="Verify your email"
       description={
         <>
           We sent a 6-digit code to{' '}
-          <span className="font-semibold break-all text-fg">{email}</span>. It can take a
-          minute, so check your spam folder too.
+          <span className="font-semibold break-all text-fg">{email}</span>. Enter it below to
+          continue. It can take a minute, so check your spam folder too.
         </>
       }
-      footer={backHome}
-    >
-      {/* key: a different email starts a fresh form (no old errors or lock) */}
-      <VerifyCodeForm
-        key={email}
-        email={email}
-        resendAvailableAt={pending?.email === email ? pending.resendAvailableAt : undefined}
-        onVerified={handleVerified}
-      />
-
-      {pending && (
-        <p className="mt-5 text-center text-body text-fg-secondary">
-          Wrong email?{' '}
-          <Link
+      // Email from sign-up: back to that form (fixes a mistyped email)
+      footer={
+        pending ? (
+          <BackLink
             to={pending.accountType === 'VENDOR' ? ROUTES.REGISTER_VENDOR : ROUTES.REGISTER_COUPLE}
-            className={authLinkClasses}
           >
-            Register again
-          </Link>
-        </p>
+            Back to sign up
+          </BackLink>
+        ) : (
+          backHome
+        )
+      }
+    >
+      {SMS_VERIFICATION_ENABLED && (
+        <VerificationMethodToggle value={method} onChange={setMethod} className="mb-5" />
       )}
-      {!pending && !sessionEmail && (
-        <Button variant="secondary" fullWidth className="mt-3" onClick={() => setChangingEmail(true)}>
-          Use a different email
-        </Button>
+      {method === 'SMS' && (
+        <FormAlert variant="info">
+          Codes by text message aren't available yet. Use the code we emailed you.
+        </FormAlert>
       )}
+
+      {/* hidden, not unmounted: switching back keeps the typed code and the countdowns */}
+      <div hidden={method === 'SMS'}>
+        {/* key: a different email starts a fresh form (no old errors or lock) */}
+        <VerifyCodeForm
+          key={email}
+          email={email}
+          resendAvailableAt={pending?.email === email ? pending.resendAvailableAt : undefined}
+          codeSentAt={pending?.email === email ? pending.codeSentAt : undefined}
+          onVerified={handleVerified}
+        />
+
+        {!pending && !sessionEmail && (
+          <Button
+            variant="secondary"
+            fullWidth
+            className="mt-3"
+            onClick={() => setChangingEmail(true)}
+          >
+            Use a different email
+          </Button>
+        )}
+      </div>
     </AuthSplitCard>
   )
 }

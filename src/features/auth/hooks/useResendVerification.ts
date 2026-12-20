@@ -5,7 +5,11 @@ import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { getRetryAfter } from '../../../utils/getRetryAfter'
 import { resendVerification } from '../api/authApi'
 import { AUTH_ERROR_CODES } from '../constants/authErrorCodes'
-import { RESEND_COOLDOWN_SECONDS, setResendAvailableIn } from '../utils/pendingVerification'
+import {
+  markCodeSent,
+  RESEND_COOLDOWN_SECONDS,
+  setResendAvailableIn,
+} from '../utils/pendingVerification'
 
 // What happened, so the caller can restart its countdown. busy = a send was already running
 export type ResendResult =
@@ -26,7 +30,7 @@ export function useResendVerification() {
     setIsSending(true)
     try {
       await resendVerification({ email })
-      setResendAvailableIn(email, RESEND_COOLDOWN_SECONDS)
+      markCodeSent(email)
       notify.success(`We've sent a new code to ${email}.`)
       return { status: 'sent', waitSeconds: RESEND_COOLDOWN_SECONDS }
     } catch (error) {
