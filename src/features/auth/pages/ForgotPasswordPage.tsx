@@ -11,6 +11,8 @@ import FormAlert from '../../../components/form/FormAlert'
 import FormField from '../../../components/form/FormField'
 import Input from '../../../components/form/Input'
 import AuthCard from '../components/AuthCard'
+import RateLimitAlert from '../components/RateLimitAlert'
+import { useRateLimit } from '../hooks/useRateLimit'
 import { authLinkClasses } from '../components/authLinkClasses'
 import { forgotPassword } from '../api/authApi'
 import {
@@ -24,6 +26,8 @@ export default function ForgotPasswordPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const successRef = useRef<HTMLDivElement>(null)
   const cameBack = useRef(false)
+  // 429 RATE_LIMIT_EXCEEDED (SMW-106)
+  const rateLimit = useRateLimit()
 
   const {
     register,
@@ -43,11 +47,14 @@ export default function ForgotPasswordPage() {
   }, [submittedEmail, setFocus])
 
   const onSubmit = async (values: ForgotPasswordFormValues) => {
+    if (rateLimit.isBlocked) return
     setFormError(null)
+    rateLimit.clear()
     try {
       await forgotPassword(values)
       setSubmittedEmail(values.email)
     } catch (error) {
+      if (rateLimit.handleError(error)) return
       if (!applyFieldErrors(error, setError, ['email'])) {
         setFormError(getErrorMessage(error))
       }
@@ -102,7 +109,15 @@ export default function ForgotPasswordPage() {
             />
           </FormField>
 
-          <Button type="submit" variant="gradient" fullWidth isLoading={isSubmitting}>
+          <RateLimitAlert rateLimit={rateLimit} />
+
+          <Button
+            type="submit"
+            variant="gradient"
+            fullWidth
+            isLoading={isSubmitting}
+            disabled={rateLimit.isBlocked}
+          >
             Send reset link
           </Button>
         </form>
