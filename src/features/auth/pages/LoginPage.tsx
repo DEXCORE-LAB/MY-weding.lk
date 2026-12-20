@@ -117,8 +117,8 @@ export default function LoginPage() {
     try {
       await login(values)
     } catch (error) {
-      const status = getErrorStatus(error)
       if (rateLimit.handleError(error)) return
+      const status = getErrorStatus(error)
       if (status === 401) setFormError('Invalid email or password')
       else if (getErrorCode(error) === AUTH_ERROR_CODES.EMAIL_NOT_VERIFIED) {
         await goVerifyEmail(values.email)
