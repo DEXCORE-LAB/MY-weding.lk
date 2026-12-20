@@ -8,6 +8,7 @@ import { applyFieldErrors } from '../../../utils/applyFieldErrors'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
 import Button from '../../../components/ui/Button'
+import Checkbox from '../../../components/form/Checkbox'
 import FormAlert from '../../../components/form/FormAlert'
 import FormField from '../../../components/form/FormField'
 import Input from '../../../components/form/Input'
@@ -15,17 +16,27 @@ import PasswordInput from '../../../components/form/PasswordInput'
 import { registerCouple } from '../api/authApi'
 import { savePendingVerification } from '../utils/pendingVerification'
 import { clearVendorApplicationToken } from '../utils/vendorApplicationToken'
-import type { RegisterRequest } from '../types/auth'
-import AuthCard from '../components/AuthCard'
+import AuthSplitCard from '../components/AuthSplitCard'
+import NewTabLink from '../components/NewTabLink'
 import { authLinkClasses } from '../components/authLinkClasses'
 import {
-  registerSchema,
-  type RegisterFormInput,
-  type RegisterFormValues,
-} from '../schemas/registerSchema'
+  coupleRegisterSchema,
+  type CoupleRegisterFormInput,
+  type CoupleRegisterFormValues,
+} from '../schemas/coupleRegisterSchema'
+import couplePhoto from '../../../assets/register/auth-register.webp'
 
-// Couple sign-up at /register/couple (SMW-48). Vendors have VendorRegisterPage (SMW-95);
-// this one gets rebuilt in SMW-94
+// Backend field names, in the form's order (used for server errors and focus)
+const SERVER_FIELDS = [
+  'brideName',
+  'groomName',
+  'phone',
+  'email',
+  'password',
+  'acceptedTerms',
+] as const
+
+// Couple sign-up at /register/couple (SMW-48, rebuilt in SMW-94). Then /verify-email
 export default function RegisterPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -35,32 +46,37 @@ export default function RegisterPage() {
     register,
     handleSubmit,
     setError,
+    setFocus,
+    getFieldState,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterFormInput, unknown, RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
+  } = useForm<CoupleRegisterFormInput, unknown, CoupleRegisterFormValues>({
+    resolver: zodResolver(coupleRegisterSchema),
     defaultValues: {
-      fullName: '',
-      email: '',
+      brideName: '',
+      groomName: '',
       phone: '',
+      email: '',
       password: '',
       confirmPassword: '',
+      acceptedTerms: false,
     },
   })
 
   if (user) return <Navigate to={ROUTES.dashboardFor(user.role)} replace />
 
-  const onSubmit = async (values: RegisterFormValues) => {
+  const onSubmit = async (values: CoupleRegisterFormValues) => {
     setFormError(null)
-    const body: RegisterRequest = {
-      fullName: values.fullName,
-      email: values.email,
-      password: values.password,
-      // undefined is left out of the JSON; the backend rejects ""
-      phone: values.phone || undefined,
-    }
 
     try {
-      await registerCouple(body)
+      await registerCouple({
+        brideName: values.brideName,
+        groomName: values.groomName,
+        // Already +94 and 9 digits (schema)
+        phone: values.phone,
+        email: values.email,
+        password: values.password,
+        acceptedTerms: true,
+      })
       // The backend just emailed a code. Stored, so the code page survives a refresh
       savePendingVerification(values.email, 'COUPLE')
       // Drop any vendor application token left in this tab from an earlier sign-up
@@ -70,18 +86,25 @@ export default function RegisterPage() {
     } catch (error) {
       if (getErrorStatus(error) === 409) {
         setError('email', { type: 'server', message: 'Email already registered' }, { shouldFocus: true })
-      } else if (
-        !applyFieldErrors(error, setError, ['fullName', 'email', 'phone', 'password'])
-      ) {
+      } else if (applyFieldErrors(error, setError, SERVER_FIELDS)) {
+        // The server's order isn't fixed: focus the first wrong field in the form's order
+        const firstWrong = SERVER_FIELDS.find((name) => getFieldState(name).error)
+        if (firstWrong) setFocus(firstWrong)
+      } else {
+        // 429 and anything else without field errors
         setFormError(getErrorMessage(error))
       }
     }
   }
 
   return (
-    <AuthCard
+    <AuthSplitCard
+      image={couplePhoto}
+      imagePosition="center 30%"
+      imageTitle="Your forever starts here."
+      imageText="Find trusted vendors, manage your budget and plan every detail together."
       title="Create your account"
-      description="Create your couple account to start planning."
+      description="Start planning your big day in just a few minutes."
       footer={
         <>
           Already have an account?{' '}
@@ -98,26 +121,47 @@ export default function RegisterPage() {
           Choose a different account type
         </Link>
 
-        <FormField label="Full name" error={errors.fullName?.message}>
-          <Input autoComplete="name" {...register('fullName')} />
+        <div className="grid gap-5 sm:grid-cols-2">
+          {/* autoComplete off: the browser would fill the same saved name into both */}
+          <FormField label="Bride name" error={errors.brideName?.message}>
+            <Input
+              autoComplete="off"
+              placeholder="Enter bride's name"
+              {...register('brideName')}
+            />
+          </FormField>
+          <FormField label="Groom name" error={errors.groomName?.message}>
+            <Input
+              autoComplete="off"
+              placeholder="Enter groom's name"
+              {...register('groomName')}
+            />
+          </FormField>
+        </div>
+
+        <FormField
+          label="Phone number"
+          hint="Sri Lankan mobile number. +94 is added for you."
+          error={errors.phone?.message}
+        >
+          <Input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel-national"
+            placeholder="77 123 4567"
+            leftSlot="+94"
+            {...register('phone')}
+          />
         </FormField>
 
-        <FormField label="Email" error={errors.email?.message}>
+        <FormField label="Email address" error={errors.email?.message}>
           <Input
             type="email"
             autoComplete="email"
             inputMode="email"
-            placeholder="you@example.com"
+            placeholder="name@example.com"
             {...register('email')}
           />
-        </FormField>
-
-        <FormField
-          label="Phone (optional)"
-          hint="For example +94771234567"
-          error={errors.phone?.message}
-        >
-          <Input type="tel" autoComplete="tel" inputMode="tel" {...register('phone')} />
         </FormField>
 
         <FormField
@@ -125,29 +169,36 @@ export default function RegisterPage() {
           hint="8–72 characters, with at least one letter and one number."
           error={errors.password?.message}
         >
-          <PasswordInput autoComplete="new-password" {...register('password')} />
+          <PasswordInput
+            autoComplete="new-password"
+            placeholder="Create a password"
+            {...register('password')}
+          />
         </FormField>
 
         <FormField label="Confirm password" error={errors.confirmPassword?.message}>
-          <PasswordInput autoComplete="new-password" {...register('confirmPassword')} />
+          <PasswordInput
+            autoComplete="new-password"
+            placeholder="Re-enter password"
+            {...register('confirmPassword')}
+          />
         </FormField>
+
+        <Checkbox
+          label={
+            <>
+              I agree to the <NewTabLink to={ROUTES.TERMS}>Terms</NewTabLink> and{' '}
+              <NewTabLink to={ROUTES.PRIVACY}>Privacy Policy</NewTabLink>.
+            </>
+          }
+          error={errors.acceptedTerms?.message}
+          {...register('acceptedTerms')}
+        />
 
         <Button type="submit" variant="gradient" fullWidth isLoading={isSubmitting}>
           Create account
         </Button>
-
-        <p className="text-center text-small text-fg-secondary">
-          By creating an account you agree to the{' '}
-          <Link to={ROUTES.TERMS} className={authLinkClasses}>
-            Terms
-          </Link>{' '}
-          and{' '}
-          <Link to={ROUTES.PRIVACY} className={authLinkClasses}>
-            Privacy Policy
-          </Link>
-          .
-        </p>
       </form>
-    </AuthCard>
+    </AuthSplitCard>
   )
 }

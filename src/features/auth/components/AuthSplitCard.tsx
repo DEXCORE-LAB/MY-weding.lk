@@ -43,6 +43,9 @@ type AuthSplitCardProps = {
   eyebrow?: ReactNode
   // Imported photo URL. Decorative (alt=""): the page says everything without it
   image: string
+  // CSS object-position for the crop, e.g. "center 30%" (SMW-94). Default: centre.
+  // Inline because Tailwind has no token for it
+  imagePosition?: string
   // White text at the bottom of the photo, e.g. "Your account is protected."
   imageTitle?: string
   imageText?: string
@@ -58,6 +61,7 @@ export default function AuthSplitCard({
   footer,
   eyebrow,
   image,
+  imagePosition,
   imageTitle,
   imageText,
 }: AuthSplitCardProps) {
@@ -79,6 +83,7 @@ export default function AuthSplitCard({
             src={image}
             alt=""
             className="absolute inset-0 size-full object-cover"
+            style={imagePosition ? { objectPosition: imagePosition } : undefined}
             // Hidden below lg: lazy keeps phones from downloading it; on desktop it's on
             // screen, so it still loads right away
             loading="lazy"

@@ -1,5 +1,6 @@
 import { api, refreshSession } from '../../../lib/axios'
 import type {
+  CoupleRegisterRequest,
   ForgotPasswordRequest,
   LoginRequest,
   LoginResponse,
@@ -18,7 +19,8 @@ export async function login(body: LoginRequest) {
   return data
 }
 
-export async function registerCouple(body: RegisterRequest) {
+// SMW-94: 201 UserResponse; 400 fieldErrors (a field can repeat); 409 email taken
+export async function registerCouple(body: CoupleRegisterRequest) {
   const { data } = await api.post<UserResponse>('/auth/register/couple', body)
   return data
 }
