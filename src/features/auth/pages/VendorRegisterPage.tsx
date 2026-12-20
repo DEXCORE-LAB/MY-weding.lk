@@ -22,6 +22,8 @@ import AuthSplitCard from '../components/AuthSplitCard'
 import AuthStepLabel from '../components/AuthStepLabel'
 import CooldownSubmitButton from '../components/CooldownSubmitButton'
 import NewTabLink from '../components/NewTabLink'
+import RateLimitAlert from '../components/RateLimitAlert'
+import { useRateLimit } from '../hooks/useRateLimit'
 import { authLinkClasses } from '../components/authLinkClasses'
 import {
   vendorRegisterSchema,
@@ -48,6 +50,9 @@ export default function VendorRegisterPage() {
   const [formInfo, setFormInfo] = useState<string | null>(null)
   // Re-apply within 60 s of the last code (429): submit waits until then
   const [retryAt, setRetryAt] = useState(0)
+  // 429 RATE_LIMIT_EXCEEDED (SMW-106). Each submit clears both waits' messages, and one
+  // response sets at most one of them, so the two never show together
+  const rateLimit = useRateLimit()
 
   const {
     register,
@@ -68,8 +73,10 @@ export default function VendorRegisterPage() {
   if (user) return <Navigate to={ROUTES.dashboardFor(user.role)} replace />
 
   const onSubmit = async (values: VendorRegisterFormValues) => {
+    if (rateLimit.isBlocked) return
     setFormError(null)
     setFormInfo(null)
+    rateLimit.clear()
 
     try {
       await registerVendor({
@@ -85,6 +92,7 @@ export default function VendorRegisterPage() {
       // Push, not replace: Back lets them fix a mistyped email
       navigate(ROUTES.VERIFY_EMAIL)
     } catch (error) {
+      if (rateLimit.handleError(error)) return
       const errorCode = getErrorCode(error)
       if (errorCode === AUTH_ERROR_CODES.VENDOR_REAPPLY_COOLDOWN) {
         const seconds = getRetryAfter(error) ?? RESEND_COOLDOWN_SECONDS
@@ -162,7 +170,14 @@ export default function VendorRegisterPage() {
           {...register('acceptTerms')}
         />
 
-        <CooldownSubmitButton key={retryAt} availableAt={retryAt} isLoading={isSubmitting}>
+        <RateLimitAlert rateLimit={rateLimit} />
+
+        <CooldownSubmitButton
+          key={retryAt}
+          availableAt={retryAt}
+          isLoading={isSubmitting}
+          blocked={rateLimit.isBlocked}
+        >
           Continue
         </CooldownSubmitButton>
       </form>

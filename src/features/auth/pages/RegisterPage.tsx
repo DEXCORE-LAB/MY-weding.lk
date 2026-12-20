@@ -18,6 +18,8 @@ import { RESEND_COOLDOWN_SECONDS, savePendingVerification } from '../utils/pendi
 import { clearVendorApplicationToken } from '../utils/vendorApplicationToken'
 import AuthSplitCard from '../components/AuthSplitCard'
 import NewTabLink from '../components/NewTabLink'
+import RateLimitAlert from '../components/RateLimitAlert'
+import { useRateLimit } from '../hooks/useRateLimit'
 import { authLinkClasses } from '../components/authLinkClasses'
 import {
   coupleRegisterSchema,
@@ -41,6 +43,8 @@ export default function RegisterPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [formError, setFormError] = useState<string | null>(null)
+  // 429 RATE_LIMIT_EXCEEDED (SMW-106)
+  const rateLimit = useRateLimit()
 
   const {
     register,
@@ -65,7 +69,9 @@ export default function RegisterPage() {
   if (user) return <Navigate to={ROUTES.dashboardFor(user.role)} replace />
 
   const onSubmit = async (values: CoupleRegisterFormValues) => {
+    if (rateLimit.isBlocked) return
     setFormError(null)
+    rateLimit.clear()
 
     try {
       await registerCouple({
@@ -85,6 +91,7 @@ export default function RegisterPage() {
       // Push, not replace: Back lets them fix a mistyped email
       navigate(ROUTES.VERIFY_EMAIL)
     } catch (error) {
+      if (rateLimit.handleError(error)) return
       if (getErrorStatus(error) === 409) {
         setError('email', { type: 'server', message: 'Email already registered' }, { shouldFocus: true })
       } else if (applyFieldErrors(error, setError, SERVER_FIELDS)) {
@@ -92,7 +99,7 @@ export default function RegisterPage() {
         const firstWrong = SERVER_FIELDS.find((name) => getFieldState(name).error)
         if (firstWrong) setFocus(firstWrong)
       } else {
-        // 429 and anything else without field errors
+        // Anything else without field errors (incl. a 429 without the rate-limit code)
         setFormError(getErrorMessage(error))
       }
     }
@@ -196,7 +203,15 @@ export default function RegisterPage() {
           {...register('acceptedTerms')}
         />
 
-        <Button type="submit" variant="gradient" fullWidth isLoading={isSubmitting}>
+        <RateLimitAlert rateLimit={rateLimit} />
+
+        <Button
+          type="submit"
+          variant="gradient"
+          fullWidth
+          isLoading={isSubmitting}
+          disabled={rateLimit.isBlocked}
+        >
           Create account
         </Button>
       </form>
