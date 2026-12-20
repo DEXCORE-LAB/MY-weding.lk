@@ -14,7 +14,7 @@ import FormField from '../../../components/form/FormField'
 import Input from '../../../components/form/Input'
 import PasswordInput from '../../../components/form/PasswordInput'
 import { registerCouple } from '../api/authApi'
-import { savePendingVerification } from '../utils/pendingVerification'
+import { RESEND_COOLDOWN_SECONDS, savePendingVerification } from '../utils/pendingVerification'
 import { clearVendorApplicationToken } from '../utils/vendorApplicationToken'
 import AuthSplitCard from '../components/AuthSplitCard'
 import NewTabLink from '../components/NewTabLink'
@@ -77,8 +77,9 @@ export default function RegisterPage() {
         password: values.password,
         acceptedTerms: true,
       })
-      // The backend just emailed a code. Stored, so the code page survives a refresh
-      savePendingVerification(values.email, 'COUPLE')
+      // The backend just emailed a code. Stored, so the code page survives a refresh.
+      // The phone is for the SMS option (behind VITE_SMS_VERIFICATION)
+      savePendingVerification(values.email, 'COUPLE', RESEND_COOLDOWN_SECONDS, true, values.phone)
       // Drop any vendor application token left in this tab from an earlier sign-up
       clearVendorApplicationToken()
       // Push, not replace: Back lets them fix a mistyped email

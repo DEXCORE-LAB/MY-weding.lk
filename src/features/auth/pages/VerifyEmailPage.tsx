@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { ArrowLeft, Mail, MailCheck } from 'lucide-react'
+import { ArrowLeft, Mail, MailCheck, Smartphone } from 'lucide-react'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
 import { notify } from '../../../lib/notify'
@@ -18,12 +18,22 @@ import { authLinkClasses } from '../components/authLinkClasses'
 import type { AccountType, VerifyEmailResponse } from '../types/auth'
 import { clearPendingVerification, getPendingVerification } from '../utils/pendingVerification'
 import { saveVendorApplicationToken } from '../utils/vendorApplicationToken'
+import { formatPhone } from '../utils/formatPhone'
 import couplePhoto from '../../../assets/auth/auth-verify-email.webp'
+import phonePhoto from '../../../assets/auth/auth-verify-phone.webp'
 import vendorPhoto from '../../../assets/auth/verify-vendor.jpg'
 
 // On the photo (desktop only). Not "two-step": we only verify the email
 const PHOTO_TITLE = 'Your account is protected.'
 const PHOTO_TEXT = 'Email verification keeps your plans, payments and messages safe.'
+
+// SMS view (SMW-94), text from the Figma frame
+const SMS_PHOTO = {
+  image: phonePhoto,
+  imagePosition: 'center 30%',
+  imageTitle: 'One more step to stay secure.',
+  imageText: "We'll text you a one-time code. It only takes a few seconds.",
+}
 
 function BackLink({ to, children }: { to: string; children: string }) {
   return (
@@ -66,8 +76,10 @@ export default function VerifyEmailPage() {
   // "Use a different email": back to the email form, keeping what they typed
   const [changingEmail, setChangingEmail] = useState(false)
   const [vendorAlreadyVerified, setVendorAlreadyVerified] = useState(false)
-  // Only switchable when VITE_SMS_VERIFICATION is "true"; SMS itself isn't built yet
+  // Only switchable when VITE_SMS_VERIFICATION is "true" and a phone is stored
   const [method, setMethod] = useState<VerificationMethod>('EMAIL')
+  // The SMS form mounts on the first switch to Mobile, then stays (hidden) to keep its state
+  const [smsOpened, setSmsOpened] = useState(false)
 
   // Logged in and not known to be verified: their own email (null = unknown, so allow it)
   const sessionEmail = user && user.emailVerified !== true ? user.email : null
@@ -82,6 +94,16 @@ export default function VerifyEmailPage() {
       ? { image: vendorPhoto }
       : { image: couplePhoto, imagePosition: 'center 30%' }
   const photoProps = { ...photo, imageTitle: PHOTO_TITLE, imageText: PHOTO_TEXT }
+
+  // Couples who signed up in this tab (phone stored); not login, typed emails or vendors
+  const smsPhone =
+    SMS_VERIFICATION_ENABLED && pending?.accountType === 'COUPLE' ? pending.phone : undefined
+  const showSms = smsPhone !== undefined && method === 'SMS'
+
+  const changeMethod = (value: VerificationMethod) => {
+    setMethod(value)
+    if (value === 'SMS') setSmsOpened(true)
+  }
 
   const handleVerified = async (result: VerifyEmailResponse | null) => {
     if (!email) return
@@ -171,19 +193,33 @@ export default function VerifyEmailPage() {
     )
   }
 
+  const emailDescription = (
+    <>
+      We sent a 6-digit code to{' '}
+      <span className="font-semibold break-all text-fg">{email}</span>. Enter it below to
+      continue. It can take a minute, so check your spam folder too.
+    </>
+  )
+
   return (
     <AuthSplitCard
-      icon={Mail}
-      {...photoProps}
-      title="Verify your email"
+      {...(showSms ? SMS_PHOTO : photoProps)}
+      icon={showSms ? Smartphone : Mail}
+      title={showSms ? 'Verify your phone' : 'Verify your email'}
       description={
-        <>
-          We sent a 6-digit code to{' '}
-          <span className="font-semibold break-all text-fg">{email}</span>. Enter it below to
-          continue. It can take a minute, so check your spam folder too.
-        </>
+        showSms && smsPhone ? (
+          <>
+            We send the 6-digit code by SMS to{' '}
+            <span className="font-semibold whitespace-nowrap text-fg">
+              {formatPhone(smsPhone)}
+            </span>
+            . Enter it below to continue.
+          </>
+        ) : (
+          emailDescription
+        )
       }
-      // Email from sign-up: back to that form (fixes a mistyped email)
+      // Email from sign-up: back to that form (fixes a mistyped email or phone)
       footer={
         pending ? (
           <BackLink to={signUpRoute(pending.accountType)}>
@@ -194,17 +230,13 @@ export default function VerifyEmailPage() {
         )
       }
     >
-      {SMS_VERIFICATION_ENABLED && (
-        <VerificationMethodToggle value={method} onChange={setMethod} className="mb-5" />
-      )}
-      {method === 'SMS' && (
-        <FormAlert variant="info">
-          Codes by text message aren't available yet. Use the code we emailed you.
-        </FormAlert>
+      {smsPhone !== undefined && (
+        <VerificationMethodToggle value={method} onChange={changeMethod} className="mb-5" />
       )}
 
-      {/* hidden, not unmounted: switching back keeps the typed code and the countdowns */}
-      <div hidden={method === 'SMS'}>
+      {/* hidden attribute, not unmounted: switching back keeps the typed code and countdowns,
+          and the hidden form's announcements aren't read */}
+      <div hidden={showSms}>
         {/* key: a different email starts a fresh form (no old errors or lock) */}
         <VerifyCodeForm
           key={email}
@@ -225,6 +257,21 @@ export default function VerifyEmailPage() {
           </Button>
         )}
       </div>
+
+      {smsPhone !== undefined && smsOpened && (
+        <div hidden={!showSms}>
+          <VerifyCodeForm
+            email={email}
+            method="SMS"
+            resendAvailableAt={pending?.sms?.resendAvailableAt}
+            codeSentAt={pending?.sms?.codeSentAt}
+            needsFirstSend={!pending?.sms}
+            // Opened from the toggle: focus stays on it
+            autoFocusCode={false}
+            onVerified={handleVerified}
+          />
+        </div>
+      )}
     </AuthSplitCard>
   )
 }

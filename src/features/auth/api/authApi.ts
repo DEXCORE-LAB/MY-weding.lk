@@ -7,11 +7,13 @@ import type {
   RegisterRequest,
   ResendVerificationRequest,
   ResetPasswordRequest,
+  SendPhoneCodeRequest,
   UserResponse,
   VendorApplicationRequest,
   VendorApplicationResponse,
   VerifyEmailRequest,
   VerifyEmailResponse,
+  VerifyPhoneRequest,
 } from '../types/auth'
 
 export async function login(body: LoginRequest) {
@@ -60,6 +62,35 @@ export async function verifyEmail(body: VerifyEmailRequest) {
 // 429 RESEND_COOLDOWN + Retry-After within 60 s of the last code
 export async function resendVerification(body: ResendVerificationRequest) {
   await api.post('/auth/resend-verification', body)
+}
+
+export const SMS_NOT_AVAILABLE_MESSAGE =
+  "SMS verification isn't available yet. Use the code we emailed you."
+
+// Thrown by the SMS stubs below; no request was made
+export class SmsNotAvailableError extends Error {
+  constructor() {
+    super(SMS_NOT_AVAILABLE_MESSAGE)
+    this.name = 'SmsNotAvailableError'
+  }
+}
+
+// TODO(M1): SMS codes aren't on the backend yet (later ticket), so both reject without a request.
+// Proposed contract (SMW-94), same style as verify-email / resend-verification, both public:
+//   POST /auth/send-phone-code { email } → 204 always (also unknown email, no phone, already
+//     verified). Texts the phone stored on the account; a new code kills older ones; 10 min expiry.
+//     429 SMS_RESEND_COOLDOWN + Retry-After (60 s), 429 SMS_DAILY_LIMIT + Retry-After (5 a day),
+//     400 fieldErrors (email), 503 SMS_UNAVAILABLE (provider down). Retry-After exposed via CORS.
+//   POST /auth/verify-phone { email, code } → 204 (couples only); 400 VERIFICATION_CODE_INVALID
+//     (wrong/expired/unknown email, one code on purpose), 400 VERIFICATION_CODE_LOCKED (5 tries),
+//     400 fieldErrors (email, code).
+//   Open decision: does a verified phone count as verified for login (403 EMAIL_NOT_VERIFIED)?
+export const sendSmsCode: (body: SendPhoneCodeRequest) => Promise<void> = async () => {
+  throw new SmsNotAvailableError()
+}
+
+export const verifySmsCode: (body: VerifyPhoneRequest) => Promise<void> = async () => {
+  throw new SmsNotAvailableError()
 }
 
 // Vendor sign-up step 2 (SMW-97). Public: the application token from verify-email is the proof.

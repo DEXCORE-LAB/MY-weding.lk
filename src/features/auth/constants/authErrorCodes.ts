@@ -6,6 +6,10 @@ export const AUTH_ERROR_CODES = {
   VERIFICATION_CODE_LOCKED: 'VERIFICATION_CODE_LOCKED',
   // resend-verification, 429 + Retry-After
   RESEND_COOLDOWN: 'RESEND_COOLDOWN',
+  // send-phone-code (proposed, SMW-94; not on the backend yet): 429 + Retry-After, 503
+  SMS_RESEND_COOLDOWN: 'SMS_RESEND_COOLDOWN',
+  SMS_DAILY_LIMIT: 'SMS_DAILY_LIMIT',
+  SMS_UNAVAILABLE: 'SMS_UNAVAILABLE',
   // register/vendor, 429 + Retry-After
   VENDOR_REAPPLY_COOLDOWN: 'VENDOR_REAPPLY_COOLDOWN',
   // register/vendor, 409

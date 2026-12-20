@@ -77,6 +77,17 @@ export type ResendVerificationRequest = {
   email: string
 }
 
+// Proposed SMS contract (SMW-94, backend not built): keyed by the account email; the backend
+// texts the phone stored on the account, never a number sent by the client
+export type SendPhoneCodeRequest = {
+  email: string
+}
+
+export type VerifyPhoneRequest = {
+  email: string
+  code: string
+}
+
 // Where a vendor is in sign-up (SMW-90); null for couples and admins
 export type VendorAccountStatus =
   | 'EMAIL_NOT_VERIFIED'
