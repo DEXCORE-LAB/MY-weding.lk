@@ -29,6 +29,7 @@ export const registerFields = z.object({
   confirmPassword: confirmPasswordSchema,
 })
 
+// TODO(M1): remove with the old couple form in SMW-94 step 3 (couples use coupleRegisterSchema)
 export const registerSchema = registerFields.refine((data) => data.password === data.confirmPassword, {
   path: ['confirmPassword'],
   error: 'Passwords do not match',
