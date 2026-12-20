@@ -25,14 +25,26 @@ export type LoginResponse = {
 // Roles you can sign up as (admins are seeded); set by /register/couple or /register/vendor
 export type AccountType = Extract<Role, 'COUPLE' | 'VENDOR'>
 
-// Same body for couple and vendor; the role comes from the URL
+// Couple sign-up (SMW-94). Confirm-password stays in the form, the backend doesn't take it
+export type CoupleRegisterRequest = {
+  email: string
+  password: string
+  brideName: string
+  groomName: string
+  // Sri Lankan mobile; we send +94 and 9 digits, the backend stores the same
+  phone: string
+  // The backend rejects false or a missing value
+  acceptedTerms: true
+}
+
+// Vendor step 1 (couples use CoupleRegisterRequest since SMW-94)
 export type RegisterRequest = {
   email: string
   password: string
   fullName: string
   // Leave it out when empty, the backend rejects ""
   phone?: string
-  // Sent by the vendor form (SMW-95). The backend ignores it until SMW-94 makes it required
+  // Sent by the vendor form (SMW-95). The vendor endpoint ignores it for now
   acceptTerms?: boolean
 }
 
@@ -65,6 +77,17 @@ export type ResendVerificationRequest = {
   email: string
 }
 
+// Proposed SMS contract (SMW-94, backend not built): keyed by the account email; the backend
+// texts the phone stored on the account, never a number sent by the client
+export type SendPhoneCodeRequest = {
+  email: string
+}
+
+export type VerifyPhoneRequest = {
+  email: string
+  code: string
+}
+
 // Where a vendor is in sign-up (SMW-90); null for couples and admins
 export type VendorAccountStatus =
   | 'EMAIL_NOT_VERIFIED'
@@ -84,6 +107,9 @@ export type UserResponse = {
   emailVerified: boolean
   createdAt: string
   vendorStatus: VendorAccountStatus | null
+  // SMW-94: couples only; null for older couples and everyone else. fullName is "Bride & Groom"
+  brideName: string | null
+  groomName: string | null
 }
 
 // The "data" part of POST /vendor-applications (SMW-96/97). Leave optional fields out when empty

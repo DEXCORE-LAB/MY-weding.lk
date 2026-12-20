@@ -40,7 +40,8 @@ export default function EmailVerificationBanner() {
   const enterCode = async () => {
     const result = await resend(user.email)
     if (result.status !== 'sent' && result.status !== 'cooldown') return
-    savePendingVerification(user.email, accountType, result.waitSeconds)
+    // After a 429 no new code went out, so no new send time (expiry timer stays hidden)
+    savePendingVerification(user.email, accountType, result.waitSeconds, result.status === 'sent')
     navigate(ROUTES.VERIFY_EMAIL)
   }
 

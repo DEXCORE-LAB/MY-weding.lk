@@ -1,38 +1,50 @@
-import Button from '../../../components/ui/Button'
 import { useSecondsLeft } from '../hooks/useSecondsLeft'
+import { formatCountdown } from '../utils/formatCountdown'
+import { authLinkClasses } from './authLinkClasses'
 
 type ResendCodeButtonProps = {
-  // ms timestamp; disabled with a countdown until then. Render with key={availableAt}
+  // ms timestamp; a countdown instead of the button until then. Render with key={availableAt}
   availableAt: number
   isSending: boolean
   onResend: () => void
+  // The countdown just ended (the parent announces it)
+  onAvailable?: () => void
 }
 
-// SMW-93. "Resend code", or "Resend code in 42s" while the backend would answer 429
+// SMW-93, inline since SMW-94: "Resend code", or "Resend available in 0:42" while the
+// backend would answer 429
 export default function ResendCodeButton({
   availableAt,
   isSending,
   onResend,
+  onAvailable,
 }: ResendCodeButtonProps) {
-  const secondsLeft = useSecondsLeft(availableAt)
-  const waiting = secondsLeft > 0
+  const secondsLeft = useSecondsLeft(availableAt, onAvailable)
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <p className="text-center text-body text-fg-secondary">
-        Didn't get it? Check your spam folder, or get a new code.
-      </p>
-      {/* No aria-live: a number read out every second is noise. The label is current
-          whenever a screen reader reaches the button */}
-      <Button
-        variant="secondary"
-        fullWidth
-        isLoading={isSending}
-        disabled={waiting}
-        onClick={onResend}
-      >
-        {waiting ? `Resend code in ${secondsLeft}s` : 'Resend code'}
-      </Button>
-    </div>
+    // No aria-live on the countdown: a number read out every second is noise
+    <p className="text-center text-body text-fg-secondary">
+      Didn't receive the code?{' '}
+      {secondsLeft > 0 ? (
+        <>
+          Resend available in{' '}
+          <span className="font-semibold text-fg tabular-nums">
+            {formatCountdown(secondsLeft)}
+          </span>
+        </>
+      ) : (
+        // aria-disabled, not disabled: a disabled button would drop the keyboard focus
+        <button
+          type="button"
+          className={`${authLinkClasses} aria-disabled:cursor-wait`}
+          aria-disabled={isSending || undefined}
+          onClick={() => {
+            if (!isSending) onResend()
+          }}
+        >
+          {isSending ? 'Sending…' : 'Resend code'}
+        </button>
+      )}
+    </p>
   )
 }

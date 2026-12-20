@@ -840,6 +840,18 @@ export default function ComponentsDemoPage() {
           <FormField label="Password">
             <PasswordInput placeholder="Your password" />
           </FormField>
+          <FormField label="Left slot (prefix)" hint="Sri Lankan mobile, starts with +94. E.g. 77 123 4567">
+            <Input type="tel" inputMode="tel" placeholder="77 123 4567" leftSlot="+94" />
+          </FormField>
+          <FormField label="Left slot, error" error="Enter a Sri Lankan mobile number, e.g. 77 123 4567">
+            <Input type="tel" defaultValue="11 234 567" leftSlot="+94" />
+          </FormField>
+          <FormField label="Left slot, disabled">
+            <Input type="tel" disabled defaultValue="77 123 4567" leftSlot="+94" />
+          </FormField>
+          <FormField label="Left slot (icon)">
+            <Input placeholder="Search guests" leftSlot={<Search />} />
+          </FormField>
         </div>
       </Section>
 

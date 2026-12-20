@@ -34,8 +34,10 @@ const TEXT_SHADOW_STYLE = {
 }
 
 type AuthSplitCardProps = {
-  title: string
-  description: ReactNode
+  // Leave out title (and description) when the children draw their own AuthCardHeader,
+  // e.g. the verify page's Email / Mobile views (SMW-94)
+  title?: string
+  description?: ReactNode
   children: ReactNode
   icon?: LucideIcon
   footer?: ReactNode
@@ -43,6 +45,9 @@ type AuthSplitCardProps = {
   eyebrow?: ReactNode
   // Imported photo URL. Decorative (alt=""): the page says everything without it
   image: string
+  // CSS object-position for the crop, e.g. "center 30%" (SMW-94). Default: centre.
+  // Inline because Tailwind has no token for it
+  imagePosition?: string
   // White text at the bottom of the photo, e.g. "Your account is protected."
   imageTitle?: string
   imageText?: string
@@ -58,6 +63,7 @@ export default function AuthSplitCard({
   footer,
   eyebrow,
   image,
+  imagePosition,
   imageTitle,
   imageText,
 }: AuthSplitCardProps) {
@@ -79,6 +85,7 @@ export default function AuthSplitCard({
             src={image}
             alt=""
             className="absolute inset-0 size-full object-cover"
+            style={imagePosition ? { objectPosition: imagePosition } : undefined}
             // Hidden below lg: lazy keeps phones from downloading it; on desktop it's on
             // screen, so it still loads right away
             loading="lazy"
@@ -110,12 +117,14 @@ export default function AuthSplitCard({
         </div>
         {/* min-h: a short view (e.g. one button) still shows a decent slice of photo */}
         <div className="flex min-w-0 flex-1 flex-col justify-center p-6 sm:p-8 lg:min-h-120 lg:p-10">
-          <AuthCardHeader
-            title={title}
-            description={description}
-            icon={icon}
-            eyebrow={eyebrow}
-          />
+          {title && (
+            <AuthCardHeader
+              title={title}
+              description={description}
+              icon={icon}
+              eyebrow={eyebrow}
+            />
+          )}
           {children}
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ROUTES } from '../../../constants/routes'
@@ -17,7 +17,9 @@ import PasswordInput from '../../../components/form/PasswordInput'
 import AuthCard from '../components/AuthCard'
 import { authLinkClasses } from '../components/authLinkClasses'
 import { AUTH_ERROR_CODES } from '../constants/authErrorCodes'
+import { useResendVerification } from '../hooks/useResendVerification'
 import { loginSchema, type LoginFormValues } from '../schemas/loginSchema'
+import { savePendingVerification } from '../utils/pendingVerification'
 
 // The code page sends { email, emailVerified } in the navigation state (kept out of the URL)
 function readLoginState(state: unknown) {
@@ -56,6 +58,8 @@ function vendorBlockMessage(code: string | undefined): ReactNode {
 // SMW-49
 export default function LoginPage() {
   const { user, login } = useAuth()
+  const navigate = useNavigate()
+  const { resend } = useResendVerification()
   const [searchParams] = useSearchParams()
   const redirect = safeRedirect(searchParams.get('redirect'))
   const { email: prefilledEmail, emailVerified } = readLoginState(useLocation().state)
@@ -84,6 +88,22 @@ export default function LoginPage() {
   // else to their own dashboard. ProtectedRoute bounces a redirect to another role's area
   if (user) return <Navigate to={redirect ?? ROUTES.dashboardFor(user.role)} replace />
 
+  // SMW-94: right password, email not verified yet. Send a fresh code (the sign-up one has
+  // likely expired) and open the code page whatever happens; the hook shows the toasts
+  const goVerifyEmail = async (email: string) => {
+    const result = await resend(email)
+    if (result.status === 'sent') {
+      savePendingVerification(email, null, result.waitSeconds)
+    } else if (result.status === 'cooldown') {
+      // No new code went out: countdown from Retry-After, no new send time
+      savePendingVerification(email, null, result.waitSeconds, false)
+    } else {
+      // Not sent: "Resend code" is available right away
+      savePendingVerification(email, null, 0, false)
+    }
+    navigate(ROUTES.VERIFY_EMAIL)
+  }
+
   const onSubmit = async (values: LoginFormValues) => {
     setFormError(null)
     setFormInfo(null)
@@ -92,7 +112,9 @@ export default function LoginPage() {
     } catch (error) {
       const status = getErrorStatus(error)
       if (status === 401) setFormError('Invalid email or password')
-      else if (getErrorCode(error) === AUTH_ERROR_CODES.VENDOR_PENDING_REVIEW) {
+      else if (getErrorCode(error) === AUTH_ERROR_CODES.EMAIL_NOT_VERIFIED) {
+        await goVerifyEmail(values.email)
+      } else if (getErrorCode(error) === AUTH_ERROR_CODES.VENDOR_PENDING_REVIEW) {
         setFormInfo(PENDING_REVIEW)
       } else if (status === 403) {
         // A vendor code, else the only other 403: a disabled account

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ExternalLink } from 'lucide-react'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
 import { applyFieldErrors } from '../../../utils/applyFieldErrors'
@@ -22,6 +21,7 @@ import { clearVendorApplicationToken } from '../utils/vendorApplicationToken'
 import AuthSplitCard from '../components/AuthSplitCard'
 import AuthStepLabel from '../components/AuthStepLabel'
 import CooldownSubmitButton from '../components/CooldownSubmitButton'
+import NewTabLink from '../components/NewTabLink'
 import { authLinkClasses } from '../components/authLinkClasses'
 import {
   vendorRegisterSchema,
@@ -37,17 +37,6 @@ const REAPPLY_COOLDOWN =
 // Outside the component: the hooks lint reads Date.now() in the handler as a render call
 function msFromNow(seconds: number) {
   return Date.now() + seconds * 1000
-}
-
-// Opens in a new tab so the half-filled form isn't lost
-function NewTabLink({ to, children }: { to: string; children: string }) {
-  return (
-    <Link to={to} target="_blank" rel="noopener noreferrer" className={authLinkClasses}>
-      {children}
-      <ExternalLink className="ml-0.5 inline-block size-3.5 align-text-top" aria-hidden="true" />
-      <span className="sr-only"> (opens in a new tab)</span>
-    </Link>
-  )
 }
 
 // Vendor sign-up step 1 of 2 (SMW-95). Then /verify-email, then step 2 (SMW-97)
