@@ -6,6 +6,8 @@ type CooldownSubmitButtonProps = {
   // ms timestamp; 0 = no wait. Render with key={availableAt}
   availableAt: number
   isLoading: boolean
+  // Disabled for another reason (a rate limit, SMW-106); the label stays normal
+  blocked?: boolean
   children: ReactNode
 }
 
@@ -13,6 +15,7 @@ type CooldownSubmitButtonProps = {
 export default function CooldownSubmitButton({
   availableAt,
   isLoading,
+  blocked = false,
   children,
 }: CooldownSubmitButtonProps) {
   const secondsLeft = useSecondsLeft(availableAt)
@@ -24,7 +27,7 @@ export default function CooldownSubmitButton({
       variant="gradient"
       fullWidth
       isLoading={isLoading}
-      disabled={waiting}
+      disabled={waiting || blocked}
     >
       {waiting ? `Try again in ${secondsLeft}s` : children}
     </Button>

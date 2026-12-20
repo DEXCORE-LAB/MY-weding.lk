@@ -8,6 +8,9 @@ type FormAlertProps = {
   variant?: FormAlertVariant
   children: ReactNode
   className?: string
+  // false = no live region role, for text that changes while shown (e.g. a countdown);
+  // the caller then announces it itself (SMW-106). Default true
+  announce?: boolean
 }
 
 const variants = {
@@ -28,12 +31,17 @@ const variants = {
 } as const
 
 // Render it conditionally so screen readers announce it
-export default function FormAlert({ variant = 'error', children, className }: FormAlertProps) {
+export default function FormAlert({
+  variant = 'error',
+  children,
+  className,
+  announce = true,
+}: FormAlertProps) {
   const { box, icon, Icon, role } = variants[variant]
 
   return (
     <div
-      role={role}
+      role={announce ? role : undefined}
       // One line = 36px like inputs; longer messages grow
       className={cn(
         'flex min-h-9 items-center rounded-card-sm border px-4 py-1.5 text-body',

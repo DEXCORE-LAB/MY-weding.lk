@@ -13,6 +13,7 @@ import {
   setResendAvailableIn,
   setSmsResendAvailableIn,
 } from '../utils/pendingVerification'
+import { formatWaitForSpeech } from '../utils/formatWaitForSpeech'
 
 const SMS_COOLDOWN_CODES: (string | undefined)[] = [
   AUTH_ERROR_CODES.SMS_RESEND_COOLDOWN,
@@ -45,12 +46,26 @@ export function useResendVerification(method: VerificationMethod = 'EMAIL') {
       notify.success(`We've sent a new code to ${email}.`)
       return { status: 'sent', waitSeconds: RESEND_COOLDOWN_SECONDS }
     } catch (error) {
-      if (getErrorCode(error) === AUTH_ERROR_CODES.RESEND_COOLDOWN) {
+      const errorCode = getErrorCode(error)
+      if (errorCode === AUTH_ERROR_CODES.RESEND_COOLDOWN) {
         // The backend's own count wins (e.g. a code sent from another tab)
         const waitSeconds = getRetryAfter(error) ?? RESEND_COOLDOWN_SECONDS
         setResendAvailableIn(email, waitSeconds)
         // "Please wait 42 seconds before requesting a new code."
         notify.info(getErrorMessage(error, 'Please wait a moment before requesting a new code.'))
+        return { status: 'cooldown', waitSeconds }
+      }
+      if (errorCode === AUTH_ERROR_CODES.RATE_LIMIT_EXCEEDED) {
+        // SMW-106: same countdown as the cooldown. No Retry-After = nothing to wait for
+        const retryAfter = getRetryAfter(error)
+        const waitSeconds = retryAfter ?? 0
+        setResendAvailableIn(email, waitSeconds)
+        // Our words, not the backend's raw seconds (can be ~80000)
+        notify.info(
+          retryAfter
+            ? `Too many attempts. Please try again in ${formatWaitForSpeech(retryAfter)}.`
+            : getErrorMessage(error, 'Too many attempts. Please try again later.'),
+        )
         return { status: 'cooldown', waitSeconds }
       }
       notify.error(error, "We couldn't send a new code. Please try again.")

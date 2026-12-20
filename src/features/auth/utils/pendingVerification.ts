@@ -67,6 +67,11 @@ export function getPendingVerification(): PendingVerification | null {
   }
 }
 
+// After a 429 (RESEND_COOLDOWN or RATE_LIMIT_EXCEEDED, SMW-106): keep whichever wait ends later
+function laterOf(waitEnd: number, stored: number | undefined) {
+  return stored !== undefined && stored > waitEnd ? stored : waitEnd
+}
+
 function write(value: PendingVerification) {
   try {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(value))
@@ -94,10 +99,12 @@ export function savePendingVerification(
   const storedPhone = phone !== undefined && PHONE_PATTERN.test(phone) ? phone : same?.phone
   // A different phone makes the old SMS countdown meaningless
   const sms = storedPhone !== undefined && storedPhone === same?.phone ? same.sms : undefined
+  const waitEnd = now + waitSeconds * 1000
   write({
     email,
     accountType,
-    resendAvailableAt: now + waitSeconds * 1000,
+    // A real send starts a fresh 60 s; a 429 never shortens a longer known wait (SMW-106)
+    resendAvailableAt: codeSent ? waitEnd : laterOf(waitEnd, same?.resendAvailableAt),
     codeSentAt,
     phone: storedPhone,
     sms,
@@ -113,12 +120,15 @@ export function markCodeSent(email: string) {
   }
 }
 
-// After a 429 (cooldown from Retry-After; the send time stays). Only for the stored email,
-// so a resend for someone else never moves this countdown
+// After a 429 (cooldown from Retry-After; the send time stays, a longer stored wait wins).
+// Only for the stored email, so a resend for someone else never moves this countdown
 export function setResendAvailableIn(email: string, seconds: number) {
   const pending = getPendingVerification()
   if (pending?.email === email) {
-    write({ ...pending, resendAvailableAt: Date.now() + seconds * 1000 })
+    write({
+      ...pending,
+      resendAvailableAt: laterOf(Date.now() + seconds * 1000, pending.resendAvailableAt),
+    })
   }
 }
 

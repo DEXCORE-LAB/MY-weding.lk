@@ -14,7 +14,9 @@ import {
   verifyEmail,
   verifySmsCode,
 } from '../api/authApi'
+import { useRateLimit } from '../hooks/useRateLimit'
 import { useResendVerification } from '../hooks/useResendVerification'
+import RateLimitAlert from './RateLimitAlert'
 import ResendCodeButton from './ResendCodeButton'
 import CodeExpiryTimer from './CodeExpiryTimer'
 import type { VerificationMethod } from './VerificationMethodToggle'
@@ -68,6 +70,9 @@ export default function VerifyCodeForm({
   const [focusCodeCount, setFocusCodeCount] = useState(0)
   const [awaitingFirstSend, setAwaitingFirstSend] = useState(needsFirstSend)
   const { resend, isSending } = useResendVerification(method)
+  // Only for "Verify and continue" (SMW-106). Resend has its own countdown, toast and
+  // announcement, so each response is announced once, by one of them
+  const rateLimit = useRateLimit()
 
   const {
     control,
@@ -94,7 +99,11 @@ export default function VerifyCodeForm({
     }
     if (result.status === 'sent' || result.status === 'cooldown') {
       setAwaitingFirstSend(false)
-      setResendAt(Date.now() + result.waitSeconds * 1000)
+      const waitEnd = Date.now() + result.waitSeconds * 1000
+      // A real send starts a fresh 60 s; a 429 never shortens a longer wait (SMW-106)
+      setResendAt((current) =>
+        result.status === 'sent' ? waitEnd : Math.max(current, waitEnd),
+      )
       setFocusCodeCount((count) => count + 1)
     }
     if (result.status === 'sent') {
@@ -107,7 +116,9 @@ export default function VerifyCodeForm({
   }
 
   const onSubmit = async ({ code }: VerifyCodeFormValues) => {
+    if (rateLimit.isBlocked) return
     setFormError(null)
+    rateLimit.clear()
     try {
       if (method === 'SMS') {
         // TODO(M1): what follows depends on the open decision in authApi (phone = verified?)
@@ -121,6 +132,8 @@ export default function VerifyCodeForm({
       const errorCode = getErrorCode(error)
       if (error instanceof SmsNotAvailableError) {
         setFormError(error.message)
+      } else if (rateLimit.handleError(error)) {
+        // Shown above the button; the code and the lock state stay as they were
       } else if (errorCode === AUTH_ERROR_CODES.VERIFICATION_CODE_INVALID) {
         setError('code', { type: 'server', message: WRONG_CODE[method] }, { shouldFocus: true })
       } else if (errorCode === AUTH_ERROR_CODES.VERIFICATION_CODE_LOCKED) {
@@ -175,12 +188,14 @@ export default function VerifyCodeForm({
         )}
       </div>
 
+      <RateLimitAlert rateLimit={rateLimit} />
+
       <Button
         type="submit"
         variant="gradient"
         fullWidth
         isLoading={isSubmitting}
-        disabled={locked}
+        disabled={locked || rateLimit.isBlocked}
       >
         Verify and continue
       </Button>

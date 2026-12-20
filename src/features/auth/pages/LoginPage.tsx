@@ -15,8 +15,10 @@ import FormField from '../../../components/form/FormField'
 import Input from '../../../components/form/Input'
 import PasswordInput from '../../../components/form/PasswordInput'
 import AuthCard from '../components/AuthCard'
+import RateLimitAlert from '../components/RateLimitAlert'
 import { authLinkClasses } from '../components/authLinkClasses'
 import { AUTH_ERROR_CODES } from '../constants/authErrorCodes'
+import { useRateLimit } from '../hooks/useRateLimit'
 import { useResendVerification } from '../hooks/useResendVerification'
 import { loginSchema, type LoginFormValues } from '../schemas/loginSchema'
 import { savePendingVerification } from '../utils/pendingVerification'
@@ -60,6 +62,8 @@ export default function LoginPage() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
   const { resend } = useResendVerification()
+  // 429 on /auth/login itself (SMW-106); the auto-resend's 429s are handled by the hook
+  const rateLimit = useRateLimit()
   const [searchParams] = useSearchParams()
   const redirect = safeRedirect(searchParams.get('redirect'))
   const { email: prefilledEmail, emailVerified } = readLoginState(useLocation().state)
@@ -95,7 +99,8 @@ export default function LoginPage() {
     if (result.status === 'sent') {
       savePendingVerification(email, null, result.waitSeconds)
     } else if (result.status === 'cooldown') {
-      // No new code went out: countdown from Retry-After, no new send time
+      // 429 RESEND_COOLDOWN or RATE_LIMIT_EXCEEDED (SMW-106): no new code went out, so
+      // countdown from Retry-After (a longer stored wait is kept), no new send time
       savePendingVerification(email, null, result.waitSeconds, false)
     } else {
       // Not sent: "Resend code" is available right away
@@ -105,11 +110,14 @@ export default function LoginPage() {
   }
 
   const onSubmit = async (values: LoginFormValues) => {
+    if (rateLimit.isBlocked) return
     setFormError(null)
     setFormInfo(null)
+    rateLimit.clear()
     try {
       await login(values)
     } catch (error) {
+      if (rateLimit.handleError(error)) return
       const status = getErrorStatus(error)
       if (status === 401) setFormError('Invalid email or password')
       else if (getErrorCode(error) === AUTH_ERROR_CODES.EMAIL_NOT_VERIFIED) {
@@ -145,7 +153,7 @@ export default function LoginPage() {
         {formError && <FormAlert>{formError}</FormAlert>}
         {formInfo && <FormAlert variant="info">{formInfo}</FormAlert>}
         {/* SMW-93: came from the code page */}
-        {emailVerified && !formError && !formInfo && (
+        {emailVerified && !formError && !formInfo && !rateLimit.limit && (
           <FormAlert variant="success">Your email is verified. Log in to continue.</FormAlert>
         )}
 
@@ -171,7 +179,15 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <Button type="submit" variant="gradient" fullWidth isLoading={isSubmitting}>
+        <RateLimitAlert rateLimit={rateLimit} />
+
+        <Button
+          type="submit"
+          variant="gradient"
+          fullWidth
+          isLoading={isSubmitting}
+          disabled={rateLimit.isBlocked}
+        >
           Log in
         </Button>
       </form>

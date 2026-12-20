@@ -35,8 +35,9 @@ export default function EmailVerificationBanner() {
     setDismissed(user)
   }
 
-  // The code from sign-up has likely expired, so send a fresh one first. A 429 means one
-  // went out under a minute ago, which still works: go anyway, with the backend's wait
+  // The code from sign-up has likely expired, so send a fresh one first. A 429 (cooldown or,
+  // since SMW-106, rate limit) sends nothing, but the newest code may still work: go anyway,
+  // with the backend's wait
   const enterCode = async () => {
     const result = await resend(user.email)
     if (result.status !== 'sent' && result.status !== 'cooldown') return

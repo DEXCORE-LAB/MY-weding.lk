@@ -6,6 +6,9 @@ export const AUTH_ERROR_CODES = {
   VERIFICATION_CODE_LOCKED: 'VERIFICATION_CODE_LOCKED',
   // resend-verification, 429 + Retry-After
   RESEND_COOLDOWN: 'RESEND_COOLDOWN',
+  // the 7 public auth POSTs (login, register x2, verify, resend, forgot, reset), 429 +
+  // Retry-After (may be missing; can be up to a day). Per IP or per email: we can't tell which
+  RATE_LIMIT_EXCEEDED: 'RATE_LIMIT_EXCEEDED',
   // send-phone-code (proposed, SMW-94; not on the backend yet): 429 + Retry-After, 503
   SMS_RESEND_COOLDOWN: 'SMS_RESEND_COOLDOWN',
   SMS_DAILY_LIMIT: 'SMS_DAILY_LIMIT',

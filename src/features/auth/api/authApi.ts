@@ -59,7 +59,8 @@ export async function verifyEmail(body: VerifyEmailRequest) {
 }
 
 // Public. Emails a new code, older codes stop working. Always 204;
-// 429 RESEND_COOLDOWN + Retry-After within 60 s of the last code
+// 429 RESEND_COOLDOWN + Retry-After within 60 s of the last code;
+// 429 RATE_LIMIT_EXCEEDED + Retry-After over the per-IP/per-email cap (SMW-106)
 export async function resendVerification(body: ResendVerificationRequest) {
   await api.post('/auth/resend-verification', body)
 }
