@@ -8,6 +8,7 @@ import ButtonLink from '../../../components/ui/ButtonLink'
 import Button from '../../../components/ui/Button'
 import FormAlert from '../../../components/form/FormAlert'
 import AuthSplitCard from '../components/AuthSplitCard'
+import AuthCardHeader from '../components/AuthCardHeader'
 import VerifyCodeForm from '../components/VerifyCodeForm'
 import VerifyEmailAddressForm from '../components/VerifyEmailAddressForm'
 import VerificationMethodToggle, {
@@ -19,6 +20,7 @@ import type { AccountType, VerifyEmailResponse } from '../types/auth'
 import { clearPendingVerification, getPendingVerification } from '../utils/pendingVerification'
 import { saveVendorApplicationToken } from '../utils/vendorApplicationToken'
 import { formatPhone } from '../utils/formatPhone'
+import { cn } from '../../../utils/cn'
 import couplePhoto from '../../../assets/auth/auth-verify-email.webp'
 import vendorPhoto from '../../../assets/auth/verify-vendor.jpg'
 
@@ -42,6 +44,25 @@ function signUpRoute(accountType: AccountType | null) {
   if (accountType === 'VENDOR') return ROUTES.REGISTER_VENDOR
   if (accountType === 'COUPLE') return ROUTES.REGISTER_COUPLE
   return ROUTES.REGISTER
+}
+
+// Both views in one grid cell, so the card keeps the taller one's height and switching
+// doesn't move the footer. The inactive one keeps its space but can't be seen, focused or read
+function SameCell({ showSecond, first, second }: {
+  showSecond: boolean
+  first: ReactNode
+  second: ReactNode
+}) {
+  return (
+    <div className="grid">
+      <div className={cn('col-start-1 row-start-1', showSecond && 'invisible')} inert={showSecond}>
+        {first}
+      </div>
+      <div className={cn('col-start-1 row-start-1', !showSecond && 'invisible')} inert={!showSecond}>
+        {second}
+      </div>
+    </div>
+  )
 }
 
 // The form disappears in these views, so focus moves to the message
@@ -69,8 +90,6 @@ export default function VerifyEmailPage() {
   const [vendorAlreadyVerified, setVendorAlreadyVerified] = useState(false)
   // Only switchable when VITE_SMS_VERIFICATION is "true" and a phone is stored
   const [method, setMethod] = useState<VerificationMethod>('EMAIL')
-  // The SMS form mounts on the first switch to Mobile, then stays (hidden) to keep its state
-  const [smsOpened, setSmsOpened] = useState(false)
 
   // Logged in and not known to be verified: their own email (null = unknown, so allow it)
   const sessionEmail = user && user.emailVerified !== true ? user.email : null
@@ -90,11 +109,6 @@ export default function VerifyEmailPage() {
   const smsPhone =
     SMS_VERIFICATION_ENABLED && pending?.accountType === 'COUPLE' ? pending.phone : undefined
   const showSms = smsPhone !== undefined && method === 'SMS'
-
-  const changeMethod = (value: VerificationMethod) => {
-    setMethod(value)
-    if (value === 'SMS') setSmsOpened(true)
-  }
 
   const handleVerified = async (result: VerifyEmailResponse | null) => {
     if (!email) return
@@ -192,78 +206,95 @@ export default function VerifyEmailPage() {
     </>
   )
 
-  return (
-    <AuthSplitCard
-      // Same photo and text for both methods: only the form side changes
-      {...photoProps}
-      icon={showSms ? Smartphone : Mail}
-      title={showSms ? 'Verify your phone' : 'Verify your email'}
-      description={
-        showSms && smsPhone ? (
-          <>
-            We send the 6-digit code by SMS to{' '}
-            <span className="font-semibold whitespace-nowrap text-fg">
-              {formatPhone(smsPhone)}
-            </span>
-            . Enter it below to continue.
-          </>
-        ) : (
-          emailDescription
-        )
-      }
-      // Email from sign-up: back to that form (fixes a mistyped email or phone)
-      footer={
-        pending ? (
-          <BackLink to={signUpRoute(pending.accountType)}>
-            Back to sign up
-          </BackLink>
-        ) : (
-          backHome
-        )
-      }
-    >
-      {smsPhone !== undefined && (
-        <VerificationMethodToggle value={method} onChange={changeMethod} className="mb-5" />
+  // Email from sign-up: back to that form (fixes a mistyped email or phone)
+  const footer = pending ? (
+    <BackLink to={signUpRoute(pending.accountType)}>Back to sign up</BackLink>
+  ) : (
+    backHome
+  )
+
+  const emailForm = (
+    <>
+      {/* key: a different email starts a fresh form (no old errors or lock) */}
+      <VerifyCodeForm
+        key={email}
+        email={email}
+        resendAvailableAt={pending?.email === email ? pending.resendAvailableAt : undefined}
+        codeSentAt={pending?.email === email ? pending.codeSentAt : undefined}
+        onVerified={handleVerified}
+      />
+
+      {!pending && !sessionEmail && (
+        <Button
+          variant="secondary"
+          fullWidth
+          className="mt-3"
+          onClick={() => setChangingEmail(true)}
+        >
+          Use a different email
+        </Button>
       )}
+    </>
+  )
 
-      {/* hidden attribute, not unmounted: switching back keeps the typed code and countdowns,
-          and the hidden form's announcements aren't read */}
-      <div hidden={showSms}>
-        {/* key: a different email starts a fresh form (no old errors or lock) */}
-        <VerifyCodeForm
-          key={email}
-          email={email}
-          resendAvailableAt={pending?.email === email ? pending.resendAvailableAt : undefined}
-          codeSentAt={pending?.email === email ? pending.codeSentAt : undefined}
-          onVerified={handleVerified}
-        />
+  // Flag off or no stored phone: the email view only, as before SMS existed
+  if (smsPhone === undefined) {
+    return (
+      <AuthSplitCard
+        {...photoProps}
+        icon={Mail}
+        title="Verify your email"
+        description={emailDescription}
+        footer={footer}
+      >
+        {emailForm}
+      </AuthSplitCard>
+    )
+  }
 
-        {!pending && !sessionEmail && (
-          <Button
-            variant="secondary"
-            fullWidth
-            className="mt-3"
-            onClick={() => setChangingEmail(true)}
-          >
-            Use a different email
-          </Button>
-        )}
-      </div>
+  // Both views mounted from the start (nothing is sent until "Send code"), each header and form
+  // stacked with its twin. The toggle sits between them, outside both, so it keeps the focus
+  return (
+    // Same photo and text for both methods: only the form side changes
+    <AuthSplitCard {...photoProps} footer={footer}>
+      <SameCell
+        showSecond={showSms}
+        first={<AuthCardHeader icon={Mail} title="Verify your email" description={emailDescription} />}
+        second={
+          <AuthCardHeader
+            icon={Smartphone}
+            title="Verify your phone"
+            description={
+              <>
+                We send the 6-digit code by SMS to{' '}
+                <span className="font-semibold whitespace-nowrap text-fg">
+                  {formatPhone(smsPhone)}
+                </span>
+                . Enter it below to continue.
+              </>
+            }
+          />
+        }
+      />
 
-      {smsPhone !== undefined && smsOpened && (
-        <div hidden={!showSms}>
+      <VerificationMethodToggle value={method} onChange={setMethod} className="mb-5" />
+
+      <SameCell
+        showSecond={showSms}
+        first={emailForm}
+        second={
           <VerifyCodeForm
             email={email}
             method="SMS"
             resendAvailableAt={pending?.sms?.resendAvailableAt}
             codeSentAt={pending?.sms?.codeSentAt}
             needsFirstSend={!pending?.sms}
-            // Opened from the toggle: focus stays on it
+            // The email form has the autofocus
             autoFocusCode={false}
             onVerified={handleVerified}
           />
-        </div>
-      )}
+        }
+      />
     </AuthSplitCard>
   )
 }
