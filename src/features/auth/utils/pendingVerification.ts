@@ -10,7 +10,8 @@ export const CODE_EXPIRY_MINUTES = 10
 
 export type PendingVerification = {
   email: string
-  accountType: AccountType
+  // null = unknown (login's EMAIL_NOT_VERIFIED doesn't say the role, SMW-94)
+  accountType: AccountType | null
   // ms timestamp; the resend button stays disabled until then
   resendAvailableAt: number
   // ms timestamp of the newest code the backend sent (SMW-94). Missing when we only know of
@@ -24,7 +25,7 @@ function isPendingVerification(value: unknown): value is PendingVerification {
   return (
     typeof v.email === 'string' &&
     v.email !== '' &&
-    (v.accountType === 'COUPLE' || v.accountType === 'VENDOR') &&
+    (v.accountType === 'COUPLE' || v.accountType === 'VENDOR' || v.accountType === null) &&
     typeof v.resendAvailableAt === 'number' &&
     Number.isFinite(v.resendAvailableAt) &&
     (v.codeSentAt === undefined ||
@@ -57,7 +58,7 @@ function write(value: PendingVerification) {
 // with codeSent false: no new code went out, so an earlier send time for this email is kept
 export function savePendingVerification(
   email: string,
-  accountType: AccountType,
+  accountType: AccountType | null,
   waitSeconds = RESEND_COOLDOWN_SECONDS,
   codeSent = true,
 ) {

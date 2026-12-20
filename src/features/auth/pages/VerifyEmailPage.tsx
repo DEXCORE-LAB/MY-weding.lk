@@ -36,6 +36,13 @@ function BackLink({ to, children }: { to: string; children: string }) {
 
 const backHome = <BackLink to={ROUTES.HOME}>Back to home</BackLink>
 
+// Unknown type (came from login) → the role chooser
+function signUpRoute(accountType: AccountType | null) {
+  if (accountType === 'VENDOR') return ROUTES.REGISTER_VENDOR
+  if (accountType === 'COUPLE') return ROUTES.REGISTER_COUPLE
+  return ROUTES.REGISTER
+}
+
 // The form disappears in these views, so focus moves to the message
 function ResultView({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -179,9 +186,7 @@ export default function VerifyEmailPage() {
       // Email from sign-up: back to that form (fixes a mistyped email)
       footer={
         pending ? (
-          <BackLink
-            to={pending.accountType === 'VENDOR' ? ROUTES.REGISTER_VENDOR : ROUTES.REGISTER_COUPLE}
-          >
+          <BackLink to={signUpRoute(pending.accountType)}>
             Back to sign up
           </BackLink>
         ) : (
