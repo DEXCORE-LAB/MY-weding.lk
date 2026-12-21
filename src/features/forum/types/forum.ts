@@ -18,6 +18,29 @@ export type ForumPostSummary = {
   voteScore: number
   // ISO date string
   createdAt: string
+  // The logged-in user's vote; null when logged out or not voted
+  myVote: ForumVoteValue | null
+}
+
+// Up or down
+export type ForumVoteValue = 1 | -1
+
+// POST /forum/posts
+export type CreateForumPostRequest = {
+  category: ForumCategory
+  title: string
+  body: string
+}
+
+// POST /forum/posts/{id}/comments
+export type CreateForumCommentRequest = {
+  body: string
+}
+
+// PUT /forum/posts/{id}/vote
+export type ForumVoteResponse = {
+  score: number
+  myVote: ForumVoteValue
 }
 
 // Query params for GET /forum/posts

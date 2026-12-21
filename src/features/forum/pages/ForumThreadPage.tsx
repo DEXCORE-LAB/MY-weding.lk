@@ -14,6 +14,7 @@ import ForumCategoryChip from '../components/ForumCategoryChip'
 import ForumCommentItem from '../components/ForumCommentItem'
 import ForumPostStats from '../components/ForumPostStats'
 import ForumReplyBox from '../components/ForumReplyBox'
+import ForumVoteButtons from '../components/ForumVoteButtons'
 import { ForumCommentSkeleton, ForumThreadSkeleton } from '../components/ForumThreadSkeleton'
 import { useForumComments } from '../hooks/useForumComments'
 import { parsePage } from '../hooks/useForumFilters'
@@ -125,8 +126,18 @@ export default function ForumThreadPage() {
     )
   }
 
-  const { title, body, category, authorName, authorRole, replyCount, voteScore, createdAt } =
-    post.data!
+  const {
+    id: postId,
+    title,
+    body,
+    category,
+    authorName,
+    authorRole,
+    replyCount,
+    voteScore,
+    myVote,
+    createdAt,
+  } = post.data!
 
   // Comments loading; the old page stays (isPlaceholderData) while the next one loads
   let replies
@@ -195,7 +206,12 @@ export default function ForumThreadPage() {
         <h1 className="text-h2 wrap-break-word text-fg">{title}</h1>
         {/* Plain text only: React escapes it, pre-line keeps the line breaks */}
         <p className="whitespace-pre-line wrap-break-word text-body text-fg">{body}</p>
-        <ForumPostStats voteScore={voteScore} replyCount={replyCount} className="pt-1" />
+        <ForumPostStats
+          voteScore={voteScore}
+          replyCount={replyCount}
+          votes={<ForumVoteButtons postId={postId} voteScore={voteScore} myVote={myVote} />}
+          className="pt-1"
+        />
       </article>
 
       <section aria-labelledby="forum-replies-heading" className="flex flex-col gap-4">
@@ -213,7 +229,7 @@ export default function ForumThreadPage() {
         {replies}
       </section>
 
-      <ForumReplyBox />
+      <ForumReplyBox postId={postId} />
     </PageContainer>
   )
 }
