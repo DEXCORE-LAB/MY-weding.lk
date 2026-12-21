@@ -1,8 +1,8 @@
 import type { RefObject } from 'react'
 import type { GuestSummary } from '../types/guest'
 import { GUEST_TEXTS } from '../constants/guestTexts'
-import ListUpdateError from './ListUpdateError'
-import StatCard from './StatCard'
+import ListUpdateError from '../../../components/ui/ListUpdateError'
+import StatCard from '../../../components/ui/StatCard'
 
 type GuestStatCardsProps = {
   data?: GuestSummary

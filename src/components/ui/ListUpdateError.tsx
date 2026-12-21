@@ -1,7 +1,6 @@
-// Copied from tasks, move to components/ui later
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
-import Button from '../../../components/ui/Button'
+import Button from './Button'
 
 type ListUpdateErrorProps = {
   message: string

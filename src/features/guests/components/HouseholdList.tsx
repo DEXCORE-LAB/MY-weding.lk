@@ -11,7 +11,7 @@ import DeleteHouseholdModal from './DeleteHouseholdModal'
 import HouseholdCard from './HouseholdCard'
 import HouseholdListSkeleton from './HouseholdListSkeleton'
 import HouseholdModal from './HouseholdModal'
-import ListUpdateError from './ListUpdateError'
+import ListUpdateError from '../../../components/ui/ListUpdateError'
 import RsvpLinkModal from './RsvpLinkModal'
 
 type HouseholdListProps = {

@@ -2,7 +2,7 @@ import { TriangleAlert } from 'lucide-react'
 import type { BudgetSummary } from '../types/budget'
 import { formatMoney } from '../utils/formatMoney'
 import MoneyText from './MoneyText'
-import StatCard from './StatCard'
+import StatCard from '../../../components/ui/StatCard'
 
 type BudgetStatCardsProps = {
   // undefined = still loading

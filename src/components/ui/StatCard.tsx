@@ -1,7 +1,6 @@
-// Copied from tasks, move to components/ui later
 import type { ReactNode } from 'react'
-import Skeleton from '../../../components/ui/Skeleton'
-import { cn } from '../../../utils/cn'
+import Skeleton from './Skeleton'
+import { cn } from '../../utils/cn'
 
 type StatCardProps = {
   label: string

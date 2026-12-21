@@ -25,7 +25,7 @@ import GuestListSkeleton from './GuestListSkeleton'
 import GuestModal from './GuestModal'
 import GuestRow from './GuestRow'
 import GuestSearch from './GuestSearch'
-import ListUpdateError from './ListUpdateError'
+import ListUpdateError from '../../../components/ui/ListUpdateError'
 
 const ALL = 'all'
 
