@@ -9,7 +9,7 @@ import BudgetCategoryModal from './BudgetCategoryModal'
 import BudgetCategoryRow from './BudgetCategoryRow'
 import DeleteBudgetCategoryModal from './DeleteBudgetCategoryModal'
 import MoneyText from './MoneyText'
-import StatCard from './StatCard'
+import StatCard from '../../../components/ui/StatCard'
 
 // Every expense is above 0, so this is the backend's CATEGORY_HAS_EXPENSES check
 const hasExpenses = (category: CategorySummary) => category.spent > 0

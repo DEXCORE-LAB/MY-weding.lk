@@ -5,7 +5,7 @@ import type { BudgetSummary } from '../types/budget'
 import type { Task } from '../types/task'
 import BudgetNumbersError from './BudgetNumbersError'
 import BudgetStatCards from './BudgetStatCards'
-import StatCard from './StatCard'
+import StatCard from '../../../components/ui/StatCard'
 
 type SummaryState = {
   data?: BudgetSummary

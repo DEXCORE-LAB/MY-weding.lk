@@ -21,7 +21,7 @@ import DeleteExpenseModal from './DeleteExpenseModal'
 import ExpenseListSkeleton from './ExpenseListSkeleton'
 import ExpenseModal from './ExpenseModal'
 import ExpenseRow from './ExpenseRow'
-import ListUpdateError from './ListUpdateError'
+import ListUpdateError from '../../../components/ui/ListUpdateError'
 
 const ALL = 'all'
 
