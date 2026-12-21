@@ -1,12 +1,42 @@
 import { api } from '../../../lib/axios'
 import type { PageResponse } from '../../../types/page'
 import type {
+  CreateForumCommentRequest,
+  CreateForumPostRequest,
   ForumComment,
   ForumCommentListParams,
   ForumPostDetail,
   ForumPostListParams,
   ForumPostSummary,
+  ForumVoteResponse,
+  ForumVoteValue,
 } from '../types/forum'
+
+function postUrl(id: string) {
+  return `/forum/posts/${encodeURIComponent(id)}`
+}
+
+// Login needed (couples and vendors); returns the new post
+export async function createForumPost(body: CreateForumPostRequest) {
+  const { data } = await api.post<ForumPostDetail>('/forum/posts', body)
+  return data
+}
+
+export async function createForumComment(id: string, body: CreateForumCommentRequest) {
+  const { data } = await api.post<ForumComment>(`${postUrl(id)}/comments`, body)
+  return data
+}
+
+// Replaces any earlier vote
+export async function voteOnForumPost(id: string, value: ForumVoteValue) {
+  const { data } = await api.put<ForumVoteResponse>(`${postUrl(id)}/vote`, { value })
+  return data
+}
+
+// 204, fine if there was no vote
+export async function removeForumVote(id: string) {
+  await api.delete(`${postUrl(id)}/vote`)
+}
 
 // Newest first; page is 0-based (the URL's 1-based page is converted in useForumFilters)
 export async function getForumPosts(
