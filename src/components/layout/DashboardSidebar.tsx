@@ -32,12 +32,14 @@ const DESKTOP_QUERY = '(min-width: 48rem)'
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary'
 
-function Logo() {
+// Size comes from the caller: smaller in the desktop column so it fits with even space
+function Logo({ className }: { className: string }) {
   return (
     <Link
       to={ROUTES.HOME}
       className={cn(
-        'font-script text-h1 font-normal leading-none whitespace-nowrap text-fg-accent',
+        'font-script font-normal leading-none whitespace-nowrap text-fg-accent',
+        className,
         focusRing,
       )}
     >
@@ -113,7 +115,7 @@ export default function DashboardSidebar({ label, links, header, footer }: Dashb
     >
       {/* Phone top bar */}
       <div className="flex h-16 items-center justify-between gap-4 border-b border-line-subtle bg-surface px-4 md:hidden">
-        <Logo />
+        <Logo className="text-h1" />
         <Button
           ref={menuButtonRef}
           variant="secondary"
@@ -147,8 +149,8 @@ export default function DashboardSidebar({ label, links, header, footer }: Dashb
           'md:static md:flex md:h-full md:w-auto md:max-w-none md:border-r md:border-line-subtle md:shadow-none',
         )}
       >
-        <div className="hidden h-16 shrink-0 items-center px-4 md:flex">
-          <Logo />
+        <div className="hidden h-16 shrink-0 items-center justify-center px-4 md:flex">
+          <Logo className="text-h2" />
         </div>
 
         {header ? <div className="shrink-0 px-3 pt-4">{header}</div> : null}
