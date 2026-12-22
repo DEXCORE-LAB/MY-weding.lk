@@ -151,6 +151,15 @@
     --color-on-action: #ffffff;
   }
 
+  /* Admin area (AdminLayout, light only): grey surfaces and lines, purple only for actions */
+  .admin-theme {
+    --color-canvas: #f6f6f7;
+    --color-subtle: #f1f1f3;
+    --color-soft: #e4e4e7;
+    --color-line-subtle: #e4e4e7;
+    --color-line-default: #85858d; /* 3.7:1 on surface, for input borders */
+  }
+
   body {
     background-color: var(--color-canvas);
     color: var(--color-fg);
