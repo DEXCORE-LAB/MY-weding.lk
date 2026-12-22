@@ -1090,4 +1090,4 @@ export default function CoupleLayout() {
       </Section>
     </main>
   )
-}
+}
