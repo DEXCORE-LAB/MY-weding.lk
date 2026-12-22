@@ -5,6 +5,9 @@ import type { REJECTION_REASON_CODES } from '../constants/vendorApplications'
 
 export type VendorApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
 
+// ALL = no status filter
+export type ApplicationFilter = VendorApplicationStatus | 'ALL'
+
 export type RejectionReason = (typeof REJECTION_REASON_CODES)[number]
 
 export type ApplicationCategory = {
@@ -59,7 +62,7 @@ export type ApplicationDetail = PreviousApplication & {
 }
 
 export type ApplicationListParams = {
-  status: VendorApplicationStatus
+  status: ApplicationFilter
   page: number
   size: number
 }

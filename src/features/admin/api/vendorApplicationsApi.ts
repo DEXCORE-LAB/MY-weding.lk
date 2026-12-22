@@ -11,7 +11,11 @@ import type {
 const BASE = '/admin/vendor-applications'
 
 // Newest first
-export async function getVendorApplications(params: ApplicationListParams, signal?: AbortSignal) {
+export async function getVendorApplications(
+  { status, ...paging }: ApplicationListParams,
+  signal?: AbortSignal,
+) {
+  const params = status === 'ALL' ? paging : { status, ...paging }
   const { data } = await api.get<PageResponse<ApplicationSummary>>(BASE, { params, signal })
   return data
 }

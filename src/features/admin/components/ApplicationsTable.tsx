@@ -1,10 +1,14 @@
+import type { MouseEvent } from 'react'
 import { Link } from 'react-router'
-import { FileText, Link2 } from 'lucide-react'
-import { ROUTES } from '../../../constants/routes'
+import { buttonClasses } from '../../../components/ui/buttonStyles'
 import type { ApplicationSummary } from '../types/vendorApplication'
-import { formatDateTime } from '../utils/formatDateTime'
+import { formatDate } from '../utils/formatDateTime'
 import { cn } from '../../../utils/cn'
+import ApplicationStatusBadge from './ApplicationStatusBadge'
+import SubmissionType from './SubmissionType'
+import VendorAvatar from './VendorAvatar'
 import {
+  TABLE_COLUMNS,
   cellClasses,
   headCellClasses,
   tableClasses,
@@ -15,6 +19,12 @@ type ApplicationsTableProps = {
   applications: ApplicationSummary[]
   caption: string
   busy?: boolean
+  // Where Review / View goes: the side panel or the detail page
+  linkTo: (id: number) => string
+  // The one open in the side panel
+  selectedId?: string
+  // Set when the link opens the side panel, so the page must not scroll
+  onSelect?: () => void
 }
 
 // Scrolls sideways on small screens instead of squashing the columns
@@ -22,64 +32,73 @@ export default function ApplicationsTable({
   applications,
   caption,
   busy = false,
+  linkTo,
+  selectedId,
+  onSelect,
 }: ApplicationsTableProps) {
+  const handleClick = (event: MouseEvent) => {
+    // Ctrl/Cmd/Shift click opens a new tab instead
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return
+    onSelect?.()
+  }
+
   return (
     <div className={tableWrapperClasses}>
       <table className={tableClasses} aria-busy={busy}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
-            <th scope="col" className={headCellClasses}>
-              Business
-            </th>
-            <th scope="col" className={headCellClasses}>
-              Category
-            </th>
-            <th scope="col" className={headCellClasses}>
-              Submitted
-            </th>
-            <th scope="col" className={headCellClasses}>
-              Proof
-            </th>
+            {TABLE_COLUMNS.map((column) => (
+              <th key={column} scope="col" className={headCellClasses}>
+                {column}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {applications.map((application) => (
-            <tr key={application.id}>
-              <th scope="row" className={cn(cellClasses, 'font-normal')}>
-                <Link
-                  to={ROUTES.adminVendorApproval(application.id)}
-                  className="font-medium text-fg-brand underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
-                >
-                  {application.businessName}
-                </Link>
-                {application.email && (
-                  <span className="block text-small break-all text-fg-secondary">
-                    {application.email}
+          {applications.map((application) => {
+            const selected = String(application.id) === selectedId
+            return (
+              <tr key={application.id} className={cn(selected && 'bg-subtle')}>
+                <th scope="row" className={cn(cellClasses, 'font-normal')}>
+                  <span className="flex items-center gap-3">
+                    <VendorAvatar name={application.businessName} />
+                    <span className="min-w-0">
+                      <span className="block font-semibold wrap-anywhere text-fg">
+                        {application.businessName}
+                      </span>
+                      <span className="block text-small text-fg-secondary">
+                        {application.category.name}
+                      </span>
+                    </span>
                   </span>
-                )}
-              </th>
-              <td className={cn(cellClasses, 'text-fg')}>{application.category.name}</td>
-              <td className={cn(cellClasses, 'whitespace-nowrap text-fg')}>
-                <time dateTime={application.submittedAt}>
-                  {formatDateTime(application.submittedAt)}
-                </time>
-              </td>
-              <td className={cn(cellClasses, 'whitespace-nowrap')}>
-                {application.hasProof ? (
-                  <span className="inline-flex items-center gap-1.5 text-fg">
-                    <FileText className="size-4 shrink-0 text-fg-brand" aria-hidden="true" />
-                    PDF
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-fg-secondary">
-                    <Link2 className="size-4 shrink-0" aria-hidden="true" />
-                    Social link only
-                  </span>
-                )}
-              </td>
-            </tr>
-          ))}
+                </th>
+                <td className={cn(cellClasses, 'text-fg')}>
+                  <SubmissionType application={application} />
+                </td>
+                <td className={cn(cellClasses, 'whitespace-nowrap text-fg')}>
+                  <time dateTime={application.submittedAt}>
+                    {formatDate(application.submittedAt)}
+                  </time>
+                </td>
+                <td className={cellClasses}>
+                  <ApplicationStatusBadge status={application.status} />
+                </td>
+                <td className={cellClasses}>
+                  <Link
+                    to={linkTo(application.id)}
+                    preventScrollReset={onSelect !== undefined}
+                    onClick={handleClick}
+                    aria-current={selected ? 'true' : undefined}
+                    className={buttonClasses({ variant: 'secondary' })}
+                  >
+                    {application.status === 'PENDING' ? 'Review' : 'View'}
+                    <span className="sr-only"> {application.businessName}</span>
+                  </Link>
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </div>

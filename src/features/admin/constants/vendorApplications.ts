@@ -1,4 +1,4 @@
-import type { RejectionReason, VendorApplicationStatus } from '../types/vendorApplication'
+import type { ApplicationFilter, RejectionReason } from '../types/vendorApplication'
 
 // Backend enum codes, in its order (also the order in the rejection email)
 export const REJECTION_REASON_CODES = [
@@ -23,16 +23,17 @@ export function rejectionReasonLabel(reason: RejectionReason) {
 }
 
 // Tab order; Pending is the default
-export const APPLICATION_STATUSES: { value: VendorApplicationStatus; label: string }[] = [
+export const APPLICATION_FILTERS: { value: ApplicationFilter; label: string }[] = [
+  { value: 'ALL', label: 'All' },
   { value: 'PENDING', label: 'Pending' },
   { value: 'APPROVED', label: 'Approved' },
   { value: 'REJECTED', label: 'Rejected' },
 ]
 
-export const DEFAULT_APPLICATION_STATUS: VendorApplicationStatus = 'PENDING'
+export const DEFAULT_APPLICATION_FILTER: ApplicationFilter = 'PENDING'
 
-export function isApplicationStatus(value: string | null): value is VendorApplicationStatus {
-  return APPLICATION_STATUSES.some((s) => s.value === value)
+export function isApplicationFilter(value: string | null): value is ApplicationFilter {
+  return APPLICATION_FILTERS.some((s) => s.value === value)
 }
 
 // Backend allows 1–50
