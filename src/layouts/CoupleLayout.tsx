@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router'
-import { ListChecks, MessagesSquare, ShoppingBag, Users, Wallet } from 'lucide-react'
+import { ListChecks, MessagesSquare, ShoppingBag, UserRound, Users, Wallet } from 'lucide-react'
 import DashboardSidebar, { type SidebarLink } from '../components/layout/DashboardSidebar'
 import EmailVerificationBanner from '../components/layout/EmailVerificationBanner'
 import ThemeToggle from '../components/layout/ThemeToggle'
@@ -12,6 +12,7 @@ const COUPLE_LINKS: SidebarLink[] = [
   { label: 'Vendor marketplace', to: ROUTES.COUPLE_VENDORS, icon: ShoppingBag },
   { label: 'Guest management', to: ROUTES.COUPLE_GUESTS, icon: Users },
   { label: 'Forum', to: ROUTES.COUPLE_FORUM, icon: MessagesSquare },
+  { label: 'Profile', to: ROUTES.COUPLE_PROFILE, icon: UserRound },
 ]
 
 export default function CoupleLayout() {
