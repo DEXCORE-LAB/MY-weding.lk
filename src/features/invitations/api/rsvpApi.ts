@@ -1,23 +1,22 @@
+import { api } from '../../../lib/axios'
 import type { RsvpInvitationResponse, RsvpSubmitRequest } from '../types/rsvp'
-import { mockGetRsvp, mockSubmitRsvp } from './rsvpMocks'
 
-// TODO(M4): swap the mocks for the real calls when the RSVP API is built (SMW-113):
-//   api.get<RsvpInvitationResponse>(`/rsvp/${encodeURIComponent(token)}`, { signal })
-//   api.put<RsvpInvitationResponse>(`/rsvp/${encodeURIComponent(token)}`, body)
+const rsvpUrl = (token: string) => `/rsvp/${encodeURIComponent(token)}`
 
-// Public, no login; 404 when the token is unknown
+// Public, no login; 404 when the token is unknown or was replaced by a new link
 export async function getRsvp(
   token: string,
   signal?: AbortSignal,
 ): Promise<RsvpInvitationResponse> {
-  return mockGetRsvp(token, signal)
+  const { data } = await api.get<RsvpInvitationResponse>(rsvpUrl(token), { signal })
+  return data
 }
 
-// Public, no login; returns the updated invitation.
-// 400 unless every guest is answered once (message max 500), 409 RSVP_CLOSED when closed
+// Public, no login; returns the updated invitation. 400 codes: see rsvpErrorCodes
 export async function submitRsvp(
   token: string,
   body: RsvpSubmitRequest,
 ): Promise<RsvpInvitationResponse> {
-  return mockSubmitRsvp(token, body)
+  const { data } = await api.put<RsvpInvitationResponse>(rsvpUrl(token), body)
+  return data
 }

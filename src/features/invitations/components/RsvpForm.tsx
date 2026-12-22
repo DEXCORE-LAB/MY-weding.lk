@@ -12,6 +12,7 @@ import { notify } from '../../../lib/notify'
 import { applyFieldErrors } from '../../../utils/applyFieldErrors'
 import { getErrorCode } from '../../../utils/getErrorCode'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
+import { getErrorStatus } from '../../../utils/getErrorStatus'
 import { useFocusOnMount } from '../hooks/useFocusOnMount'
 import { useSubmitRsvp } from '../hooks/useSubmitRsvp'
 import {
@@ -20,6 +21,7 @@ import {
   type RsvpFormInput,
   type RsvpFormValues,
 } from '../schemas/rsvpSchema'
+import { isGuestsChanged, RSVP_CLOSED } from '../constants/rsvpErrorCodes'
 import type { RsvpInvitationResponse } from '../types/rsvp'
 import { RSVP_ANSWERS, RSVP_STATUS_LABELS } from '../utils/rsvpStatusLabels'
 
@@ -31,8 +33,10 @@ type RsvpFormProps = {
   focusOnMount: boolean
   onSaved: () => void
   onCancel: () => void
-  // RSVPs closed while the page was open (409 RSVP_CLOSED)
+  // RSVPs closed while the page was open
   onClosed: () => void
+  // The couple changed the guests while the page was open
+  onGuestsChanged: () => void
 }
 
 const answerOptions = RSVP_ANSWERS.map((value) => ({ value, label: RSVP_STATUS_LABELS[value] }))
@@ -43,7 +47,7 @@ function initialValues(invitation: RsvpInvitationResponse): RsvpFormInput {
     answers: invitation.guests.map((g) => ({
       rsvpStatus: g.rsvpStatus === 'PENDING' ? '' : g.rsvpStatus,
     })),
-    message: invitation.rsvpMessage ?? '',
+    message: invitation.message ?? '',
   }
 }
 
@@ -55,6 +59,7 @@ export default function RsvpForm({
   onSaved,
   onCancel,
   onClosed,
+  onGuestsChanged,
 }: RsvpFormProps) {
   const { guests } = invitation
   const { mutateAsync, isPending } = useSubmitRsvp(token)
@@ -93,11 +98,18 @@ export default function RsvpForm({
       )
       onSaved()
     } catch (error) {
-      // The page reloads as read-only and explains it there
-      if (getErrorCode(error) === 'RSVP_CLOSED') {
+      // The invitation is already reloaded here (useSubmitRsvp); the page explains what changed
+      const code = getErrorCode(error)
+      if (code === RSVP_CLOSED) {
         onClosed()
         return
       }
+      if (isGuestsChanged(code)) {
+        onGuestsChanged()
+        return
+      }
+      // Link replaced: the page now shows "link isn't valid"
+      if (getErrorStatus(error) === 404) return
       if (!applyFieldErrors(error, setError, ['message'])) {
         setFormError(getErrorMessage(error))
       }
