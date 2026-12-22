@@ -1,6 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { ROUTES } from '../../constants/routes'
 import ProtectedRoute from './guards/ProtectedRoute'
+import DashboardNotFound from '../../components/layout/DashboardNotFound'
 
 // Layouts
 import RootLayout from '../../layouts/RootLayout'
@@ -113,7 +114,7 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.VERIFY_EMAIL, element: <VerifyEmailPage /> },
         ],
       },
-      // TODO(M1): add * inside each dashboard layout once sidebars exist
+      // Each dashboard has its own * below, so its sidebar stays
       { path: ROUTES.NOT_FOUND, element: <NotFoundPage /> },
     ],
   },
@@ -154,6 +155,10 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.COUPLE_GALLERY_POST, element: <GalleryPostPage /> },
           { path: ROUTES.COUPLE_PROFILE, element: <CoupleProfilePage /> },
           { path: ROUTES.COUPLE_SUPPORT, element: <CoupleSupportPage /> },
+          {
+            path: ROUTES.NOT_FOUND,
+            element: <DashboardNotFound to={ROUTES.COUPLE_TASKS} linkLabel="Go to your tasks" />,
+          },
         ],
       },
     ],
@@ -175,6 +180,10 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.VENDOR_MESSAGES, element: <VendorMessagesPage /> },
           { path: ROUTES.VENDOR_SUBSCRIPTION, element: <SubscriptionPage /> },
           { path: ROUTES.VENDOR_SUPPORT, element: <VendorSupportPage /> },
+          {
+            path: ROUTES.NOT_FOUND,
+            element: <DashboardNotFound to={ROUTES.VENDOR_PACKAGES} linkLabel="Go to your packages" />,
+          },
         ],
       },
     ],
@@ -196,6 +205,10 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.ADMIN_PAYOUTS, element: <PayoutsPage /> },
           { path: ROUTES.ADMIN_MODERATION, element: <ContentModerationPage /> },
           { path: ROUTES.ADMIN_SUPPORT, element: <SupportCenterPage /> },
+          {
+            path: ROUTES.NOT_FOUND,
+            element: <DashboardNotFound to={ROUTES.ADMIN} linkLabel="Go to overview" />,
+          },
         ],
       },
     ],
