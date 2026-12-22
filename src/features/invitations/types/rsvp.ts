@@ -1,4 +1,4 @@
-// Contract for the guest RSVP API (GET + PUT /rsvp/{token}); M4 builds it with SMW-113
+// The public RSVP API: GET + PUT /rsvp/{token} (SMW-113, SMW-125)
 
 // Same values as the backend; PENDING = not answered yet
 export type RsvpStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'MAYBE'
@@ -15,28 +15,21 @@ export type RsvpGuest = {
 // GET /rsvp/{token}: public, the token in the invitation link is the only key
 export type RsvpInvitationResponse = {
   householdName: string
-  // Names will come from the couple profile (SMW-94)
-  brideName: string
-  groomName: string
-  // yyyy-mm-dd (date only, no time zone)
-  weddingDate: string
-  // Plain text, e.g. "Cinnamon Grand, Colombo"
-  venue: string
-  // Mock fields until the wedding-details API exists (times are HH:mm, 24-hour)
-  coupleImageUrl: string | null
-  ceremonyTime: string | null
-  ceremonyNote: string | null
-  receptionTime: string | null
-  receptionNote: string | null
-  // yyyy-mm-dd, null when the couple set no deadline
-  rsvpDeadline: string | null
-  // False = read-only, answers can't be changed
-  rsvpOpen: boolean
-  // Everyone on this invitation, in display order
+  // Everyone on this invitation, by name
   guests: RsvpGuest[]
   // Note from the household, null if none
-  rsvpMessage: string | null
-  // ISO date-time of the last submit, null if never answered
+  message: string | null
+  // yyyy-mm-dd, null when the couple set no deadline
+  deadline: string | null
+  // False = read-only, answers can't be changed
+  open: boolean
+  // Null for couples who signed up before names were stored
+  brideName: string | null
+  groomName: string | null
+  // yyyy-mm-dd (date only, no time zone), null until the couple sets it
+  weddingDate: string | null
+  venueName: string | null
+  // ISO date-time of the household's latest reply, null if never answered
   lastRespondedAt: string | null
 }
 
