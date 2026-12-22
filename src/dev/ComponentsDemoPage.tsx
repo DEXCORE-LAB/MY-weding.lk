@@ -1054,6 +1054,40 @@ export default function ComponentsDemoPage() {
           </PageContainer>
         </div>
       </Section>
+
+      <Section title="DashboardSidebar (components/layout)">
+        <p className="text-small text-fg-secondary">
+          Not shown live here: it is sticky, full height and its Log out really logs you out. See
+          it on <code>/vendor</code> (SMW-117). Each dashboard layout passes its own links; link
+          only pages that are built.
+        </p>
+        <pre className="overflow-auto rounded-card-sm bg-subtle p-4 text-small text-fg">
+          {`import { Outlet } from 'react-router'
+import { ListChecks, Wallet } from 'lucide-react'
+import DashboardSidebar, { type SidebarLink } from '../components/layout/DashboardSidebar'
+import ThemeToggle from '../components/layout/ThemeToggle'
+import { ROUTES } from '../constants/routes'
+
+const LINKS: SidebarLink[] = [
+  { label: 'Tasks', to: ROUTES.COUPLE_TASKS, icon: ListChecks },
+  { label: 'Budget', to: ROUTES.COUPLE_BUDGET, icon: Wallet },
+  // end: true only for a home link like ROUTES.COUPLE
+]
+
+export default function CoupleLayout() {
+  return (
+    <div className="min-h-svh md:flex">
+      <DashboardSidebar label="Couple" links={LINKS} footer={<ThemeToggle />} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main className="flex flex-1 flex-col">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}`}
+        </pre>
+      </Section>
     </main>
   )
 }
