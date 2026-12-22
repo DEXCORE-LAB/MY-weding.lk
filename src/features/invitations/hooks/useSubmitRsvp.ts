@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { getErrorCode } from '../../../utils/getErrorCode'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
 import { submitRsvp } from '../api/rsvpApi'
+import { isGuestsChanged, RSVP_CLOSED } from '../constants/rsvpErrorCodes'
 import type { RsvpSubmitRequest } from '../types/rsvp'
 import { rsvpKeys } from './rsvpKeys'
 
@@ -13,10 +15,12 @@ export function useSubmitRsvp(token: string) {
     onSuccess: (invitation) => {
       queryClient.setQueryData(rsvpKeys.detail(token), invitation)
     },
-    // 409 = RSVPs closed while the page was open: reload so the page turns read-only
-    onError: (error) => {
-      if (getErrorStatus(error) === 409) {
-        void queryClient.invalidateQueries({ queryKey: rsvpKeys.detail(token) })
+    // The page is out of date (closed, guests changed or link replaced): reload it first,
+    // so the form's catch runs when the new state is already on screen
+    onError: async (error) => {
+      const code = getErrorCode(error)
+      if (code === RSVP_CLOSED || isGuestsChanged(code) || getErrorStatus(error) === 404) {
+        await queryClient.invalidateQueries({ queryKey: rsvpKeys.detail(token) })
       }
     },
   })

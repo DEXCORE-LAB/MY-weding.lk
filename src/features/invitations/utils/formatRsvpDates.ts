@@ -16,13 +16,11 @@ const dayMonthYearFormat = new Intl.DateTimeFormat('en-GB', {
 
 const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' })
 
-// en-US gives "8:30 AM"
-const timeFormat = new Intl.DateTimeFormat('en-US', { timeStyle: 'short', timeZone: 'UTC' })
-
-// A real moment in time: show it in the guest's own time zone
+// A real moment in time: always shown in Sri Lanka time, wherever the guest is
 const dateTimeFormat = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'long',
   timeStyle: 'short',
+  timeZone: 'Asia/Colombo',
 })
 
 // "Saturday 20 March 2027"
@@ -40,12 +38,7 @@ export function formatWeekday(date: string) {
   return weekdayFormat.format(new Date(`${date}T00:00:00Z`))
 }
 
-// "08:30" -> "8:30 AM"; the date here is only a carrier for the time
-export function formatTime(time: string) {
-  return timeFormat.format(new Date(`2000-01-01T${time}:00Z`))
-}
-
-// "5 December 2026 at 16:00"
+// "5 December 2026 at 16:00" (Sri Lanka time)
 export function formatDateTime(isoDateTime: string) {
   return dateTimeFormat.format(new Date(isoDateTime))
 }

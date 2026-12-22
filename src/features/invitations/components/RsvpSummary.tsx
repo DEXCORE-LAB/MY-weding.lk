@@ -19,7 +19,7 @@ export default function RsvpSummary({
   focusOnMount,
   onChangeAnswers,
 }: RsvpSummaryProps) {
-  const { guests, rsvpMessage, lastRespondedAt, rsvpOpen, rsvpDeadline } = invitation
+  const { guests, message, lastRespondedAt, open, deadline } = invitation
   const titleId = useId()
   const titleRef = useFocusOnMount<HTMLHeadingElement>(focusOnMount)
 
@@ -31,7 +31,8 @@ export default function RsvpSummary({
         </h2>
         {lastRespondedAt && (
           <p className="text-small text-fg-secondary">
-            Sent <time dateTime={lastRespondedAt}>{formatDateTime(lastRespondedAt)}</time>
+            Sent <time dateTime={lastRespondedAt}>{formatDateTime(lastRespondedAt)}</time> (Sri
+            Lanka time)
           </p>
         )}
       </div>
@@ -47,12 +48,12 @@ export default function RsvpSummary({
         ))}
       </ul>
 
-      {rsvpMessage && (
+      {message && (
         <div className="flex flex-col gap-1">
           <h3 className="text-h4 text-fg">Your message</h3>
           {/* Keep the guest's line breaks */}
           <p className="text-body whitespace-pre-line wrap-break-word text-fg-secondary">
-            {rsvpMessage}
+            {message}
           </p>
         </div>
       )}
@@ -60,31 +61,33 @@ export default function RsvpSummary({
       <div className="flex items-start gap-3 rounded-card-sm bg-subtle px-4 py-3 text-body">
         {/* Icon box is one line tall, so it lines up with the first line */}
         <span className="flex h-lh shrink-0 items-center">
-          {rsvpOpen ? (
+          {open ? (
             <CircleCheck className="size-4.5 text-success" aria-hidden="true" />
           ) : (
             <Lock className="size-4.5 text-fg-secondary" aria-hidden="true" />
           )}
         </span>
         <p className="text-fg">
-          {rsvpOpen ? (
+          {open ? (
             <>
               Thank you for replying! You can change your answers{' '}
-              {rsvpDeadline ? (
+              {deadline ? (
                 <>
-                  until <time dateTime={rsvpDeadline}>{formatDateOnly(rsvpDeadline)}</time>.
+                  until <time dateTime={deadline}>{formatDateOnly(deadline)}</time>.
                 </>
               ) : (
                 'at any time.'
               )}
             </>
-          ) : (
+          ) : lastRespondedAt ? (
             'Replies for this wedding are closed. If your plans change, please contact the couple directly.'
+          ) : (
+            'The date to reply by has passed, so you can no longer reply here. Please contact the couple directly.'
           )}
         </p>
       </div>
       {/* Full width on mobile like the form buttons, own width from sm */}
-      {rsvpOpen && (
+      {open && (
         <Button
           variant="outline"
           leftIcon={<Pencil />}
