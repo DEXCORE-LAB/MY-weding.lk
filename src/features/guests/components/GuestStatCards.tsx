@@ -44,7 +44,7 @@ export default function GuestStatCards({
     <section aria-label="Overview" className="flex flex-col gap-3">
       {/* A failed refresh keeps the older numbers */}
       {isError && error}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Guests" value={number(data?.totalGuests)} />
         <StatCard label="People coming" value={number(data?.peopleComing)} />
         <StatCard label="Not attending" value={number(data?.declined)} />

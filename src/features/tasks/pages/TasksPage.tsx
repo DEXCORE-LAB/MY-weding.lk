@@ -74,7 +74,7 @@ export default function TasksPage() {
 
   return (
     <PageContainer className="flex flex-col gap-8 py-10">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-1">
           <h1 className="text-h2 text-fg">Wedding task list</h1>
           <p className="text-body text-fg-secondary">
@@ -105,7 +105,7 @@ export default function TasksPage() {
       />
 
       <section aria-labelledby="task-list-heading" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <h2
             id="task-list-heading"
             ref={listHeadingRef}

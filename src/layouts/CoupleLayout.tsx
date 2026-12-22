@@ -1,15 +1,29 @@
 import { Outlet } from 'react-router'
+import { ListChecks, MessagesSquare, ShoppingBag, Users, Wallet } from 'lucide-react'
+import DashboardSidebar, { type SidebarLink } from '../components/layout/DashboardSidebar'
 import EmailVerificationBanner from '../components/layout/EmailVerificationBanner'
+import ThemeToggle from '../components/layout/ThemeToggle'
+import { ROUTES } from '../constants/routes'
 
-// TODO: dashboard sidebar (owner TBD)
+// Built pages only, in the Figma order: the rest come with their own tickets
+const COUPLE_LINKS: SidebarLink[] = [
+  { label: 'Wedding tasks', to: ROUTES.COUPLE_TASKS, icon: ListChecks },
+  { label: 'Budget', to: ROUTES.COUPLE_BUDGET, icon: Wallet },
+  { label: 'Vendor marketplace', to: ROUTES.COUPLE_VENDORS, icon: ShoppingBag },
+  { label: 'Guest management', to: ROUTES.COUPLE_GUESTS, icon: Users },
+  { label: 'Forum', to: ROUTES.COUPLE_FORUM, icon: MessagesSquare },
+]
+
 export default function CoupleLayout() {
   return (
-    <div className="min-h-svh">
-      {/* TODO(M1): move into the content area once the sidebar exists */}
-      <EmailVerificationBanner />
-      <main>
-        <Outlet />
-      </main>
+    <div className="min-h-svh md:flex">
+      <DashboardSidebar label="Couple" links={COUPLE_LINKS} footer={<ThemeToggle />} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <EmailVerificationBanner />
+        <main className="flex flex-1 flex-col">
+          <Outlet />
+        </main>
+      </div>
     </div>
   )
 }

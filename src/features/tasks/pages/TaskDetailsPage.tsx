@@ -53,7 +53,7 @@ export default function TaskDetailsPage() {
 
       {task.data ? (
         <>
-          <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+          <header className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between xl:gap-6">
             <div className="flex min-w-0 flex-col items-start gap-2">
               <h1
                 ref={titleRef}

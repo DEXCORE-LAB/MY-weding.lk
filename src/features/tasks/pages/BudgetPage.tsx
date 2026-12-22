@@ -16,7 +16,7 @@ import BudgetWarnings from '../components/BudgetWarnings'
 import TotalBudgetModal from '../components/TotalBudgetModal'
 import { useBudgetSummary } from '../hooks/useBudgetSummary'
 
-const CARDS_GRID = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4'
+const CARDS_GRID = 'grid gap-3 sm:grid-cols-2 xl:grid-cols-4'
 
 // /couple/budget (SMW-108). Same cached summary as the task list's cards
 export default function BudgetPage() {

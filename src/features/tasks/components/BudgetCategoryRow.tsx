@@ -23,26 +23,26 @@ type BudgetCategoryRowProps = {
   }
 }
 
-// Amounts: 2x2 on a phone, one line from sm, next to the name from lg
+// Amounts: 2x2 at first, one line from lg, next to the name from xl
 export default function BudgetCategoryRow({ name, note, amounts, actions }: BudgetCategoryRowProps) {
   const shown = AMOUNTS.filter((key) => amounts[key] !== undefined)
 
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-card-sm border border-line-subtle bg-surface p-4 lg:flex-nowrap lg:gap-6">
-      <div className="min-w-0 flex-1 lg:w-1/4 lg:flex-none">
+    <li className="flex flex-wrap items-center gap-3 rounded-card-sm border border-line-subtle bg-surface p-4 xl:flex-nowrap xl:gap-6">
+      <div className="min-w-0 flex-1 xl:w-1/4 xl:flex-none">
         <h3 className="text-body font-semibold break-words text-fg">{name}</h3>
         {note && <p className="text-small text-fg-secondary">{note}</p>}
       </div>
 
-      {/* Below lg the amounts go under the name and buttons */}
-      <dl className="order-last grid w-full grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 lg:order-none lg:w-auto lg:min-w-0 lg:flex-1">
+      {/* Below xl the amounts go under the name and buttons */}
+      <dl className="order-last grid w-full grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4 xl:order-none xl:w-auto xl:min-w-0 xl:flex-1">
         {shown.map((key) => (
           <div
             key={key}
             className={cn(
-              'min-w-0 lg:text-right',
+              'min-w-0 xl:text-right',
               // On its own it still lines up with the other rows
-              key === 'committed' && 'sm:col-start-3',
+              key === 'committed' && 'lg:col-start-3',
             )}
           >
             <dt className="text-small text-fg-secondary">{BUDGET_CATEGORY_TEXTS[key]}</dt>
@@ -53,8 +53,8 @@ export default function BudgetCategoryRow({ name, note, amounts, actions }: Budg
         ))}
       </dl>
 
-      {/* Kept even when empty, so the amounts line up in every row from lg */}
-      <div className="flex shrink-0 gap-2 lg:w-20">
+      {/* Kept even when empty, so the amounts line up in every row from xl */}
+      <div className="flex shrink-0 gap-2 xl:w-20">
         {actions && (
           <>
             <Button

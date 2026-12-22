@@ -53,8 +53,8 @@ function VendorProfile({ vendor }: { vendor: VendorDetail }) {
         )}
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-3 lg:items-start">
-        <div className="flex min-w-0 flex-col gap-8 lg:col-span-2">
+      <div className="grid gap-8 lg:@4xl:grid-cols-3 lg:@4xl:items-start">
+        <div className="flex min-w-0 flex-col gap-8 lg:@4xl:col-span-2">
           <section aria-labelledby="vendor-about-heading" className="flex flex-col gap-3">
             <h2 id="vendor-about-heading" className="text-h3 text-fg">
               About
@@ -160,7 +160,7 @@ export default function VendorProfilePage() {
   }
 
   return (
-    <PageContainer className="flex flex-col gap-6 py-8 sm:py-10">
+    <PageContainer className="@container flex flex-col gap-6 py-8 sm:py-10">
       <Link to={backTo} className={backLinkClasses}>
         <ArrowLeft className="size-4" aria-hidden="true" />
         Back to vendors

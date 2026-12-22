@@ -15,8 +15,8 @@ export default function VendorProfileSkeleton() {
           <Skeleton className="h-5 w-36 rounded-pill" />
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-3 lg:items-start">
-          <div className="flex flex-col gap-8 lg:col-span-2">
+        <div className="grid gap-8 lg:@4xl:grid-cols-3 lg:@4xl:items-start">
+          <div className="flex flex-col gap-8 lg:@4xl:col-span-2">
             <div className="flex flex-col gap-3">
               <Skeleton className="h-6 w-24 rounded-pill" />
               <div className={`${cardClasses} flex flex-col gap-2`}>
