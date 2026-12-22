@@ -1,13 +1,12 @@
 import Loader from '../../../components/ui/Loader'
 import Skeleton from '../../../components/ui/Skeleton'
 import {
+  TABLE_COLUMNS,
   cellClasses,
   headCellClasses,
   tableClasses,
   tableWrapperClasses,
 } from './applicationTableClasses'
-
-const COLUMNS = ['Business', 'Category', 'Submitted', 'Proof']
 
 // Same shape as ApplicationsTable, for the first load
 export default function ApplicationsTableSkeleton({ rows = 5 }: { rows?: number }) {
@@ -18,7 +17,7 @@ export default function ApplicationsTableSkeleton({ rows = 5 }: { rows?: number 
         <table className={tableClasses}>
           <thead>
             <tr>
-              {COLUMNS.map((column) => (
+              {TABLE_COLUMNS.map((column) => (
                 <th key={column} className={headCellClasses}>
                   {column}
                 </th>
@@ -28,7 +27,7 @@ export default function ApplicationsTableSkeleton({ rows = 5 }: { rows?: number 
           <tbody>
             {Array.from({ length: rows }, (_, i) => (
               <tr key={i}>
-                {COLUMNS.map((column) => (
+                {TABLE_COLUMNS.map((column) => (
                   <td key={column} className={cellClasses}>
                     <Skeleton className="h-4 w-3/4 rounded-pill" />
                   </td>
