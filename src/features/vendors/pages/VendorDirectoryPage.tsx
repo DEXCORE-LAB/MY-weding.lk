@@ -112,7 +112,7 @@ export default function VendorDirectoryPage() {
   }
 
   return (
-    <PageContainer className="flex flex-col gap-6 py-8 sm:py-10">
+    <PageContainer className="@container flex flex-col gap-6 py-8 sm:py-10">
       <header className="flex flex-col gap-2">
         <h1 className="text-h2 text-fg sm:text-h1">Find your wedding vendors</h1>
         <p className="max-w-2xl text-body-lg text-fg-secondary">
@@ -131,16 +131,16 @@ export default function VendorDirectoryPage() {
         )}
       </header>
 
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="flex flex-col gap-6 lg:@4xl:flex-row lg:@4xl:items-start">
         <FilterSidebar
           value={draft}
           onChange={setFilters}
           onReset={reset}
           categories={categories.data ?? []}
-          className="lg:w-64 lg:shrink-0"
+          className="lg:@4xl:w-64 lg:@4xl:shrink-0"
         />
 
-        <section aria-labelledby="vendor-results-heading" className="min-w-0 flex-1">
+        <section aria-labelledby="vendor-results-heading" className="@container min-w-0 flex-1">
           <div className="mb-4 flex min-h-9 items-center justify-between gap-3">
             {/* Polite live region so the new count is read out after filtering */}
             <div aria-live="polite" aria-atomic="true">

@@ -52,7 +52,7 @@ export default function FilterSidebar({
       <Button
         variant="secondary"
         fullWidth
-        className="lg:hidden"
+        className="lg:@4xl:hidden"
         leftIcon={<SlidersHorizontal />}
         aria-expanded={open}
         aria-controls={panelId}
@@ -65,11 +65,11 @@ export default function FilterSidebar({
         id={panelId}
         aria-label="Filters"
         className={cn(
-          'mt-3 flex-col gap-4 rounded-card bg-surface p-4 lg:mt-0 lg:flex',
+          'mt-3 flex-col gap-4 rounded-card bg-surface p-4 lg:@4xl:mt-0 lg:@4xl:flex',
           open ? 'flex' : 'hidden',
         )}
       >
-        <h2 className="hidden text-h4 text-fg lg:block">Filters</h2>
+        <h2 className="hidden text-h4 text-fg lg:@4xl:block">Filters</h2>
 
         <FormField label="Category">
           <Select
