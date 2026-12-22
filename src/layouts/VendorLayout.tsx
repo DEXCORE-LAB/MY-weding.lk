@@ -1,15 +1,25 @@
 import { Outlet } from 'react-router'
+import { Package } from 'lucide-react'
+import DashboardSidebar, { type SidebarLink } from '../components/layout/DashboardSidebar'
 import EmailVerificationBanner from '../components/layout/EmailVerificationBanner'
+import ThemeToggle from '../components/layout/ThemeToggle'
+import { ROUTES } from '../constants/routes'
 
-// TODO: dashboard sidebar (owner TBD)
+// Built pages only: profile and bookings come with SMW-121 and SMW-133
+const VENDOR_LINKS: SidebarLink[] = [
+  { label: 'Packages', to: ROUTES.VENDOR_PACKAGES, icon: Package },
+]
+
 export default function VendorLayout() {
   return (
-    <div className="min-h-svh">
-      {/* TODO(M1): move into the content area once the sidebar exists */}
-      <EmailVerificationBanner />
-      <main>
-        <Outlet />
-      </main>
+    <div className="min-h-svh md:flex">
+      <DashboardSidebar label="Vendor" links={VENDOR_LINKS} footer={<ThemeToggle />} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <EmailVerificationBanner />
+        <main className="flex flex-1 flex-col">
+          <Outlet />
+        </main>
+      </div>
     </div>
   )
 }
