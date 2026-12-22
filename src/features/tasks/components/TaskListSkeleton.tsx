@@ -18,7 +18,7 @@ export default function TaskListSkeleton() {
               <Skeleton className="h-4 w-3/5 rounded-pill" />
               <Skeleton className="h-3 w-2/5 rounded-pill" />
             </div>
-            <Skeleton className="hidden h-6 w-24 rounded-pill md:block" />
+            <Skeleton className="hidden h-6 w-24 rounded-pill lg:block" />
             <Skeleton className="size-9 shrink-0 rounded-pill" />
           </li>
         ))}

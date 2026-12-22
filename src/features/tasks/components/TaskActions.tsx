@@ -44,7 +44,7 @@ export default function TaskActions({ task, backTo, onDone }: TaskActionsProps) 
   const deletable = canDeleteTask(task)
 
   return (
-    <div className="flex shrink-0 flex-col items-start gap-2 lg:items-end">
+    <div className="flex shrink-0 flex-col items-start gap-2 xl:items-end">
       <div className="flex flex-wrap gap-3">
         {!isDone && (
           <Button

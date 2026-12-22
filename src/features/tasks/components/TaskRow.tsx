@@ -35,19 +35,19 @@ export default function TaskRow({ task, categoryName, onDone }: TaskRowProps) {
   const amount = amountOf(task)
 
   return (
-    <li className="flex items-start gap-3 rounded-card-sm border border-line-subtle bg-surface p-4 md:items-center">
+    <li className="flex items-start gap-3 rounded-card-sm border border-line-subtle bg-surface p-4 lg:items-center">
       <TaskDoneButton task={task} onDone={onDone} />
 
-      {/* Stacked on mobile, columns from md */}
-      <div className="grid min-w-0 flex-1 gap-3 md:grid-cols-12 md:items-center md:gap-6">
-        <div className="min-w-0 md:col-span-6">
+      {/* Stacked on mobile, columns from lg */}
+      <div className="grid min-w-0 flex-1 gap-3 lg:grid-cols-12 lg:items-center lg:gap-6">
+        <div className="min-w-0 lg:col-span-6">
           <h3 className="text-body font-semibold break-words text-fg">{task.title}</h3>
           {details.length > 0 && (
             <p className="text-small text-fg-secondary">{details.join(' · ')}</p>
           )}
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-2 md:col-span-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 lg:col-span-3">
           {/* Skip the text when the badge already says the same thing */}
           {vendor && vendor !== getTaskStatusLabel(task) && (
             <span className="text-body break-words text-fg">{vendor}</span>
@@ -55,7 +55,7 @@ export default function TaskRow({ task, categoryName, onDone }: TaskRowProps) {
           <TaskStatusBadge task={task} />
         </div>
 
-        <div className="md:col-span-3 md:text-right">
+        <div className="lg:col-span-3 lg:text-right">
           {amount ? (
             <>
               <p className="text-body font-semibold text-fg">{amount.text}</p>

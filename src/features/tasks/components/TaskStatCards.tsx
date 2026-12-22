@@ -50,7 +50,7 @@ function BudgetCards({ summary }: { summary: SummaryState }) {
       <BudgetNumbersError
         onRetry={summary.refetch}
         isRetrying={summary.isFetching}
-        className="lg:col-span-4"
+        className="xl:col-span-4"
       />
     )
   }
@@ -58,7 +58,7 @@ function BudgetCards({ summary }: { summary: SummaryState }) {
   // No total yet: a message instead of numbers
   if (data && data.totalBudget === null) {
     return (
-      <div className="flex flex-wrap items-center gap-3 rounded-card-sm bg-surface p-4 lg:col-span-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-card-sm bg-surface p-4 xl:col-span-4">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-soft text-fg-brand">
           <PiggyBank className="size-5" aria-hidden="true" />
         </span>
@@ -81,7 +81,7 @@ function BudgetCards({ summary }: { summary: SummaryState }) {
 
 export default function TaskStatCards({ tasks, tasksFailed, summary }: TaskStatCardsProps) {
   return (
-    <section aria-label="Overview" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <section aria-label="Overview" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
       <TasksCompleted tasks={tasks} tasksFailed={tasksFailed} />
       <BudgetCards summary={summary} />
     </section>
