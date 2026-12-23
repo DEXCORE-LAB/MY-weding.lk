@@ -13,6 +13,7 @@ import { useAuth } from '../../../hooks/useAuth'
 import { notify } from '../../../lib/notify'
 import { applyFieldErrors } from '../../../utils/applyFieldErrors'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
+import { getErrorStatus } from '../../../utils/getErrorStatus'
 import { canPostInForum } from '../constants/forumPermissions'
 import { useCreateForumComment } from '../hooks/useCreateForumComment'
 import { forumReplySchema, type ForumReplyFormValues } from '../schemas/forumSchemas'
@@ -21,10 +22,12 @@ const boxClasses = 'rounded-card border border-line-subtle bg-surface p-4 sm:p-6
 
 type ForumReplyBoxProps = {
   postId: string
+  // The post was deleted before the reply was sent
+  onPostGone: () => void
 }
 
 // Logged out -> login and back to this thread; admins see nothing
-export default function ForumReplyBox({ postId }: ForumReplyBoxProps) {
+export default function ForumReplyBox({ postId, onPostGone }: ForumReplyBoxProps) {
   const { user } = useAuth()
   const location = useLocation()
 
@@ -46,10 +49,10 @@ export default function ForumReplyBox({ postId }: ForumReplyBoxProps) {
 
   if (!canPostInForum(user.role)) return null
 
-  return <ReplyForm postId={postId} />
+  return <ReplyForm postId={postId} onPostGone={onPostGone} />
 }
 
-function ReplyForm({ postId }: ForumReplyBoxProps) {
+function ReplyForm({ postId, onPostGone }: ForumReplyBoxProps) {
   const createComment = useCreateForumComment(postId)
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -71,7 +74,9 @@ function ReplyForm({ postId }: ForumReplyBoxProps) {
       reset()
       notify.success('Reply posted')
     } catch (error) {
-      if (!applyFieldErrors(error, setError, ['body'])) {
+      if (getErrorStatus(error) === 404) {
+        onPostGone()
+      } else if (!applyFieldErrors(error, setError, ['body'])) {
         setFormError(getErrorMessage(error, "Couldn't post your reply. Please try again."))
       }
     }

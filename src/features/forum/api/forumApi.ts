@@ -10,10 +10,16 @@ import type {
   ForumPostSummary,
   ForumVoteResponse,
   ForumVoteValue,
+  UpdateForumCommentRequest,
+  UpdateForumPostRequest,
 } from '../types/forum'
 
 function postUrl(id: string) {
   return `/forum/posts/${encodeURIComponent(id)}`
+}
+
+function commentUrl(id: string) {
+  return `/forum/comments/${encodeURIComponent(id)}`
 }
 
 // Login needed (couples and vendors); returns the new post
@@ -25,6 +31,26 @@ export async function createForumPost(body: CreateForumPostRequest) {
 export async function createForumComment(id: string, body: CreateForumCommentRequest) {
   const { data } = await api.post<ForumComment>(`${postUrl(id)}/comments`, body)
   return data
+}
+
+// Own posts and comments only: 403 for someone else's, 404 when already deleted
+export async function updateForumPost(id: string, body: UpdateForumPostRequest) {
+  const { data } = await api.put<ForumPostDetail>(postUrl(id), body)
+  return data
+}
+
+// Also deletes its comments and votes
+export async function deleteForumPost(id: string) {
+  await api.delete(postUrl(id))
+}
+
+export async function updateForumComment(id: string, body: UpdateForumCommentRequest) {
+  const { data } = await api.put<ForumComment>(commentUrl(id), body)
+  return data
+}
+
+export async function deleteForumComment(id: string) {
+  await api.delete(commentUrl(id))
 }
 
 // Replaces any earlier vote
