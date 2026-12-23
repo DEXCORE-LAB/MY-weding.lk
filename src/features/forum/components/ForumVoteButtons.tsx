@@ -5,6 +5,7 @@ import ButtonLink from '../../../components/ui/ButtonLink'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
 import { notify } from '../../../lib/notify'
+import { getErrorStatus } from '../../../utils/getErrorStatus'
 import { canPostInForum } from '../constants/forumPermissions'
 import { useForumVote } from '../hooks/useForumVote'
 import type { ForumVoteValue } from '../types/forum'
@@ -13,6 +14,8 @@ type ForumVoteButtonsProps = {
   postId: string
   voteScore: number
   myVote: ForumVoteValue | null
+  // The post was deleted before the vote was sent
+  onPostGone: () => void
 }
 
 function Score({ value }: { value: number }) {
@@ -25,7 +28,12 @@ function Score({ value }: { value: number }) {
 }
 
 // Up/down on the thread page; clicking your current vote again removes it
-export default function ForumVoteButtons({ postId, voteScore, myVote }: ForumVoteButtonsProps) {
+export default function ForumVoteButtons({
+  postId,
+  voteScore,
+  myVote,
+  onPostGone,
+}: ForumVoteButtonsProps) {
   const { user } = useAuth()
   const location = useLocation()
   const vote = useForumVote(postId)
@@ -52,7 +60,10 @@ export default function ForumVoteButtons({ postId, voteScore, myVote }: ForumVot
     const next = myVote === value ? null : value
     vote.mutate(next, {
       onSuccess: () => notify.success(next === null ? 'Vote removed' : 'Vote saved'),
-      onError: (error) => notify.error(error, "Couldn't save your vote. Please try again."),
+      onError: (error) => {
+        if (getErrorStatus(error) === 404) onPostGone()
+        else notify.error(error, "Couldn't save your vote. Please try again.")
+      },
     })
   }
 
