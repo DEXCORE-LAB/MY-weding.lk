@@ -41,6 +41,9 @@ const linkClasses = cn(
   '[&_svg]:size-3.5 [&_svg]:shrink-0',
 )
 
+// Empty values in constants/site.ts are hidden
+const socialLinks = SOCIAL_LINKS.filter((social) => social.href)
+
 export default function Footer() {
   const year = new Date().getFullYear()
 
@@ -61,26 +64,30 @@ export default function Footer() {
             Plan your Sri Lankan wedding in one place. Find trusted vendors, keep track of tasks
             and budget, and share the day with your guests.
           </p>
-          <a href={`mailto:${SITE_CONTACT_EMAIL}`} className={cn(linkClasses, 'self-start')}>
-            <Mail aria-hidden="true" />
-            {SITE_CONTACT_EMAIL}
-          </a>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
-            {SOCIAL_LINKS.map((social) => (
-              <li key={social.label}>
-                <a
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Start My Wedding on ${social.label} (opens in a new tab)`}
-                  className={linkClasses}
-                >
-                  {social.label}
-                  <ExternalLink aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
+          {SITE_CONTACT_EMAIL && (
+            <a href={`mailto:${SITE_CONTACT_EMAIL}`} className={cn(linkClasses, 'self-start')}>
+              <Mail aria-hidden="true" />
+              {SITE_CONTACT_EMAIL}
+            </a>
+          )}
+          {socialLinks.length > 0 && (
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              {socialLinks.map((social) => (
+                <li key={social.label}>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Start My Wedding on ${social.label} (opens in a new tab)`}
+                    className={linkClasses}
+                  >
+                    {social.label}
+                    <ExternalLink aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <nav aria-label="Footer" className="grid gap-8 sm:col-span-2 sm:grid-cols-3 lg:col-span-3">
