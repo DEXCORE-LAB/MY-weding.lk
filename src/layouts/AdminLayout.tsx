@@ -1,13 +1,14 @@
 import { Outlet } from 'react-router'
-import { LayoutDashboard, Store } from 'lucide-react'
+import { LayoutDashboard, LifeBuoy, Store } from 'lucide-react'
 import DashboardSidebar, { type SidebarLink } from '../components/layout/DashboardSidebar'
 import { ROUTES } from '../constants/routes'
 import { useForceLightTheme } from '../hooks/useTheme'
 
-// Built pages only: moderation comes with SMW-140, support with SMW-138
+// Built pages only: moderation comes with SMW-140
 const ADMIN_LINKS: SidebarLink[] = [
   { label: 'Overview', to: ROUTES.ADMIN, icon: LayoutDashboard, end: true },
   { label: 'Vendor approvals', to: ROUTES.ADMIN_VENDOR_APPROVALS, icon: Store },
+  { label: 'Support center', to: ROUTES.ADMIN_SUPPORT, icon: LifeBuoy },
 ]
 
 function AdminProfileCard() {

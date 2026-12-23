@@ -71,7 +71,7 @@ import VendorApplicationDetailPage from '../../features/admin/pages/VendorApplic
 import UserAccountsPage from '../../features/admin/pages/UserAccountsPage'
 import PayoutsPage from '../../features/admin/pages/PayoutsPage'
 import ContentModerationPage from '../../features/admin/pages/ContentModerationPage'
-import SupportCenterPage from '../../features/admin/pages/SupportCenterPage'
+import AdminSupportPage from '../../features/support/pages/AdminSupportPage'
 
 // Shared file — add paths to ROUTES first
 const appRoutes: RouteObject[] = [
@@ -207,7 +207,8 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.ADMIN_USERS, element: <UserAccountsPage /> },
           { path: ROUTES.ADMIN_PAYOUTS, element: <PayoutsPage /> },
           { path: ROUTES.ADMIN_MODERATION, element: <ContentModerationPage /> },
-          { path: ROUTES.ADMIN_SUPPORT, element: <SupportCenterPage /> },
+          { path: ROUTES.ADMIN_SUPPORT, element: <AdminSupportPage /> },
+          { path: ROUTES.ADMIN_SUPPORT_TICKET, element: <AdminSupportPage /> },
           {
             path: ROUTES.NOT_FOUND,
             element: <DashboardNotFound to={ROUTES.ADMIN} linkLabel="Go to overview" />,

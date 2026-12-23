@@ -6,11 +6,14 @@ import { formatDateTime } from '../utils/formatDateTime'
 
 type TicketMessagesProps = {
   messages: SupportMessage[]
+  // Set on the admin page: who wrote the ticket. Without it the reader is that user ("You")
+  userName?: string
 }
 
-// Oldest first; mine on the right, support on the left.
+// Oldest first; the reader's own side is on the right.
 // From xl only this list scrolls, so the reply box stays in view
-export default function TicketMessages({ messages }: TicketMessagesProps) {
+export default function TicketMessages({ messages, userName }: TicketMessagesProps) {
+  const readerIsSupport = userName !== undefined
   const scrollRef = useRef<HTMLDivElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const count = messages.length
@@ -32,13 +35,20 @@ export default function TicketMessages({ messages }: TicketMessagesProps) {
       role="log"
       aria-label="Messages"
       tabIndex={0}
-      className="rounded-card-sm focus-visible:outline-2 focus-visible:outline-line-secondary xl:flex xl:min-h-0 xl:flex-1 xl:flex-col xl:overflow-y-auto xl:pr-2"
+      className={cn(
+        'focus-visible:outline-2 focus-visible:outline-line-secondary xl:flex xl:min-h-0 xl:flex-1 xl:flex-col xl:overflow-y-auto',
+        // Admin: tinted from edge to edge, so the outline goes inside
+        readerIsSupport ? 'bg-subtle p-5 focus-visible:-outline-offset-2' : 'rounded-card-sm xl:pr-2',
+      )}
     >
       <ol className="flex flex-col gap-4 xl:mt-auto xl:shrink-0">
         {messages.map(({ id, fromSupport, message, createdAt }) => (
           <li
             key={id}
-            className={cn('flex flex-col gap-1.5', fromSupport ? 'items-start' : 'items-end')}
+            className={cn(
+              'flex flex-col gap-1.5',
+              fromSupport === readerIsSupport ? 'items-end' : 'items-start',
+            )}
           >
             <p className="flex flex-wrap items-center gap-2">
               {fromSupport && (
@@ -46,8 +56,8 @@ export default function TicketMessages({ messages }: TicketMessagesProps) {
                   <LifeBuoy className="size-4" aria-hidden="true" />
                 </span>
               )}
-              <span className="text-body font-semibold text-fg">
-                {fromSupport ? 'Support team' : 'You'}
+              <span className="text-body font-semibold wrap-anywhere text-fg">
+                {fromSupport ? 'Support team' : (userName ?? 'You')}
               </span>
               <time dateTime={createdAt} className="text-small text-fg-secondary">
                 {formatDateTime(createdAt)}
@@ -57,7 +67,9 @@ export default function TicketMessages({ messages }: TicketMessagesProps) {
             <p
               className={cn(
                 'max-w-11/12 rounded-card-sm px-4 py-2 text-body whitespace-pre-line wrap-anywhere sm:max-w-3/4',
-                fromSupport ? 'bg-subtle text-fg' : 'bg-primary text-on-brand',
+                fromSupport === readerIsSupport
+                  ? 'bg-primary text-on-brand'
+                  : cn('text-fg', readerIsSupport ? 'bg-surface' : 'bg-subtle'),
               )}
             >
               {message}
