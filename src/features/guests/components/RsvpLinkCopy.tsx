@@ -15,6 +15,7 @@ type RsvpLinkCopyProps = {
   onReplace: () => void
   isReplacing: boolean
   replaceError: string | null
+  replaceWarning?: string
 }
 
 // Keyed on the url by the modal, so a new link starts with a clean state
@@ -25,6 +26,7 @@ export default function RsvpLinkCopy({
   onReplace,
   isReplacing,
   replaceError,
+  replaceWarning = TEXTS.replaceWarning,
 }: RsvpLinkCopyProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const replaceRef = useRef<HTMLButtonElement>(null)
@@ -91,7 +93,7 @@ export default function RsvpLinkCopy({
           <div className="flex items-start gap-2">
             <TriangleAlert className="mt-0.5 size-4.5 shrink-0 text-warning" aria-hidden="true" />
             <p ref={warningRef} tabIndex={-1} className="text-body text-fg outline-none">
-              {TEXTS.replaceWarning}
+              {replaceWarning}
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">

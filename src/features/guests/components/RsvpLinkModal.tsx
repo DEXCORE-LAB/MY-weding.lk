@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link2, Plus } from 'lucide-react'
 import FormAlert from '../../../components/form/FormAlert'
 import Button from '../../../components/ui/Button'
@@ -13,7 +13,7 @@ import { RSVP_LINK_TEXTS as TEXTS } from '../constants/rsvpLinkTexts'
 import { useCreateRsvpLink } from '../hooks/useCreateRsvpLink'
 import { useRsvpLink } from '../hooks/useRsvpLink'
 import { useSetRsvpDeadline } from '../hooks/useSetRsvpDeadline'
-import type { Household } from '../types/guest'
+import type { Household, RsvpLink } from '../types/guest'
 import RsvpDeadlineForm from './RsvpDeadlineForm'
 import RsvpLinkCopy from './RsvpLinkCopy'
 
@@ -22,10 +22,20 @@ type RsvpLinkModalProps = {
   onClose: () => void
   // The household was deleted somewhere else. Closes the modal too
   onGone: () => void
+  // Only the Invitations page passes these two (SMW-126)
+  replaceWarning?: string
+  // Shown between the link and the deadline
+  renderMessage?: (link: RsvpLink) => ReactNode
 }
 
 // Create, copy or replace a household's link, and set its deadline. Render it only while open
-export default function RsvpLinkModal({ household, onClose, onGone }: RsvpLinkModalProps) {
+export default function RsvpLinkModal({
+  household,
+  onClose,
+  onGone,
+  replaceWarning,
+  renderMessage,
+}: RsvpLinkModalProps) {
   const link = useRsvpLink(household.id)
   const createLink = useCreateRsvpLink(household.id)
   const setDeadline = useSetRsvpDeadline(household.id)
@@ -92,7 +102,11 @@ export default function RsvpLinkModal({ household, onClose, onGone }: RsvpLinkMo
           onReplace={() => create('replaced')}
           isReplacing={createLink.isPending}
           replaceError={createError}
+          replaceWarning={replaceWarning}
         />
+        {renderMessage && (
+          <div className="border-t border-line-subtle pt-5">{renderMessage(link.data)}</div>
+        )}
         <div className="border-t border-line-subtle pt-5">
           <RsvpDeadlineForm
             deadline={link.data.deadline}

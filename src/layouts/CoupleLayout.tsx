@@ -2,6 +2,7 @@ import { Outlet } from 'react-router'
 import {
   LifeBuoy,
   ListChecks,
+  Mail,
   MessagesSquare,
   ShoppingBag,
   UserRound,
@@ -19,6 +20,7 @@ const COUPLE_LINKS: SidebarLink[] = [
   { label: 'Budget', to: ROUTES.COUPLE_BUDGET, icon: Wallet },
   { label: 'Vendor marketplace', to: ROUTES.COUPLE_VENDORS, icon: ShoppingBag },
   { label: 'Guest management', to: ROUTES.COUPLE_GUESTS, icon: Users },
+  { label: 'Invitations', to: ROUTES.COUPLE_INVITATIONS, icon: Mail },
   { label: 'Forum', to: ROUTES.COUPLE_FORUM, icon: MessagesSquare },
   { label: 'Profile', to: ROUTES.COUPLE_PROFILE, icon: UserRound },
   { label: 'Support', to: ROUTES.COUPLE_SUPPORT, icon: LifeBuoy },
