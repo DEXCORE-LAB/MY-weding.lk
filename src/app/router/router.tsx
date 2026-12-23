@@ -52,7 +52,6 @@ import CoupleProfilePage from '../../features/auth/pages/CoupleProfilePage'
 
 // Couple and vendor pages
 import SupportPage from '../../features/support/pages/SupportPage'
-import SupportTicketPage from '../../features/support/pages/SupportTicketPage'
 
 // Vendor pages
 import VendorOverviewPage from '../../features/vendors/pages/VendorOverviewPage'
@@ -157,7 +156,7 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.COUPLE_GALLERY_POST, element: <GalleryPostPage /> },
           { path: ROUTES.COUPLE_PROFILE, element: <CoupleProfilePage /> },
           { path: ROUTES.COUPLE_SUPPORT, element: <SupportPage /> },
-          { path: ROUTES.COUPLE_SUPPORT_TICKET, element: <SupportTicketPage /> },
+          { path: ROUTES.COUPLE_SUPPORT_TICKET, element: <SupportPage /> },
           {
             path: ROUTES.NOT_FOUND,
             element: <DashboardNotFound to={ROUTES.COUPLE_TASKS} linkLabel="Go to your tasks" />,
@@ -183,7 +182,7 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.VENDOR_MESSAGES, element: <VendorMessagesPage /> },
           { path: ROUTES.VENDOR_SUBSCRIPTION, element: <SubscriptionPage /> },
           { path: ROUTES.VENDOR_SUPPORT, element: <SupportPage /> },
-          { path: ROUTES.VENDOR_SUPPORT_TICKET, element: <SupportTicketPage /> },
+          { path: ROUTES.VENDOR_SUPPORT_TICKET, element: <SupportPage /> },
           {
             path: ROUTES.NOT_FOUND,
             element: <DashboardNotFound to={ROUTES.VENDOR_PACKAGES} linkLabel="Go to your packages" />,

@@ -11,13 +11,13 @@ export default function TicketListSkeleton() {
         {Array.from({ length: ROWS }, (_, i) => (
           <li
             key={i}
-            className="flex items-center gap-4 rounded-card-sm border border-line-subtle bg-surface p-4"
+            className="flex flex-col gap-3 rounded-card-sm border border-line-subtle p-4"
           >
-            <div className="flex flex-1 flex-col gap-2">
+            <div className="flex items-center justify-between gap-3">
               <Skeleton className="h-4 w-1/2 rounded-pill" />
-              <Skeleton className="h-3 w-1/3 rounded-pill" />
+              <Skeleton className="h-5 w-16 rounded-pill" />
             </div>
-            <Skeleton className="size-9 rounded-pill" />
+            <Skeleton className="h-4 w-2/3 rounded-pill" />
           </li>
         ))}
       </ul>

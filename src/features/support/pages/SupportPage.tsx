@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
-import { LifeBuoy, Plus } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { ArrowLeft, LifeBuoy, Plus } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import Button from '../../../components/ui/Button'
 import EmptyState from '../../../components/ui/EmptyState'
@@ -8,8 +8,12 @@ import ErrorState from '../../../components/ui/ErrorState'
 import ListUpdateError from '../../../components/ui/ListUpdateError'
 import Loader from '../../../components/ui/Loader'
 import Pagination from '../../../components/ui/Pagination'
+import PromoBanner from '../../../components/ui/PromoBanner'
+import { useMediaQuery } from '../../../hooks/useMediaQuery'
+import { cn } from '../../../utils/cn'
 import NewTicketModal from '../components/NewTicketModal'
 import TicketListSkeleton from '../components/TicketListSkeleton'
+import TicketPanel from '../components/TicketPanel'
 import TicketRow from '../components/TicketRow'
 import { useSupportRoutes } from '../hooks/useSupportRoutes'
 import { useSupportTickets } from '../hooks/useSupportTickets'
@@ -17,30 +21,55 @@ import { parseTicketPage, ticketPageQuery } from '../utils/ticketPage'
 
 const PAGE_SIZE = 10
 
-// /couple/support and /vendor/support (SMW-138)
+// Same as Tailwind's xl: used in the classes below
+const SIDE_BY_SIDE_QUERY = '(min-width: 80rem)'
+
+const COUPLE_BANNER = {
+  title: 'Support & complaints',
+  description: 'Get help with your planning, or tell us about a problem.',
+}
+const VENDOR_BANNER = {
+  title: 'Support tickets',
+  description: 'Raise an issue with the Start My Wedding team and follow every reply in one place.',
+}
+
+// /couple/support, /vendor/support and both with /:ticketId (SMW-138).
+// Wide screens: list and ticket side by side (Figma). Smaller ones: one at a time
 export default function SupportPage() {
+  const { ticketId } = useParams()
   const links = useSupportRoutes()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const page = parseTicketPage(searchParams)
   const tickets = useSupportTickets({ page, size: PAGE_SIZE })
   const { data, isPlaceholderData } = tickets
+  const sideBySide = useMediaQuery(SIDE_BY_SIDE_QUERY)
   const [creating, setCreating] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const panelRef = useRef<HTMLElement>(null)
+
+  const hasTicket = ticketId !== undefined
+  // Changing the list page keeps the ticket open
+  const here = hasTicket ? links.ticket(ticketId) : links.list
 
   // A page past the end (old link): go to the last page instead
   const lastPage = Math.max((data?.totalPages ?? 1) - 1, 0)
   const isPastEnd = data !== undefined && !isPlaceholderData && page > lastPage
   useEffect(() => {
-    if (isPastEnd) navigate(links.list + ticketPageQuery(lastPage), { replace: true })
-  }, [isPastEnd, lastPage, links.list, navigate])
+    if (isPastEnd) {
+      navigate(here + ticketPageQuery(lastPage), { replace: true, preventScrollReset: true })
+    }
+  }, [isPastEnd, lastPage, here, navigate])
 
   const changePage = (nextPage: number) => {
-    navigate(links.list + ticketPageQuery(nextPage), { preventScrollReset: true })
+    navigate(here + ticketPageQuery(nextPage), { preventScrollReset: true })
     // Bring keyboard and screen reader users to the new results too
     headingRef.current?.focus({ preventScroll: true })
     headingRef.current?.scrollIntoView({ block: 'start' })
   }
+
+  // Nothing to pick from: no empty panel next to the empty list
+  const showPanel = hasTicket || data?.totalElements !== 0
 
   let list
   if (tickets.isPending || isPastEnd) {
@@ -69,11 +98,15 @@ export default function SupportPage() {
       <>
         <ul className="flex flex-col gap-3" aria-busy={isPlaceholderData}>
           {data.content.map((ticket) => (
-            // The page goes along in the URL, so "Back to support" returns to it
             <TicketRow
               key={ticket.id}
               ticket={ticket}
               to={links.ticket(ticket.id) + ticketPageQuery(page)}
+              selected={String(ticket.id) === ticketId}
+              preventScrollReset={sideBySide}
+              onSelect={
+                sideBySide ? () => panelRef.current?.focus({ preventScroll: true }) : undefined
+              }
             />
           ))}
         </ul>
@@ -81,56 +114,93 @@ export default function SupportPage() {
           page={data.page}
           totalPages={data.totalPages}
           onPageChange={changePage}
-          className="mt-4"
+          // Wraps in the narrow column
+          className="flex-wrap"
         />
       </>
     )
   }
 
   return (
-    <PageContainer className="flex flex-col gap-8 py-10">
+    // Side by side: the page is one screen high; the list and the messages scroll on their own
+    <PageContainer className="flex flex-col gap-6 py-10 xl:h-svh xl:min-h-160 xl:py-6">
       <title>Support – Start My Wedding</title>
 
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-h2 text-fg">Support</h1>
-          <p className="text-body text-fg-secondary">
-            Ask the Start My Wedding team for help and follow every reply in one place.
-          </p>
-        </div>
-        <Button className="shrink-0 self-start" leftIcon={<Plus />} onClick={() => setCreating(true)}>
-          New ticket
-        </Button>
-      </header>
+      {/* Small screens: an open ticket has the page for itself */}
+      {hasTicket && <h1 className="sr-only xl:hidden">Support ticket</h1>}
+      <PromoBanner
+        titleAs="h1"
+        eyebrow="Support"
+        {...(links.inVendor ? VENDOR_BANNER : COUPLE_BANNER)}
+        actionSlot={
+          <Button variant="secondary" leftIcon={<Plus />} onClick={() => setCreating(true)}>
+            New ticket
+          </Button>
+        }
+        className={cn('shrink-0', hasTicket && 'hidden xl:block')}
+      />
 
       {creating && <NewTicketModal onClose={() => setCreating(false)} />}
 
-      <section aria-labelledby="ticket-list-heading" className="flex flex-col gap-4">
-        <div className="flex min-h-9 items-center justify-between gap-3">
-          <h2
-            id="ticket-list-heading"
-            ref={headingRef}
+      {hasTicket && (
+        <Link
+          to={links.list + ticketPageQuery(page)}
+          className="inline-flex items-center gap-1.5 self-start rounded-input text-body font-medium text-fg-brand hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary xl:hidden"
+        >
+          <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+          Back to support
+        </Link>
+      )}
+
+      <div className="grid items-start gap-6 xl:min-h-0 xl:flex-1 xl:grid-cols-3 xl:grid-rows-1">
+        <section
+          aria-labelledby="ticket-list-heading"
+          className={cn(
+            'min-w-0 flex-col gap-4 rounded-card border border-line-subtle bg-surface p-4 sm:p-5 xl:max-h-full xl:overflow-y-auto',
+            hasTicket ? 'hidden xl:flex' : 'flex',
+            !showPanel && 'xl:col-span-3',
+          )}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <h2
+              id="ticket-list-heading"
+              ref={headingRef}
+              tabIndex={-1}
+              className="scroll-mt-20 text-h3 text-fg outline-none"
+            >
+              My tickets
+            </h2>
+            {isPlaceholderData && <Loader size="sm" label="Updating tickets" showLabel />}
+          </div>
+
+          {/* The last refresh failed, so what's on screen can be old */}
+          {tickets.isError && data && (
+            <ListUpdateError
+              message="Couldn't update your tickets."
+              failures={tickets.errorUpdateCount}
+              isRetrying={tickets.isFetching}
+              onRetry={tickets.refetch}
+              nextFocusRef={headingRef}
+            />
+          )}
+
+          {list}
+        </section>
+
+        {showPanel && (
+          <section
+            ref={panelRef}
             tabIndex={-1}
-            className="scroll-mt-20 text-h3 text-fg outline-none"
+            aria-label="Ticket"
+            className={cn(
+              'min-w-0 rounded-card border border-line-subtle bg-surface p-4 outline-none sm:p-5 xl:col-span-2 xl:h-full xl:overflow-y-auto',
+              !hasTicket && 'hidden xl:block',
+            )}
           >
-            My tickets
-          </h2>
-          {isPlaceholderData && <Loader size="sm" label="Updating tickets" showLabel />}
-        </div>
-
-        {/* The last refresh failed, so what's on screen can be old */}
-        {tickets.isError && data && (
-          <ListUpdateError
-            message="Couldn't update your tickets."
-            failures={tickets.errorUpdateCount}
-            isRetrying={tickets.isFetching}
-            onRetry={tickets.refetch}
-            nextFocusRef={headingRef}
-          />
+            <TicketPanel key={ticketId} ticketId={ticketId} />
+          </section>
         )}
-
-        {list}
-      </section>
+      </div>
     </PageContainer>
   )
 }
