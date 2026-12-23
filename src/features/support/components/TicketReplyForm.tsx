@@ -10,10 +10,10 @@ import Button from '../../../components/ui/Button'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { notify } from '../../../lib/notify'
 import { applyFieldErrors } from '../../../utils/applyFieldErrors'
+import { cn } from '../../../utils/cn'
 import { getErrorCode } from '../../../utils/getErrorCode'
 import { getErrorMessage } from '../../../utils/getErrorMessage'
 import { MESSAGE_MAX, SUPPORT_TICKET_CLOSED } from '../constants/supportTexts'
-import { useSendSupportMessage } from '../hooks/useSendSupportMessage'
 import { supportMessageSchema } from '../schemas/supportSchemas'
 import type { SupportMessageRequest } from '../types/support'
 
@@ -21,13 +21,16 @@ import type { SupportMessageRequest } from '../types/support'
 const COUNT_FROM = MESSAGE_MAX * 0.9
 
 type TicketReplyFormProps = {
-  ticketId: number
+  // Admin page only: who gets the reply. Also switches to the round Send button (Figma)
+  userName?: string
+  // Rejects when the message wasn't sent
+  onSend: (body: SupportMessageRequest) => Promise<unknown>
 }
 
-export default function TicketReplyForm({ ticketId }: TicketReplyFormProps) {
+export default function TicketReplyForm({ userName, onSend }: TicketReplyFormProps) {
+  const isAdmin = userName !== undefined
   const errorId = useId()
   const countId = useId()
-  const sendMessage = useSendSupportMessage(ticketId)
   const [formError, setFormError] = useState<string | null>(null)
   // On phones Enter stays a new line
   const hasKeyboard = useMediaQuery('(pointer: fine)')
@@ -53,7 +56,7 @@ export default function TicketReplyForm({ ticketId }: TicketReplyFormProps) {
     setFormError(null)
     try {
       // No toast: the message shows up in the chat
-      await sendMessage.mutateAsync(values)
+      await onSend(values)
       reset()
       setFocus('message')
     } catch (err) {
@@ -80,14 +83,17 @@ export default function TicketReplyForm({ ticketId }: TicketReplyFormProps) {
       noValidate
       onSubmit={handleSubmit(onSubmit)}
       // Smaller screens: sticks to the bottom while the page scrolls
-      className="sticky bottom-0 -mb-4 flex flex-col gap-2 border-t border-line-subtle bg-surface py-4 xl:static xl:mb-0 xl:pb-0"
+      className={cn(
+        'sticky bottom-0 flex flex-col gap-2 border-t border-line-subtle bg-surface xl:static',
+        isAdmin ? 'rounded-b-card-sm p-4' : '-mb-4 py-4 xl:mb-0 xl:pb-0',
+      )}
     >
       {formError && <FormAlert>{formError}</FormAlert>}
       <div className="flex items-end gap-2">
         <Textarea
           rows={1}
           maxLength={MESSAGE_MAX}
-          placeholder="Write a reply…"
+          placeholder={isAdmin ? `Write a reply to ${userName}…` : 'Write a reply…'}
           aria-label="Your reply"
           aria-invalid={error ? true : undefined}
           aria-describedby={
@@ -99,9 +105,21 @@ export default function TicketReplyForm({ ticketId }: TicketReplyFormProps) {
           onKeyDown={onKeyDown}
           {...register('message')}
         />
-        <Button type="submit" className="shrink-0" leftIcon={<Send />} isLoading={isSubmitting}>
-          Send
-        </Button>
+        {isAdmin ? (
+          <Button
+            type="submit"
+            iconOnly
+            aria-label="Send reply"
+            className="shrink-0"
+            isLoading={isSubmitting}
+          >
+            <Send aria-hidden="true" />
+          </Button>
+        ) : (
+          <Button type="submit" className="shrink-0" leftIcon={<Send />} isLoading={isSubmitting}>
+            Send
+          </Button>
+        )}
       </div>
       <FormError id={errorId}>{error}</FormError>
       {showCount && (

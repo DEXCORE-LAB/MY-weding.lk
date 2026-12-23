@@ -38,3 +38,23 @@ export type CreateSupportTicketRequest = {
 export type SupportMessageRequest = {
   message: string
 }
+
+export type SendMessageVariables = {
+  ticketId: number
+  body: SupportMessageRequest
+}
+
+// Admin endpoints also say who opened the ticket; only these two roles can
+export type SupportTicketUser = {
+  userName: string
+  userRole: 'COUPLE' | 'VENDOR'
+}
+
+export type AdminTicketSummary = SupportTicketSummary & SupportTicketUser
+
+export type AdminTicketDetail = SupportTicketDetail & SupportTicketUser
+
+// The tabs of the admin list
+export type AdminTicketFilter = 'ALL' | SupportTicketStatus
+
+export type AdminTicketListParams = SupportTicketListParams & { status: AdminTicketFilter }

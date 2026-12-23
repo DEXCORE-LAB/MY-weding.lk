@@ -76,6 +76,7 @@ export const ROUTES = {
   ADMIN_PAYOUTS: '/admin/payouts',
   ADMIN_MODERATION: '/admin/moderation',
   ADMIN_SUPPORT: '/admin/support',
+  ADMIN_SUPPORT_TICKET: '/admin/support/:ticketId',
 
   // 404
   NOT_FOUND: '*',
@@ -102,6 +103,7 @@ export const ROUTES = {
   vendorSupportTicket: (id: string | number) => `/vendor/support/${encodeURIComponent(id)}`,
   adminVendorApproval: (id: string | number) =>
     `/admin/vendor-approvals/${encodeURIComponent(id)}`,
+  adminSupportTicket: (id: string | number) => `/admin/support/${encodeURIComponent(id)}`,
 
   // Login that comes back to `redirect` (a path like /couple/tasks) afterwards
   loginWithRedirect: (redirect: string) => `/login?${new URLSearchParams({ redirect })}`,
