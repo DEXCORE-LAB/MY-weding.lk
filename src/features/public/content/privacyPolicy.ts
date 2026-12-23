@@ -3,7 +3,7 @@ import type { LegalDocument } from '../types/legal'
 // Sample text (SMW-69); only real features and the agreed product rules
 export const privacyPolicy: LegalDocument = {
   title: 'Privacy Policy',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-23',
   sections: [
     {
       id: 'about',
@@ -24,7 +24,7 @@ export const privacyPolicy: LegalDocument = {
         'Guest lists: your guests’ names and contact details, invitations, RSVP replies and table assignments.',
         'Bookings and payments: the vendors and packages you book, advance amounts and payment status. We do not receive your card details.',
         'Messages: chats between couples and vendors, and your support tickets.',
-        'Contact form messages: your name, email address, subject and message.',
+        'Emails you send us: your name, email address and message.',
         'Gallery photos, forum posts, reviews and replies that you post.',
       ],
     },
@@ -47,7 +47,7 @@ export const privacyPolicy: LegalDocument = {
         'let couples and vendors message each other',
         'send you notifications about your bookings, payments and messages',
         'review gallery posts before they are shown, and keep the forum safe',
-        'answer your support tickets and contact form messages',
+        'answer your support tickets and the emails you send us',
       ],
     },
     {

@@ -3,6 +3,7 @@ import { TriangleAlert } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import { ROUTES } from '../../../constants/routes'
 import { SITE_CONTACT_EMAIL } from '../../../constants/site'
+import { cn } from '../../../utils/cn'
 import { useFocusHashTarget } from '../hooks/useFocusHashTarget'
 import type { LegalDocument } from '../types/legal'
 import LegalTableOfContents from './LegalTableOfContents'
@@ -72,13 +73,22 @@ export default function LegalPage({ content }: LegalPageProps) {
               )}
               {section.showContactLinks && (
                 <p className="text-body-lg text-fg">
-                  Email us at{' '}
-                  <a href={`mailto:${SITE_CONTACT_EMAIL}`} className={textLinkClasses}>
-                    {SITE_CONTACT_EMAIL}
-                  </a>{' '}
-                  or use our{' '}
+                  {SITE_CONTACT_EMAIL ? (
+                    <>
+                      Email us at{' '}
+                      <a
+                        href={`mailto:${SITE_CONTACT_EMAIL}`}
+                        className={cn(textLinkClasses, 'break-all')}
+                      >
+                        {SITE_CONTACT_EMAIL}
+                      </a>{' '}
+                      or see our{' '}
+                    </>
+                  ) : (
+                    'See our '
+                  )}
                   <Link to={ROUTES.CONTACT} className={textLinkClasses}>
-                    contact form
+                    contact page
                   </Link>
                   .
                 </p>
