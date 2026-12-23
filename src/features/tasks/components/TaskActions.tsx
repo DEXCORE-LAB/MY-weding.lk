@@ -1,11 +1,15 @@
 import { useId, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Check, ListChecks, Pencil, Trash2 } from 'lucide-react'
+import { Check, ListChecks, Pencil, Store, Trash2 } from 'lucide-react'
 import Button from '../../../components/ui/Button'
+import ButtonLink from '../../../components/ui/ButtonLink'
 import ConfirmModal from '../../../components/ui/ConfirmModal'
+import { ROUTES } from '../../../constants/routes'
+import { rememberBookingTask } from '../../bookings/utils/coupleBookingTask'
 import { useChangeTaskStatus } from '../hooks/useChangeTaskStatus'
 import { useDeleteTask } from '../hooks/useDeleteTask'
 import { useMarkTaskDone } from '../hooks/useMarkTaskDone'
+import { useVendorCategoryNames } from '../hooks/useVendorCategoryNames'
 import type { Task } from '../types/task'
 import { getMarkDoneBlock, isStatusLocked, STATUS_LOCK_REASON } from '../utils/statusLock'
 import { canDeleteTask } from '../utils/taskMoves'
@@ -43,9 +47,25 @@ export default function TaskActions({ task, backTo, onDone }: TaskActionsProps) 
   const statusReason = locked ? STATUS_LOCK_REASON : doneBlocked
   const deletable = canDeleteTask(task)
 
+  const { categories } = useVendorCategoryNames()
+  // Missing when the task has no category, or it's no longer offered
+  const category = categories.data?.find((c) => c.id === task.vendorCategoryId)
+  const canFindVendor = task.status === 'NO_VENDOR' && category !== undefined
+
   return (
     <div className="flex shrink-0 flex-col items-start gap-2 xl:items-end">
       <div className="flex flex-wrap gap-3">
+        {canFindVendor && (
+          <ButtonLink
+            to={`${ROUTES.COUPLE_VENDORS}?category=${encodeURIComponent(category.code)}`}
+            variant="outline"
+            leftIcon={<Store />}
+            // The booking pop-up then starts with this task
+            onClick={() => rememberBookingTask(task.id)}
+          >
+            Find a vendor
+          </ButtonLink>
+        )}
         {!isDone && (
           <Button
             leftIcon={<Check />}
