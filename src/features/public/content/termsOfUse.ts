@@ -3,7 +3,7 @@ import type { LegalDocument } from '../types/legal'
 // Sample text (SMW-69); only real features and the agreed product rules
 export const termsOfUse: LegalDocument = {
   title: 'Terms of Use',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-23',
   sections: [
     {
       id: 'about',
@@ -111,7 +111,7 @@ export const termsOfUse: LegalDocument = {
       id: 'support',
       title: 'Support',
       paragraphs: [
-        'Couples and vendors can open a support ticket from the Support page in their dashboard. Visitors can use the contact form.',
+        'Couples and vendors can open a support ticket from the Support page in their dashboard. Visitors can contact us by email.',
       ],
     },
     {
