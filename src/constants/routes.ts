@@ -53,6 +53,7 @@ export const ROUTES = {
   COUPLE_GALLERY_POST: '/couple/gallery/:postId',
   COUPLE_PROFILE: '/couple/profile',
   COUPLE_SUPPORT: '/couple/support',
+  COUPLE_SUPPORT_TICKET: '/couple/support/:ticketId',
 
   // Vendor
   VENDOR: '/vendor',
@@ -65,6 +66,7 @@ export const ROUTES = {
   VENDOR_MESSAGES: '/vendor/messages',
   VENDOR_SUBSCRIPTION: '/vendor/subscription',
   VENDOR_SUPPORT: '/vendor/support',
+  VENDOR_SUPPORT_TICKET: '/vendor/support/:ticketId',
 
   // Admin
   ADMIN: '/admin',
@@ -96,6 +98,8 @@ export const ROUTES = {
     `/couple/gallery/${encodeURIComponent(postId)}`,
   vendorPackageEdit: (id: string | number) =>
     `/vendor/packages/${encodeURIComponent(id)}/edit`,
+  coupleSupportTicket: (id: string | number) => `/couple/support/${encodeURIComponent(id)}`,
+  vendorSupportTicket: (id: string | number) => `/vendor/support/${encodeURIComponent(id)}`,
   adminVendorApproval: (id: string | number) =>
     `/admin/vendor-approvals/${encodeURIComponent(id)}`,
 

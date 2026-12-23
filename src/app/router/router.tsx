@@ -49,7 +49,10 @@ import InvitationsPage from '../../features/invitations/pages/InvitationsPage'
 import RsvpManagementPage from '../../features/invitations/pages/RsvpManagementPage'
 import PaymentsPage from '../../features/payments/pages/PaymentsPage'
 import CoupleProfilePage from '../../features/auth/pages/CoupleProfilePage'
-import CoupleSupportPage from '../../features/support/pages/CoupleSupportPage'
+
+// Couple and vendor pages
+import SupportPage from '../../features/support/pages/SupportPage'
+import SupportTicketPage from '../../features/support/pages/SupportTicketPage'
 
 // Vendor pages
 import VendorOverviewPage from '../../features/vendors/pages/VendorOverviewPage'
@@ -61,7 +64,6 @@ import VendorBookingsPage from '../../features/bookings/pages/VendorBookingsPage
 import VendorCalendarPage from '../../features/bookings/pages/VendorCalendarPage'
 import VendorMessagesPage from '../../features/messaging/pages/VendorMessagesPage'
 import SubscriptionPage from '../../features/subscription/pages/SubscriptionPage'
-import VendorSupportPage from '../../features/support/pages/VendorSupportPage'
 
 // Admin pages
 import AdminOverviewPage from '../../features/admin/pages/AdminOverviewPage'
@@ -154,7 +156,8 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.COUPLE_GALLERY, element: <GalleryPage /> },
           { path: ROUTES.COUPLE_GALLERY_POST, element: <GalleryPostPage /> },
           { path: ROUTES.COUPLE_PROFILE, element: <CoupleProfilePage /> },
-          { path: ROUTES.COUPLE_SUPPORT, element: <CoupleSupportPage /> },
+          { path: ROUTES.COUPLE_SUPPORT, element: <SupportPage /> },
+          { path: ROUTES.COUPLE_SUPPORT_TICKET, element: <SupportTicketPage /> },
           {
             path: ROUTES.NOT_FOUND,
             element: <DashboardNotFound to={ROUTES.COUPLE_TASKS} linkLabel="Go to your tasks" />,
@@ -179,7 +182,8 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.VENDOR_CALENDAR, element: <VendorCalendarPage /> },
           { path: ROUTES.VENDOR_MESSAGES, element: <VendorMessagesPage /> },
           { path: ROUTES.VENDOR_SUBSCRIPTION, element: <SubscriptionPage /> },
-          { path: ROUTES.VENDOR_SUPPORT, element: <VendorSupportPage /> },
+          { path: ROUTES.VENDOR_SUPPORT, element: <SupportPage /> },
+          { path: ROUTES.VENDOR_SUPPORT_TICKET, element: <SupportTicketPage /> },
           {
             path: ROUTES.NOT_FOUND,
             element: <DashboardNotFound to={ROUTES.VENDOR_PACKAGES} linkLabel="Go to your packages" />,
