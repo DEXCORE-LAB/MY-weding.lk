@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router'
-import { Package, Store } from 'lucide-react'
+import { LifeBuoy, Package, Store } from 'lucide-react'
 import DashboardSidebar, { type SidebarLink } from '../components/layout/DashboardSidebar'
 import EmailVerificationBanner from '../components/layout/EmailVerificationBanner'
 import ThemeToggle from '../components/layout/ThemeToggle'
@@ -9,6 +9,7 @@ import { ROUTES } from '../constants/routes'
 const VENDOR_LINKS: SidebarLink[] = [
   { label: 'Business profile', to: ROUTES.VENDOR_BUSINESS_PROFILE, icon: Store },
   { label: 'Packages', to: ROUTES.VENDOR_PACKAGES, icon: Package },
+  { label: 'Support', to: ROUTES.VENDOR_SUPPORT, icon: LifeBuoy },
 ]
 
 export default function VendorLayout() {

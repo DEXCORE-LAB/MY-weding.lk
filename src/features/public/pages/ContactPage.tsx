@@ -1,5 +1,6 @@
 import PageContainer from '../../../components/layout/PageContainer'
 import ContactDetails from '../components/ContactDetails'
+import SupportCenterCard from '../components/SupportCenterCard'
 
 // SMW-71, details only since SMW-141
 export default function ContactPage() {
@@ -13,7 +14,10 @@ export default function ContactPage() {
         </p>
       </header>
 
-      <ContactDetails />
+      <div className="flex flex-col gap-6">
+        <ContactDetails />
+        <SupportCenterCard />
+      </div>
     </PageContainer>
   )
 }
