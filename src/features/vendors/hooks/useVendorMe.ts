@@ -4,8 +4,9 @@ import { getErrorStatus } from '../../../utils/getErrorStatus'
 import { getVendorMe } from '../api/packagesApi'
 import { vendorKeys } from './vendorKeys'
 
-// The logged-in vendor's business and category (for the package form)
-export function useVendorMe() {
+// The logged-in vendor's business profile (package form + business profile page).
+// fresh: always reload on open, for forms that save every field (SMW-121)
+export function useVendorMe({ fresh = false }: { fresh?: boolean } = {}) {
   const { user } = useAuth()
   const userId = user?.id ?? null
 
@@ -15,5 +16,6 @@ export function useVendorMe() {
     queryFn: userId === null ? skipToken : ({ signal }) => getVendorMe(signal),
     // 403 = not approved or not a vendor; a second try won't change that
     retry: (failureCount, error) => getErrorStatus(error) !== 403 && failureCount < 1,
+    refetchOnMount: fresh ? 'always' : true,
   })
 }

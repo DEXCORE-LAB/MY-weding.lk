@@ -5,12 +5,18 @@ import type {
   PackageListing,
   PackageUpdateRequest,
 } from '../types/package'
-import type { VendorMe } from '../types/vendorMe'
+import type { VendorMe, VendorProfileUpdateRequest } from '../types/vendorMe'
 
-// Vendor: own business and category, for the package form.
+// Vendor: own business profile (package form + business profile page).
 // 403 VENDOR_NOT_APPROVED when not approved; 403 without a code for other roles
 export async function getVendorMe(signal?: AbortSignal) {
   const { data } = await api.get<VendorMe>('/vendor/me', { signal })
+  return data
+}
+
+// Replaces all 7 editable fields; 400 with fieldErrors, 403 like GET (SMW-121)
+export async function updateVendorMe(body: VendorProfileUpdateRequest) {
+  const { data } = await api.put<VendorMe>('/vendor/me', body)
   return data
 }
 
