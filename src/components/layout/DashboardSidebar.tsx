@@ -71,7 +71,8 @@ export default function DashboardSidebar({ label, links, header, footer }: Dashb
 
     const root = document.documentElement
     root.classList.add('overflow-hidden')
-    panelRef.current?.querySelector('a')?.focus()
+    // First menu link, not the logo or a link inside the header slot
+    panelRef.current?.querySelector<HTMLAnchorElement>('nav a')?.focus()
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
