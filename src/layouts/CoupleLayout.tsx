@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router'
 import {
+  LayoutDashboard,
   LifeBuoy,
   ListChecks,
   Mail,
@@ -17,6 +18,8 @@ import { ROUTES } from '../constants/routes'
 
 // Built pages only, in the Figma order: the rest come with their own tickets
 const COUPLE_LINKS: SidebarLink[] = [
+  // end: every couple page starts with /couple, so match this one exactly
+  { label: 'Overview', to: ROUTES.COUPLE, icon: LayoutDashboard, end: true },
   { label: 'Wedding tasks', to: ROUTES.COUPLE_TASKS, icon: ListChecks },
   { label: 'Budget', to: ROUTES.COUPLE_BUDGET, icon: Wallet },
   { label: 'Vendor marketplace', to: ROUTES.COUPLE_VENDORS, icon: ShoppingBag },
