@@ -11,6 +11,8 @@ export function useSetRsvpDeadline(householdId: number) {
     mutationFn: (deadline: string | null) => setRsvpDeadline(householdId, { deadline }),
     onSuccess: (link) => {
       queryClient.setQueryData(guestKeys.rsvpLink(householdId), link)
+      // The RSVPs page shows the deadline
+      void queryClient.invalidateQueries({ queryKey: guestKeys.replies() })
     },
     onError: (error) => {
       // No link any more, or the household is gone
