@@ -54,16 +54,16 @@ export default function TaskDetailsPage() {
 
       {task.data ? (
         <>
-          <header className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between xl:gap-6">
-            <div className="flex min-w-0 flex-col items-start gap-2">
+          <header className="flex flex-col gap-5 rounded-card border border-line-subtle bg-surface p-4 sm:p-6">
+            <div className="flex min-w-0 flex-col items-start gap-3">
+              <TaskStatusBadge task={task.data} />
               <h1
                 ref={titleRef}
                 tabIndex={-1}
-                className="max-w-full text-h2 break-words text-fg outline-none"
+                className="max-w-full text-h2 break-words text-fg outline-none sm:text-h1"
               >
                 {task.data.title}
               </h1>
-              <TaskStatusBadge task={task.data} />
             </div>
             <TaskActions
               task={task.data}

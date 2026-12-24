@@ -9,6 +9,7 @@ import { ROUTES } from '../../../constants/routes'
 import ListUpdateError from '../../../components/ui/ListUpdateError'
 import { useCoupleBookings } from '../../bookings/hooks/useCoupleBookings'
 import { findBookingForTask } from '../../bookings/utils/coupleBookingForTask'
+import PlanningBanner from '../components/PlanningBanner'
 import TaskFilterChips from '../components/TaskFilterChips'
 import TaskFormModal from '../components/TaskFormModal'
 import TaskList from '../components/TaskList'
@@ -92,22 +93,20 @@ export default function TasksPage() {
 
   return (
     <PageContainer className="flex flex-col gap-8 py-10">
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-h2 text-fg">Wedding task list</h1>
-          <p className="text-body text-fg-secondary">
-            Everything to do before the big day, in one place.
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-3">
-          <ButtonLink to={ROUTES.COUPLE_BUDGET} variant="outline" leftIcon={<Wallet />}>
-            Budget
-          </ButtonLink>
-          <Button leftIcon={<Plus />} onClick={() => setAdding(true)}>
-            Add task manually
-          </Button>
-        </div>
-      </header>
+      <PlanningBanner
+        title="Wedding task list"
+        text="Everything to do before the big day, in one place."
+        actions={
+          <>
+            <ButtonLink to={ROUTES.COUPLE_BUDGET} variant="secondary" leftIcon={<Wallet />}>
+              Budget
+            </ButtonLink>
+            <Button variant="secondary" leftIcon={<Plus />} onClick={() => setAdding(true)}>
+              Add task manually
+            </Button>
+          </>
+        }
+      />
 
       <TaskFormModal open={adding} onClose={() => setAdding(false)} />
 
@@ -122,22 +121,25 @@ export default function TasksPage() {
         }}
       />
 
-      <section aria-labelledby="task-list-heading" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <section
+        aria-labelledby="task-list-heading"
+        className="flex flex-col gap-5 rounded-card border border-line-subtle bg-surface p-4 sm:p-6"
+      >
+        <div className="flex flex-col gap-4">
           <h2
             id="task-list-heading"
             ref={listHeadingRef}
             tabIndex={-1}
             className="text-h3 text-fg outline-none"
           >
-            Tasks
+            All tasks
           </h2>
           <TaskFilterChips value={filter} counts={counts} onChange={setFilter} />
         </div>
 
         {/* Names are extra: rows still work without them */}
         {categories.isError && (
-          <div className="flex flex-col items-start gap-3 rounded-card-sm bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col items-start gap-3 rounded-card-sm border border-line-default p-4 sm:flex-row sm:items-center sm:justify-between">
             <p role="alert" className="flex items-center gap-2 text-body text-fg">
               <CircleAlert className="size-4.5 shrink-0 text-error" aria-hidden="true" />
               Couldn't load the vendor category names.
@@ -154,13 +156,15 @@ export default function TasksPage() {
 
         {/* The last refresh failed, so what's on screen can be old. An empty list too (LP) */}
         {tasks.isError && tasks.data && (
-          <ListUpdateError
-            message="Couldn't update your tasks."
-            failures={tasks.errorUpdateCount}
-            isRetrying={tasks.isFetching}
-            onRetry={tasks.refetch}
-            nextFocusRef={listHeadingRef}
-          />
+          <div className="rounded-card-sm border border-line-default">
+            <ListUpdateError
+              message="Couldn't update your tasks."
+              failures={tasks.errorUpdateCount}
+              isRetrying={tasks.isFetching}
+              onRetry={tasks.refetch}
+              nextFocusRef={listHeadingRef}
+            />
+          </div>
         )}
 
         {list}

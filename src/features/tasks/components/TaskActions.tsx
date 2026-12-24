@@ -53,7 +53,7 @@ export default function TaskActions({ task, backTo, onDone }: TaskActionsProps) 
   const canFindVendor = task.status === 'NO_VENDOR' && category !== undefined
 
   return (
-    <div className="flex shrink-0 flex-col items-start gap-2 xl:items-end">
+    <div className="flex flex-col items-start gap-2">
       <div className="flex flex-wrap gap-3">
         {canFindVendor && (
           <ButtonLink

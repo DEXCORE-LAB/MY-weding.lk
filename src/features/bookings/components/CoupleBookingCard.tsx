@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { Store } from 'lucide-react'
 import Button from '../../../components/ui/Button'
 import ConfirmModal from '../../../components/ui/ConfirmModal'
 import { ROUTES } from '../../../constants/routes'
@@ -67,7 +68,7 @@ export default function CoupleBookingCard({ booking, needsVendor }: CoupleBookin
       className="flex flex-col gap-5 rounded-card border border-line-subtle bg-surface p-4 sm:p-6"
     >
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <h2
             id={headingId}
             ref={headingRef}
@@ -76,7 +77,11 @@ export default function CoupleBookingCard({ booking, needsVendor }: CoupleBookin
           >
             {open ? 'Booking' : 'Last booking'}
           </h2>
-          <BookingStatusBadge status={booking.status} labels={COUPLE_BOOKING_LABELS} />
+          {canCancelBooking(booking) && (
+            <Button variant="outline" onClick={() => setConfirming(true)}>
+              Cancel request
+            </Button>
+          )}
         </div>
         <p className="text-body break-words text-fg-secondary">
           {statusText(booking)}
@@ -84,28 +89,40 @@ export default function CoupleBookingCard({ booking, needsVendor }: CoupleBookin
         </p>
       </div>
 
+      <div className="flex flex-col gap-5 rounded-card-sm border border-line-default p-4 sm:flex-row sm:justify-between sm:gap-6">
+        <div className="flex min-w-0 items-start gap-4">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-card-sm bg-soft text-fg-brand">
+            <Store className="size-6" aria-hidden="true" />
+          </span>
+          <dl className="flex min-w-0 flex-col gap-4">
+            <Field label="Vendor">
+              <Link
+                to={ROUTES.coupleVendorDetail(booking.vendorId)}
+                className="rounded-input text-h4 text-fg-brand underline-offset-4 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+              >
+                {vendorBusinessName}
+              </Link>
+            </Field>
+            <Field label="Package">{packageName}</Field>
+          </dl>
+        </div>
+        <div className="flex shrink-0 flex-col items-start gap-4 sm:items-end sm:text-right">
+          <BookingStatusBadge status={booking.status} labels={COUPLE_BOOKING_LABELS} />
+          <dl>
+            <Field label="Package price">
+              <span className="text-h3">{formatMoney(booking.price)}</span>
+            </Field>
+          </dl>
+        </div>
+      </div>
+
       <dl className="grid gap-5 sm:grid-cols-2">
-        <Field label="Package">{packageName}</Field>
-        <Field label="Vendor">
-          <Link
-            to={ROUTES.coupleVendorDetail(booking.vendorId)}
-            className="rounded-input text-fg-brand underline-offset-4 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
-          >
-            {vendorBusinessName}
-          </Link>
-        </Field>
-        <Field label="Package price">{formatMoney(booking.price)}</Field>
         <Field label={`Advance (${booking.bookingFeePercent}%)`}>
           {formatMoney(booking.bookingFee)}
         </Field>
         <Field label="Wedding date">{formatDate(booking.weddingDate)}</Field>
       </dl>
 
-      {canCancelBooking(booking) && (
-        <Button variant="outline" onClick={() => setConfirming(true)} className="self-start">
-          Cancel request
-        </Button>
-      )}
       <ConfirmModal
         open={confirming}
         onClose={() => setConfirming(false)}

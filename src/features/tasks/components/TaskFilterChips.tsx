@@ -19,7 +19,7 @@ export default function TaskFilterChips({ value, counts, onChange, className }: 
         return (
           <Button
             key={filter}
-            variant={pressed ? 'primary' : 'secondary'}
+            variant={pressed ? 'primary' : 'outline'}
             aria-pressed={pressed}
             onClick={() => onChange(filter)}
           >
