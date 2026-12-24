@@ -24,7 +24,6 @@ export async function getGuests(
   return data
 }
 
-// Check when backend step 3 is done (see GuestSummary)
 export async function getGuestSummary(signal?: AbortSignal) {
   const { data } = await api.get<GuestSummary>('/couple/guests/summary', { signal })
   return data

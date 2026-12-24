@@ -66,8 +66,7 @@ export type GuestListParams = {
   householdId: number | null
 }
 
-// GET /couple/guests/summary. peopleComing = accepted for now (no plus-ones yet).
-// Check when backend step 3 is done: householdsResponded from the plan isn't in it yet
+// GET /couple/guests/summary. peopleComing = accepted for now (no plus-ones yet)
 export type GuestSummary = {
   totalGuests: number
   accepted: number
