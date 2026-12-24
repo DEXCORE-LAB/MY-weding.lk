@@ -6,26 +6,20 @@ import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import ListUpdateError from '../../../components/ui/ListUpdateError'
-import Loader from '../../../components/ui/Loader'
 import { ROUTES } from '../../../constants/routes'
-import { useMe } from '../../auth/hooks/useMe'
 import HouseholdListSkeleton from '../../guests/components/HouseholdListSkeleton'
-import RsvpLinkModal from '../../guests/components/RsvpLinkModal'
 import { HOUSEHOLD_TEXTS } from '../../guests/constants/householdTexts'
 import { useHouseholds } from '../../guests/hooks/useHouseholds'
-import type { Household, RsvpLink } from '../../guests/types/guest'
+import type { Household } from '../../guests/types/guest'
 import HouseholdInvitationCard from '../components/HouseholdInvitationCard'
-import ShareMessage from '../components/ShareMessage'
+import ShareInvitationModal from '../components/ShareInvitationModal'
 import { INVITATION_TEXTS as TEXTS } from '../constants/invitationTexts'
-import { invitationMessage } from '../utils/invitationMessage'
 
 // /couple/invitations (SMW-126): share each household's RSVP link.
 // Households and guests are managed on /couple/guests; the link window is the same one
 export default function InvitationsPage() {
   const households = useHouseholds()
   const { data } = households
-  // Only for the names in the message; without them it says "our wedding"
-  const me = useMe()
   const [sharing, setSharing] = useState<Household | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
@@ -34,23 +28,6 @@ export default function InvitationsPage() {
     flushSync(() => setSharing(null))
     // The card goes away, and its button with it
     headingRef.current?.focus({ preventScroll: true })
-  }
-
-  const renderMessage = (household: Household, link: RsvpLink) => {
-    if (me.isPending) return <Loader centered showLabel label={TEXTS.messageLoading} />
-    const names = {
-      brideName: me.data?.brideName ?? null,
-      groomName: me.data?.groomName ?? null,
-    }
-    const message = invitationMessage(names, link.url, link.deadline)
-    return (
-      <ShareMessage
-        key={message}
-        message={message}
-        phone={household.contactPhone}
-        deadline={link.deadline}
-      />
-    )
   }
 
   let list
@@ -124,12 +101,10 @@ export default function InvitationsPage() {
       </section>
 
       {sharing && (
-        <RsvpLinkModal
+        <ShareInvitationModal
           household={sharing}
           onClose={() => setSharing(null)}
           onGone={onGone}
-          replaceWarning={TEXTS.replaceWarning}
-          renderMessage={(link) => renderMessage(sharing, link)}
         />
       )}
     </PageContainer>
