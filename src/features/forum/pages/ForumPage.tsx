@@ -1,16 +1,20 @@
 import { useEffect, useRef } from 'react'
-import { MessagesSquare, SearchX } from 'lucide-react'
+import { MessagesSquare, SearchX, UserRound } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
+import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
 import Pagination from '../../../components/ui/Pagination'
 import PromoBanner from '../../../components/ui/PromoBanner'
+import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
+import { useAuth } from '../../../hooks/useAuth'
 import ForumCategoryFilter from '../components/ForumCategoryFilter'
 import ForumPostCard from '../components/ForumPostCard'
 import ForumPostCardSkeleton from '../components/ForumPostCardSkeleton'
 import ForumSearch from '../components/ForumSearch'
 import StartDiscussionButton from '../components/StartDiscussionButton'
+import { canPostInForum } from '../constants/forumPermissions'
 import { useForumFilters } from '../hooks/useForumFilters'
 import { useForumPosts } from '../hooks/useForumPosts'
 
@@ -23,6 +27,8 @@ function resultCount(total: number) {
 
 // Shown at /forum and /couple/forum; cards pick the right links themselves
 export default function ForumPage() {
+  const { user } = useAuth()
+  const links = useAreaRoutes()
   const { filters, searchDraft, page, setSearch, submitSearch, setCategory, setPage, reset } =
     useForumFilters()
   const posts = useForumPosts({ ...filters, page, size: PAGE_SIZE })
@@ -130,7 +136,7 @@ export default function ForumPage() {
       </div>
 
       <section aria-labelledby="forum-results-heading">
-        <div className="mb-4 flex min-h-9 items-center justify-between gap-3">
+        <div className="mb-4 flex min-h-9 flex-wrap items-center justify-between gap-3">
           {/* Polite live region so the new count is read out after filtering */}
           <div aria-live="polite" aria-atomic="true">
             <h2
@@ -144,7 +150,19 @@ export default function ForumPage() {
                 : 'Discussions'}
             </h2>
           </div>
-          {isPlaceholderData && <Loader size="sm" label="Updating results" showLabel />}
+          <div className="flex items-center gap-3">
+            {isPlaceholderData && <Loader size="sm" label="Updating results" showLabel />}
+            {/* Admins can't post, so they have no posts to see */}
+            {user && canPostInForum(user.role) && (
+              <ButtonLink
+                to={links.forumMyPosts}
+                variant="outline"
+                leftIcon={<UserRound aria-hidden="true" />}
+              >
+                My posts
+              </ButtonLink>
+            )}
+          </div>
         </div>
 
         {results}

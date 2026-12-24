@@ -34,6 +34,11 @@ function readListSearch(state: unknown) {
   return typeof listSearch === 'string' && listSearch.startsWith('?') ? listSearch : ''
 }
 
+// Opened from My posts? Direct links and the forum list go back to the forum
+function cameFromMyPosts(state: unknown) {
+  return typeof state === 'object' && state !== null && 'from' in state && state.from === 'myPosts'
+}
+
 // 0-based page -> URL; page 1 is left out
 function pageParams(page: number) {
   const params = new URLSearchParams()
@@ -54,8 +59,10 @@ export default function ForumThreadPage() {
   const comments = useForumComments(id, { page, size: COMMENTS_PAGE_SIZE })
   const { data: commentPage, isPlaceholderData } = comments
 
-  const backTo = links.forum + readListSearch(location.state)
-  // Keep the router state when paging, or Back to forum would lose the filters
+  const fromMyPosts = cameFromMyPosts(location.state)
+  const backTo = (fromMyPosts ? links.forumMyPosts : links.forum) + readListSearch(location.state)
+  const backLabel = fromMyPosts ? 'Back to my posts' : 'Back to forum'
+  // Keep the router state when paging, or the back link would lose the list and its filters
   const routerState: unknown = location.state
   const leaveDeletedPost = useLeaveDeletedPost(id ?? '', backTo)
   const onPostGone = () => leaveDeletedPost('alreadyGone')
@@ -86,7 +93,7 @@ export default function ForumThreadPage() {
       className="inline-flex items-center gap-1.5 self-start rounded-input text-body font-medium text-fg-brand hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
     >
       <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-      Back to forum
+      {backLabel}
     </Link>
   )
 
@@ -104,7 +111,7 @@ export default function ForumThreadPage() {
             ? 'Its replies were deleted too.'
             : 'It may have been removed, or the link is wrong.'
         }
-        actionSlot={<ButtonLink to={backTo}>Back to forum</ButtonLink>}
+        actionSlot={<ButtonLink to={backTo}>{backLabel}</ButtonLink>}
       />
     )
   } else if (post.isPending) {

@@ -25,6 +25,7 @@ import GalleryPage from '../../features/gallery/pages/GalleryPage'
 import GalleryPostPage from '../../features/gallery/pages/GalleryPostPage'
 import ForumPage from '../../features/forum/pages/ForumPage'
 import ForumThreadPage from '../../features/forum/pages/ForumThreadPage'
+import MyForumPostsPage from '../../features/forum/pages/MyForumPostsPage'
 import RsvpPage from '../../features/invitations/pages/RsvpPage'
 
 // Auth pages
@@ -102,6 +103,11 @@ const appRoutes: RouteObject[] = [
       { path: ROUTES.GALLERY_POST, element: <GalleryPostPage /> },
       { path: ROUTES.FORUM, element: <ForumPage /> },
       { path: ROUTES.FORUM_THREAD, element: <ForumThreadPage /> },
+      // Public layout, but login needed (vendors have no forum in their dashboard)
+      {
+        element: <ProtectedRoute allowedRoles={['COUPLE', 'VENDOR']} />,
+        children: [{ path: ROUTES.FORUM_MY_POSTS, element: <MyForumPostsPage /> }],
+      },
       // Sign-up flow: public layout on a white page (SMW-92/93). Each page sends
       // logged-in users to their dashboard itself
       {
@@ -152,6 +158,7 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.COUPLE_PAYMENTS, element: <PaymentsPage /> },
           { path: ROUTES.COUPLE_FORUM, element: <ForumPage /> },
           { path: ROUTES.COUPLE_FORUM_THREAD, element: <ForumThreadPage /> },
+          { path: ROUTES.COUPLE_FORUM_MY_POSTS, element: <MyForumPostsPage /> },
           { path: ROUTES.COUPLE_GALLERY, element: <GalleryPage /> },
           { path: ROUTES.COUPLE_GALLERY_POST, element: <GalleryPostPage /> },
           { path: ROUTES.COUPLE_PROFILE, element: <CoupleProfilePage /> },

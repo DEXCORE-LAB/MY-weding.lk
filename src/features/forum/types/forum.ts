@@ -60,6 +60,9 @@ export type ForumPostListParams = {
   size: number
 }
 
+// Query params for GET /me/forum/posts
+export type MyForumPostListParams = Pick<ForumPostListParams, 'page' | 'size'>
+
 // GET /forum/posts/{id}: the summary fields, with the full body instead of the excerpt
 export type ForumPostDetail = Omit<ForumPostSummary, 'excerpt'> & {
   // Plain text, can have line breaks
@@ -88,8 +91,12 @@ export type ForumCommentListParams = {
   size: number
 }
 
-// Router state from a list card to the thread, so "Back to forum" keeps the filters
+// The list a thread was opened from
+export type ForumListOrigin = 'forum' | 'myPosts'
+
+// Router state from a list card to the thread, so the back link returns to the same list
 export type ForumThreadLinkState = {
   // e.g. "?category=VENDOR_REVIEWS&page=2"
   listSearch: string
+  from: ForumListOrigin
 }
