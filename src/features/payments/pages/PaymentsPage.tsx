@@ -73,8 +73,9 @@ export default function PaymentsPage() {
     <PageContainer className="flex flex-col gap-8 py-10">
       <PromoBanner
         titleAs="h1"
-        title="Payments"
-        description="The booking fees for vendors who accepted your request."
+        eyebrow="Payments"
+        title="Your booking fees"
+        description="See the booking fee for each vendor who accepted your request."
       />
 
       <section aria-labelledby="payments-heading" className="flex flex-col gap-4">
