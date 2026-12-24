@@ -1,14 +1,15 @@
 import { Outlet } from 'react-router'
-import { LifeBuoy, Package, Store } from 'lucide-react'
+import { CalendarCheck, LifeBuoy, Package, Store } from 'lucide-react'
 import DashboardSidebar, { type SidebarLink } from '../components/layout/DashboardSidebar'
 import EmailVerificationBanner from '../components/layout/EmailVerificationBanner'
 import ThemeToggle from '../components/layout/ThemeToggle'
 import { ROUTES } from '../constants/routes'
 
-// Built pages only: bookings come with SMW-133
+// Built pages only. Support stays last
 const VENDOR_LINKS: SidebarLink[] = [
   { label: 'Business profile', to: ROUTES.VENDOR_BUSINESS_PROFILE, icon: Store },
   { label: 'Packages', to: ROUTES.VENDOR_PACKAGES, icon: Package },
+  { label: 'Bookings', to: ROUTES.VENDOR_BOOKINGS, icon: CalendarCheck },
   { label: 'Support', to: ROUTES.VENDOR_SUPPORT, icon: LifeBuoy },
 ]
 
