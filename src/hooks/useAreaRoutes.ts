@@ -9,6 +9,7 @@ type AreaRoutes = {
   vendorDetail: (id: Id) => string
   forum: string
   forumThread: (id: Id) => string
+  forumMyPosts: string
   gallery: string
   galleryPost: (postId: Id) => string
 }
@@ -24,6 +25,7 @@ export function useAreaRoutes(): AreaRoutes {
       vendorDetail: ROUTES.coupleVendorDetail,
       forum: ROUTES.COUPLE_FORUM,
       forumThread: ROUTES.coupleForumThread,
+      forumMyPosts: ROUTES.COUPLE_FORUM_MY_POSTS,
       gallery: ROUTES.COUPLE_GALLERY,
       galleryPost: ROUTES.coupleGalleryPost,
     }
@@ -35,6 +37,7 @@ export function useAreaRoutes(): AreaRoutes {
     vendorDetail: ROUTES.vendorDetail,
     forum: ROUTES.FORUM,
     forumThread: ROUTES.forumThread,
+    forumMyPosts: ROUTES.FORUM_MY_POSTS,
     gallery: ROUTES.GALLERY,
     galleryPost: ROUTES.galleryPost,
   }
