@@ -53,6 +53,8 @@ export const ROUTES = {
   COUPLE_FORUM_THREAD: '/couple/forum/:id',
   COUPLE_FORUM_MY_POSTS: '/couple/forum/my-posts',
   COUPLE_GALLERY: '/couple/gallery',
+  // Ranks above /couple/gallery/:postId
+  COUPLE_GALLERY_SHARE: '/couple/gallery/share',
   COUPLE_GALLERY_POST: '/couple/gallery/:postId',
   COUPLE_PROFILE: '/couple/profile',
   COUPLE_SUPPORT: '/couple/support',

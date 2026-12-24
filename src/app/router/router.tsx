@@ -23,6 +23,7 @@ import VendorProfilePage from '../../features/vendors/pages/VendorProfilePage'
 import ComparePackagesPage from '../../features/vendors/pages/ComparePackagesPage'
 import GalleryPage from '../../features/gallery/pages/GalleryPage'
 import GalleryPostPage from '../../features/gallery/pages/GalleryPostPage'
+import ShareWeddingPage from '../../features/gallery/pages/ShareWeddingPage'
 import ForumPage from '../../features/forum/pages/ForumPage'
 import ForumThreadPage from '../../features/forum/pages/ForumThreadPage'
 import MyForumPostsPage from '../../features/forum/pages/MyForumPostsPage'
@@ -160,6 +161,7 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.COUPLE_FORUM_THREAD, element: <ForumThreadPage /> },
           { path: ROUTES.COUPLE_FORUM_MY_POSTS, element: <MyForumPostsPage /> },
           { path: ROUTES.COUPLE_GALLERY, element: <GalleryPage /> },
+          { path: ROUTES.COUPLE_GALLERY_SHARE, element: <ShareWeddingPage /> },
           { path: ROUTES.COUPLE_GALLERY_POST, element: <GalleryPostPage /> },
           { path: ROUTES.COUPLE_PROFILE, element: <CoupleProfilePage /> },
           { path: ROUTES.COUPLE_SUPPORT, element: <SupportPage /> },
