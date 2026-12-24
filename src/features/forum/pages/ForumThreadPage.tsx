@@ -12,6 +12,7 @@ import { getErrorStatus } from '../../../utils/getErrorStatus'
 import ForumAuthor from '../components/ForumAuthor'
 import ForumCategoryChip from '../components/ForumCategoryChip'
 import ForumCommentItem from '../components/ForumCommentItem'
+import ForumHiddenBadge from '../components/ForumHiddenBadge'
 import ForumPostActions from '../components/ForumPostActions'
 import ForumPostStats from '../components/ForumPostStats'
 import ForumReplyBox from '../components/ForumReplyBox'
@@ -21,29 +22,16 @@ import { useForumComments } from '../hooks/useForumComments'
 import { parsePage } from '../hooks/useForumFilters'
 import { useForumPost } from '../hooks/useForumPost'
 import { useLeaveDeletedPost } from '../hooks/useLeaveDeletedPost'
+import { pageParams, readListSearch } from '../utils/threadUrl'
 
 const COMMENTS_PAGE_SIZE = 20
 const COMMENT_SKELETON_COUNT = 3
 
 const cardClasses = 'flex flex-col gap-4 rounded-card border border-line-subtle bg-surface p-4 sm:p-6'
 
-// The list's query from the card link (ForumThreadLinkState); only a "?..." string is trusted
-function readListSearch(state: unknown) {
-  if (typeof state !== 'object' || state === null || !('listSearch' in state)) return ''
-  const { listSearch } = state
-  return typeof listSearch === 'string' && listSearch.startsWith('?') ? listSearch : ''
-}
-
 // Opened from My posts? Direct links and the forum list go back to the forum
 function cameFromMyPosts(state: unknown) {
   return typeof state === 'object' && state !== null && 'from' in state && state.from === 'myPosts'
-}
-
-// 0-based page -> URL; page 1 is left out
-function pageParams(page: number) {
-  const params = new URLSearchParams()
-  if (page > 0) params.set('page', String(page + 1))
-  return params
 }
 
 // Shown at /forum/:id and /couple/forum/:id; ?page is the replies page (bad values = page 1)
@@ -100,15 +88,15 @@ export default function ForumThreadPage() {
   // Not found, error and loading: no post, so the comments are never shown (no second 404)
   let content
   if (!id || getErrorStatus(post.error) === 404) {
-    // Data from before the 404 = it was deleted while this page was open
-    const wasDeleted = post.data !== undefined
+    // Data from before the 404 = it was deleted or hidden while this page was open
+    const isGone = post.data !== undefined
     content = (
       <EmptyState
         icon={MessageSquareOff}
-        title={wasDeleted ? 'This post was deleted' : 'Thread not found'}
+        title={isGone ? 'This post is no longer available' : 'Thread not found'}
         description={
-          wasDeleted
-            ? 'Its replies were deleted too.'
+          isGone
+            ? "You can't see its replies any more either."
             : 'It may have been removed, or the link is wrong.'
         }
         actionSlot={<ButtonLink to={backTo}>{backLabel}</ButtonLink>}
@@ -155,6 +143,7 @@ export default function ForumThreadPage() {
     myVote,
     createdAt,
     mine,
+    hidden,
   } = post.data!
 
   // Comments loading; the old page stays (isPlaceholderData) while the next one loads
@@ -201,6 +190,7 @@ export default function ForumThreadPage() {
               <ForumCommentItem
                 postId={postId}
                 comment={comment}
+                postHidden={hidden}
                 onRemoved={() => repliesHeadingRef.current?.focus({ preventScroll: true })}
               />
             </li>
@@ -225,6 +215,14 @@ export default function ForumThreadPage() {
           <ForumAuthor name={authorName} role={authorRole} createdAt={createdAt} />
           <ForumCategoryChip category={category} />
         </div>
+        {hidden && (
+          <div className="flex flex-col items-start gap-2 rounded-card-sm bg-subtle p-3">
+            <ForumHiddenBadge />
+            <p className="text-body text-fg-secondary">
+              Only you can see this post. Replies and votes are closed.
+            </p>
+          </div>
+        )}
         <h1 className="text-h2 wrap-break-word text-fg">{title}</h1>
         {/* Plain text only: React escapes it, pre-line keeps the line breaks */}
         <p className="whitespace-pre-line wrap-break-word text-body text-fg">{body}</p>
@@ -232,12 +230,15 @@ export default function ForumThreadPage() {
           voteScore={voteScore}
           replyCount={replyCount}
           votes={
-            <ForumVoteButtons
-              postId={postId}
-              voteScore={voteScore}
-              myVote={myVote}
-              onPostGone={onPostGone}
-            />
+            // Hidden: the plain score instead of the buttons
+            hidden ? undefined : (
+              <ForumVoteButtons
+                postId={postId}
+                voteScore={voteScore}
+                myVote={myVote}
+                onPostGone={onPostGone}
+              />
+            )
           }
           className="pt-1"
         />
@@ -265,7 +266,7 @@ export default function ForumThreadPage() {
         {replies}
       </section>
 
-      <ForumReplyBox postId={postId} onPostGone={onPostGone} />
+      {!hidden && <ForumReplyBox postId={postId} onPostGone={onPostGone} />}
     </PageContainer>
   )
 }
