@@ -16,7 +16,6 @@ type GuestStatCardsProps = {
 
 const number = (value: number | undefined) => value?.toLocaleString('en-LK')
 
-// TODO(M4): "Households replied" card once the summary has householdsResponded (backend step 3)
 export default function GuestStatCards({
   data,
   isError,

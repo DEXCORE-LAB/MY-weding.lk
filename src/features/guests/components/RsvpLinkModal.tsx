@@ -22,7 +22,7 @@ type RsvpLinkModalProps = {
   onClose: () => void
   // The household was deleted somewhere else. Closes the modal too
   onGone: () => void
-  // Only the Invitations page passes these two (SMW-126)
+  // Only the share window on the Invitations and RSVPs pages passes these two
   replaceWarning?: string
   // Shown between the link and the deadline
   renderMessage?: (link: RsvpLink) => ReactNode
