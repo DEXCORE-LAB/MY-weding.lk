@@ -37,6 +37,12 @@ export type CreateForumCommentRequest = {
   body: string
 }
 
+// PUT /forum/posts/{id}; the category can't be changed
+export type UpdateForumPostRequest = Omit<CreateForumPostRequest, 'category'>
+
+// PUT /forum/comments/{id}
+export type UpdateForumCommentRequest = CreateForumCommentRequest
+
 // PUT /forum/posts/{id}/vote
 export type ForumVoteResponse = {
   score: number
@@ -58,6 +64,8 @@ export type ForumPostListParams = {
 export type ForumPostDetail = Omit<ForumPostSummary, 'excerpt'> & {
   // Plain text, can have line breaks
   body: string
+  // Written by the logged-in user; false when logged out
+  mine: boolean
 }
 
 // One comment of GET /forum/posts/{id}/comments (the backend sends no postId)
@@ -68,6 +76,8 @@ export type ForumComment = {
   authorRole: ForumAuthorRole
   // ISO date string
   createdAt: string
+  // Written by the logged-in user; false when logged out
+  mine: boolean
 }
 
 // Query params for GET /forum/posts/{id}/comments

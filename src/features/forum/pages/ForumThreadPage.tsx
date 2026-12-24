@@ -12,6 +12,7 @@ import { getErrorStatus } from '../../../utils/getErrorStatus'
 import ForumAuthor from '../components/ForumAuthor'
 import ForumCategoryChip from '../components/ForumCategoryChip'
 import ForumCommentItem from '../components/ForumCommentItem'
+import ForumPostActions from '../components/ForumPostActions'
 import ForumPostStats from '../components/ForumPostStats'
 import ForumReplyBox from '../components/ForumReplyBox'
 import ForumVoteButtons from '../components/ForumVoteButtons'
@@ -19,6 +20,7 @@ import { ForumCommentSkeleton, ForumThreadSkeleton } from '../components/ForumTh
 import { useForumComments } from '../hooks/useForumComments'
 import { parsePage } from '../hooks/useForumFilters'
 import { useForumPost } from '../hooks/useForumPost'
+import { useLeaveDeletedPost } from '../hooks/useLeaveDeletedPost'
 
 const COMMENTS_PAGE_SIZE = 20
 const COMMENT_SKELETON_COUNT = 3
@@ -55,6 +57,8 @@ export default function ForumThreadPage() {
   const backTo = links.forum + readListSearch(location.state)
   // Keep the router state when paging, or Back to forum would lose the filters
   const routerState: unknown = location.state
+  const leaveDeletedPost = useLeaveDeletedPost(id ?? '', backTo)
+  const onPostGone = () => leaveDeletedPost('alreadyGone')
 
   // A replies page past the end: go to the last page instead
   const isPastEnd =
@@ -89,11 +93,17 @@ export default function ForumThreadPage() {
   // Not found, error and loading: no post, so the comments are never shown (no second 404)
   let content
   if (!id || getErrorStatus(post.error) === 404) {
+    // Data from before the 404 = it was deleted while this page was open
+    const wasDeleted = post.data !== undefined
     content = (
       <EmptyState
         icon={MessageSquareOff}
-        title="Thread not found"
-        description="It may have been removed, or the link is wrong."
+        title={wasDeleted ? 'This post was deleted' : 'Thread not found'}
+        description={
+          wasDeleted
+            ? 'Its replies were deleted too.'
+            : 'It may have been removed, or the link is wrong.'
+        }
         actionSlot={<ButtonLink to={backTo}>Back to forum</ButtonLink>}
       />
     )
@@ -137,6 +147,7 @@ export default function ForumThreadPage() {
     voteScore,
     myVote,
     createdAt,
+    mine,
   } = post.data!
 
   // Comments loading; the old page stays (isPlaceholderData) while the next one loads
@@ -180,7 +191,11 @@ export default function ForumThreadPage() {
         <ul className="flex flex-col gap-4" aria-busy={isPlaceholderData}>
           {commentPage.content.map((comment) => (
             <li key={comment.id}>
-              <ForumCommentItem comment={comment} />
+              <ForumCommentItem
+                postId={postId}
+                comment={comment}
+                onRemoved={() => repliesHeadingRef.current?.focus({ preventScroll: true })}
+              />
             </li>
           ))}
         </ul>
@@ -209,9 +224,23 @@ export default function ForumThreadPage() {
         <ForumPostStats
           voteScore={voteScore}
           replyCount={replyCount}
-          votes={<ForumVoteButtons postId={postId} voteScore={voteScore} myVote={myVote} />}
+          votes={
+            <ForumVoteButtons
+              postId={postId}
+              voteScore={voteScore}
+              myVote={myVote}
+              onPostGone={onPostGone}
+            />
+          }
           className="pt-1"
         />
+        {mine && (
+          <ForumPostActions
+            post={post.data!}
+            onDeleted={() => leaveDeletedPost('deleted')}
+            onPostGone={onPostGone}
+          />
+        )}
       </article>
 
       <section aria-labelledby="forum-replies-heading" className="flex flex-col gap-4">
@@ -229,7 +258,7 @@ export default function ForumThreadPage() {
         {replies}
       </section>
 
-      <ForumReplyBox postId={postId} />
+      <ForumReplyBox postId={postId} onPostGone={onPostGone} />
     </PageContainer>
   )
 }

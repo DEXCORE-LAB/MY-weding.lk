@@ -25,7 +25,11 @@ export type ForumPostFormInput = {
 }
 export type ForumPostFormValues = z.output<typeof forumPostSchema>
 
-export const forumReplySchema = z.object({
+// Editing: the category can't be changed
+export const forumPostEditSchema = forumPostSchema.omit({ category: true })
+export type ForumPostEditFormValues = z.output<typeof forumPostEditSchema>
+
+export const forumReplySchema= z.object({
   body: z.string().trim().min(1, 'Write a reply first').max(2000, 'Use 2000 characters or fewer'),
 }) satisfies z.ZodType<CreateForumCommentRequest, ForumReplyFormValues>
 
