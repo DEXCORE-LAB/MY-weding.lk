@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { ROUTES } from '../../../constants/routes'
-import CoupleBookingStatusBadge from '../../bookings/components/CoupleBookingStatusBadge'
+import BookingStatusBadge from '../../bookings/components/BookingStatusBadge'
+import { COUPLE_BOOKING_LABELS } from '../../bookings/constants/coupleBookingLabels'
 import type { CoupleBooking } from '../../bookings/types/coupleBooking'
 import { isOpenBooking } from '../../bookings/utils/coupleBookingForTask'
 import { formatMoney } from '../utils/formatMoney'
@@ -38,7 +39,7 @@ export default function OverviewBookings({ bookings }: { bookings: CoupleBooking
               </span>
             </span>
             <span className="flex shrink-0">
-              <CoupleBookingStatusBadge status={status} />
+              <BookingStatusBadge status={status} labels={COUPLE_BOOKING_LABELS} />
             </span>
           </Link>
         </li>

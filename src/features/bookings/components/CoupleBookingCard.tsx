@@ -8,7 +8,8 @@ import { formatMoney } from '../../tasks/utils/formatMoney'
 import { useCancelCoupleBooking } from '../hooks/useCancelCoupleBooking'
 import type { CoupleBooking } from '../types/coupleBooking'
 import { canCancelBooking, isOpenBooking } from '../utils/coupleBookingForTask'
-import CoupleBookingStatusBadge from './CoupleBookingStatusBadge'
+import { COUPLE_BOOKING_LABELS } from '../constants/coupleBookingLabels'
+import BookingStatusBadge from './BookingStatusBadge'
 
 function statusText({ status, cancelledBy, vendorBusinessName }: CoupleBooking) {
   switch (status) {
@@ -75,7 +76,7 @@ export default function CoupleBookingCard({ booking, needsVendor }: CoupleBookin
           >
             {open ? 'Booking' : 'Last booking'}
           </h2>
-          <CoupleBookingStatusBadge status={booking.status} />
+          <BookingStatusBadge status={booking.status} labels={COUPLE_BOOKING_LABELS} />
         </div>
         <p className="text-body break-words text-fg-secondary">
           {statusText(booking)}

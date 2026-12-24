@@ -1,7 +1,7 @@
 import { Ban, BadgeCheck, CheckCheck, CircleCheck, CircleX, Clock, type LucideIcon } from 'lucide-react'
 import { cn } from '../../../utils/cn'
 
-// Shared by the vendor and couple booking pages (LP: one prop, status)
+// Shared by the vendor and couple booking pages (LP)
 type BookingStatus = 'PENDING' | 'ACCEPTED' | 'CONFIRMED' | 'COMPLETED' | 'REJECTED' | 'CANCELLED'
 
 type BadgeStyle = { label: string; icon: LucideIcon; badge: string; iconColor: string }
@@ -31,7 +31,13 @@ const STYLES: Record<BookingStatus, BadgeStyle> = {
   },
 }
 
-export default function BookingStatusBadge({ status }: { status: BookingStatus }) {
+type BookingStatusBadgeProps = {
+  status: BookingStatus
+  // Other words for some statuses, e.g. on the couple pages
+  labels?: Partial<Record<BookingStatus, string>>
+}
+
+export default function BookingStatusBadge({ status, labels }: BookingStatusBadgeProps) {
   const { label, icon: Icon, badge, iconColor } = STYLES[status]
 
   return (
@@ -42,7 +48,7 @@ export default function BookingStatusBadge({ status }: { status: BookingStatus }
       )}
     >
       <Icon className={cn('size-3.5', iconColor)} aria-hidden="true" />
-      {label}
+      {labels?.[status] ?? label}
     </span>
   )
 }
