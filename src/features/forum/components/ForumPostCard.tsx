@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
 import ForumCategoryChip from './ForumCategoryChip'
@@ -6,12 +7,16 @@ import ForumAuthor from './ForumAuthor'
 import ForumPostStats from './ForumPostStats'
 
 type ForumPostCardProps = {
-  post: ForumPostSummary
+  post: Omit<ForumPostSummary, 'myVote' | 'hidden'>
   // The list this card is in, so the thread links back to it
   from?: ForumListOrigin
+  // Only for pages outside the public and couple forum (admin)
+  to?: string
+  // Shown under the author, e.g. "Hidden by admin"
+  notice?: ReactNode
 }
 
-export default function ForumPostCard({ post, from = 'forum' }: ForumPostCardProps) {
+export default function ForumPostCard({ post, from = 'forum', to, notice }: ForumPostCardProps) {
   const links = useAreaRoutes()
   const location = useLocation()
   const { title, excerpt, category, authorName, authorRole, replyCount, voteScore, createdAt } = post
@@ -23,11 +28,12 @@ export default function ForumPostCard({ post, from = 'forum' }: ForumPostCardPro
         <ForumAuthor name={authorName} role={authorRole} createdAt={createdAt} />
         <ForumCategoryChip category={category} />
       </div>
+      {notice}
 
       <h3 className="text-h3 text-fg">
         {/* The ::after stretches the link over the whole card */}
         <Link
-          to={links.forumThread(post.id)}
+          to={to ?? links.forumThread(post.id)}
           state={linkState}
           className="decoration-line-secondary underline-offset-2 group-hover:underline after:absolute after:inset-0 after:rounded-card focus-visible:outline-none"
         >

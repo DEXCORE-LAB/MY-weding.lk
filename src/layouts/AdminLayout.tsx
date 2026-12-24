@@ -1,13 +1,14 @@
 import { Outlet } from 'react-router'
-import { LayoutDashboard, LifeBuoy, Store } from 'lucide-react'
+import { LayoutDashboard, LifeBuoy, MessagesSquare, Store } from 'lucide-react'
 import DashboardSidebar, { type SidebarLink } from '../components/layout/DashboardSidebar'
 import { ROUTES } from '../constants/routes'
 import { useForceLightTheme } from '../hooks/useTheme'
 
-// Built pages only: moderation comes with SMW-140
+// Built pages only
 const ADMIN_LINKS: SidebarLink[] = [
   { label: 'Overview', to: ROUTES.ADMIN, icon: LayoutDashboard, end: true },
   { label: 'Vendor approvals', to: ROUTES.ADMIN_VENDOR_APPROVALS, icon: Store },
+  { label: 'Forum moderation', to: ROUTES.ADMIN_FORUM, icon: MessagesSquare },
   { label: 'Support center', to: ROUTES.ADMIN_SUPPORT, icon: LifeBuoy },
 ]
 

@@ -9,17 +9,24 @@ import EditCommentForm from './EditCommentForm'
 import ForumAuthor from './ForumAuthor'
 import ForumItemButtons from './ForumItemButtons'
 
-const GONE_MESSAGE = 'This reply was deleted'
+const GONE_MESSAGE = 'This reply is no longer available'
 
 type ForumCommentItemProps = {
   postId: string
   comment: ForumComment
+  // The post is hidden by an admin: replies can be deleted, not edited
+  postHidden: boolean
   // The reply is gone, so the page moves the focus
   onRemoved: () => void
 }
 
 // Plain text only: React escapes it, pre-line keeps the line breaks
-export default function ForumCommentItem({ postId, comment, onRemoved }: ForumCommentItemProps) {
+export default function ForumCommentItem({
+  postId,
+  comment,
+  postHidden,
+  onRemoved,
+}: ForumCommentItemProps) {
   const { id, body, authorName, authorRole, createdAt, mine } = comment
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -67,7 +74,7 @@ export default function ForumCommentItem({ postId, comment, onRemoved }: ForumCo
           <ForumItemButtons
             item="reply"
             editRef={editRef}
-            onEdit={() => setEditing(true)}
+            onEdit={postHidden ? undefined : () => setEditing(true)}
             onDelete={() => setConfirming(true)}
           />
         )}
