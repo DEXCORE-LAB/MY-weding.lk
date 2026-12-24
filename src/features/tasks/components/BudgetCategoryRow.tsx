@@ -28,7 +28,7 @@ export default function BudgetCategoryRow({ name, note, amounts, actions }: Budg
   const shown = AMOUNTS.filter((key) => amounts[key] !== undefined)
 
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-card-sm border border-line-subtle bg-surface p-4 xl:flex-nowrap xl:gap-6">
+    <li className="flex flex-wrap items-center gap-3 py-4 last:pb-0 xl:flex-nowrap xl:gap-4">
       <div className="min-w-0 flex-1 xl:w-1/4 xl:flex-none">
         <h3 className="text-body font-semibold break-words text-fg">{name}</h3>
         {note && <p className="text-small text-fg-secondary">{note}</p>}

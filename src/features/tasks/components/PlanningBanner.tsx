@@ -9,7 +9,7 @@ type PlanningBannerProps = {
   titleRef?: Ref<HTMLHeadingElement>
 }
 
-// Purple header of the task list, same look as the overview
+// Purple header of the task list and budget pages, same look as the overview
 export default function PlanningBanner({ title, text, actions, titleRef }: PlanningBannerProps) {
   return (
     <header className="flex flex-col gap-5 rounded-card bg-linear-to-r from-primary to-secondary px-5 py-8 text-on-brand sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8">

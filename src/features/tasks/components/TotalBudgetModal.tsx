@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { PiggyBank } from 'lucide-react'
+import { Wallet } from 'lucide-react'
 import FormAlert from '../../../components/form/FormAlert'
 import Button from '../../../components/ui/Button'
 import Modal from '../../../components/ui/Modal'
@@ -75,8 +75,9 @@ export default function TotalBudgetModal({ totalBudget, onClose, onSaved }: Tota
     <Modal
       open
       onClose={onClose}
-      icon={PiggyBank}
-      title={firstTime ? 'Set your budget' : 'Change your budget'}
+      icon={Wallet}
+      title={firstTime ? 'Set your wedding budget' : 'Change your wedding budget'}
+      description="We use it to show what's left and warn you before you overspend."
       dismissible={!isSubmitting}
       footer={
         <>
@@ -84,9 +85,14 @@ export default function TotalBudgetModal({ totalBudget, onClose, onSaved }: Tota
             Cancel
           </Button>
           <Button type="submit" form={formId} isLoading={isSubmitting}>
-            Save
+            Save budget
           </Button>
         </>
+      }
+      footerStart={
+        firstTime && (
+          <p className="text-small text-fg-secondary">You can change your budget anytime.</p>
+        )
       }
     >
       <form
@@ -99,6 +105,7 @@ export default function TotalBudgetModal({ totalBudget, onClose, onSaved }: Tota
 
         <MoneyField
           data-autofocus
+          large
           label="Total budget"
           hint="In LKR"
           placeholder="e.g. 2500000"
@@ -117,7 +124,7 @@ export default function TotalBudgetModal({ totalBudget, onClose, onSaved }: Tota
               return (
                 <Button
                   key={preset.label}
-                  variant={pressed ? 'primary' : 'secondary'}
+                  variant={pressed ? 'primary' : 'outline'}
                   aria-pressed={pressed}
                   // So "1.5M" isn't what's read out (LP)
                   aria-label={`LKR ${formatAmount(preset.amount)}`}
@@ -126,7 +133,7 @@ export default function TotalBudgetModal({ totalBudget, onClose, onSaved }: Tota
                     clearErrors('totalBudget')
                   }}
                 >
-                  {preset.label}
+                  LKR {preset.label}
                 </Button>
               )
             })}

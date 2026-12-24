@@ -33,7 +33,7 @@ export default function ExpenseRow({ expense, categoryName, onEdit, onDelete }: 
   const details = [categoryName, dateText(expense.paidOn)].filter(Boolean)
 
   return (
-    <li className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-card-sm border border-line-subtle bg-surface p-4 sm:flex-nowrap sm:gap-x-6">
+    <li className="flex flex-wrap items-start gap-x-3 gap-y-2 py-4 last:pb-0 sm:flex-nowrap sm:gap-x-6">
       <div className="min-w-0 flex-1">
         <h3 className="text-body font-semibold break-words text-fg">{expense.title}</h3>
         <p className="text-small break-words text-fg-secondary">{details.join(' · ')}</p>

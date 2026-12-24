@@ -14,6 +14,8 @@ type MoneyFieldProps = {
   // What's in the field now (useWatch), for the hint
   value: string
   registration: UseFormRegisterReturn
+  // Big box with LKR in front, for the total budget pop-up
+  large?: boolean
   'data-autofocus'?: boolean
 }
 
@@ -25,6 +27,7 @@ export default function MoneyField({
   error,
   value,
   registration,
+  large = false,
   'data-autofocus': autoFocus,
 }: MoneyFieldProps) {
   const amount = error ? null : (optionalMoney.safeParse(value).data ?? null)
@@ -36,6 +39,8 @@ export default function MoneyField({
         inputMode="decimal"
         autoComplete="off"
         placeholder={placeholder}
+        leftSlot={large && 'LKR'}
+        className={large ? '[&_input]:h-14 [&_input]:border-2 [&_input]:text-h2' : undefined}
         {...registration}
         onChange={(event) => {
           // Before the form reads it
