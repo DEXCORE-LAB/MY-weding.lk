@@ -20,7 +20,7 @@ export type Task = {
   // One of the couple's budget categories; null = uncategorised
   budgetCategoryId: number | null
   status: TaskStatus
-  // Package fields are set by booking later (SMW-109); the UI hides them for now
+  // Set by a booking request, cleared when it's declined or cancelled
   selectedVendorPackageId: number | null
   selectedPrice: number | null
   externalVendorName: string | null

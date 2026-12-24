@@ -13,6 +13,8 @@ export function useTask(id: number | null) {
     queryKey: planningKeys.taskDetail(id ?? 0),
     queryFn: ({ signal }) => getTask(id ?? 0, signal),
     enabled: id !== null,
+    // The vendor may have answered since the last visit
+    refetchOnMount: 'always',
     // A 404 won't change on a second try
     retry: (failureCount, error) => getErrorStatus(error) !== 404 && failureCount < 1,
   })

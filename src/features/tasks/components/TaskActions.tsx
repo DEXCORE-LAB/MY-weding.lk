@@ -115,7 +115,9 @@ export default function TaskActions({ task, backTo, onDone }: TaskActionsProps) 
       )}
       {!deletable && (
         <p id={deleteReasonId} className="text-small text-fg-secondary">
-          This task has a vendor package, so it can't be deleted.
+          {task.status === 'AWAITING_VENDOR' || task.status === 'AWAITING_PAYMENT'
+            ? "This task can't be deleted yet. Cancel the booking request first."
+            : "This task has a vendor package, so it can't be deleted."}
         </p>
       )}
 

@@ -7,6 +7,8 @@ import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { ROUTES } from '../../../constants/routes'
 import ListUpdateError from '../../../components/ui/ListUpdateError'
+import { useCoupleBookings } from '../../bookings/hooks/useCoupleBookings'
+import { findBookingForTask } from '../../bookings/utils/coupleBookingForTask'
 import TaskFilterChips from '../components/TaskFilterChips'
 import TaskFormModal from '../components/TaskFormModal'
 import TaskList from '../components/TaskList'
@@ -17,12 +19,14 @@ import { useBudgetSummary } from '../hooks/useBudgetSummary'
 import { useTaskFilter } from '../hooks/useTaskFilter'
 import { useTasks } from '../hooks/useTasks'
 import { useVendorCategoryNames } from '../hooks/useVendorCategoryNames'
+import type { Task } from '../types/task'
 
 // /couple/tasks (SMW-108). Tasks, summary and vendor category names load separately,
 // so one failing doesn't break the others
 export default function TasksPage() {
   const tasks = useTasks()
   const summary = useBudgetSummary()
+  const bookings = useCoupleBookings()
   const { categories, getCategoryText } = useVendorCategoryNames()
   const { filter, setFilter } = useTaskFilter()
   const listHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -32,6 +36,13 @@ export default function TasksPage() {
   const focusList = useCallback(() => {
     listHeadingRef.current?.focus({ preventScroll: true })
   }, [])
+
+  // Extra, like the category names: the row still works without it
+  const getBookedVendor = (task: Task) => {
+    if (task.selectedVendorPackageId === null) return undefined
+    if (bookings.data) return findBookingForTask(bookings.data, task.id)?.vendorBusinessName
+    return bookings.isError ? 'Vendor name not available' : undefined
+  }
 
   const counts = tasks.data ? countTasksByFilter(tasks.data) : undefined
   const visible = tasks.data?.filter((task) => matchesTaskFilter(task, filter))
@@ -69,7 +80,14 @@ export default function TasksPage() {
       />
     )
   } else {
-    list = <TaskList tasks={visible} getCategoryText={getCategoryText}onDone={focusList} />
+    list = (
+      <TaskList
+        tasks={visible}
+        getCategoryText={getCategoryText}
+        getBookedVendor={getBookedVendor}
+        onDone={focusList}
+      />
+    )
   }
 
   return (
