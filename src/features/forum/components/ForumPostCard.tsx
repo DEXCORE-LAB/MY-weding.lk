@@ -1,19 +1,21 @@
 import { Link, useLocation } from 'react-router'
 import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
 import ForumCategoryChip from './ForumCategoryChip'
-import type { ForumPostSummary, ForumThreadLinkState } from '../types/forum'
+import type { ForumListOrigin, ForumPostSummary, ForumThreadLinkState } from '../types/forum'
 import ForumAuthor from './ForumAuthor'
 import ForumPostStats from './ForumPostStats'
 
 type ForumPostCardProps = {
   post: ForumPostSummary
+  // The list this card is in, so the thread links back to it
+  from?: ForumListOrigin
 }
 
-export default function ForumPostCard({ post }: ForumPostCardProps) {
+export default function ForumPostCard({ post, from = 'forum' }: ForumPostCardProps) {
   const links = useAreaRoutes()
   const location = useLocation()
   const { title, excerpt, category, authorName, authorRole, replyCount, voteScore, createdAt } = post
-  const linkState: ForumThreadLinkState = { listSearch: location.search }
+  const linkState: ForumThreadLinkState = { listSearch: location.search, from }
 
   return (
     <article className="group relative flex h-full flex-col gap-3 rounded-card border border-line-subtle bg-surface p-4 transition hover:border-line-default has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-line-secondary sm:p-6">

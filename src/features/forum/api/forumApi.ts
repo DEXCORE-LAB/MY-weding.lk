@@ -10,6 +10,7 @@ import type {
   ForumPostSummary,
   ForumVoteResponse,
   ForumVoteValue,
+  MyForumPostListParams,
   UpdateForumCommentRequest,
   UpdateForumPostRequest,
 } from '../types/forum'
@@ -72,6 +73,18 @@ export async function getForumPosts(
   // undefined params are left out of the query string
   const { data } = await api.get<PageResponse<ForumPostSummary>>('/forum/posts', {
     params: { category, q, page, size },
+    signal,
+  })
+  return data
+}
+
+// The logged-in user's own posts, newest first (couples and vendors)
+export async function getMyForumPosts(
+  { page, size }: MyForumPostListParams,
+  signal?: AbortSignal,
+) {
+  const { data } = await api.get<PageResponse<ForumPostSummary>>('/me/forum/posts', {
+    params: { page, size },
     signal,
   })
   return data

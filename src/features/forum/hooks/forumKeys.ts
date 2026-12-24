@@ -1,4 +1,8 @@
-import type { ForumCommentListParams, ForumPostListParams } from '../types/forum'
+import type {
+  ForumCommentListParams,
+  ForumPostListParams,
+  MyForumPostListParams,
+} from '../types/forum'
 
 // Query keys for the forum
 export const forumKeys = {
@@ -6,6 +10,9 @@ export const forumKeys = {
   lists: () => [...forumKeys.all, 'list'] as const,
   list: ({ category, q, page, size }: ForumPostListParams) =>
     [...forumKeys.lists(), { category, q, page, size }] as const,
+  // Under lists(), so every new, edited or deleted post refreshes My posts too
+  myList: (userId: number | null, { page, size }: MyForumPostListParams) =>
+    [...forumKeys.lists(), 'mine', userId, { page, size }] as const,
   details: () => [...forumKeys.all, 'detail'] as const,
   detail: (id: string) => [...forumKeys.details(), id] as const,
   // Per viewer (myVote and mine differ), so nobody sees another user's vote or edit buttons

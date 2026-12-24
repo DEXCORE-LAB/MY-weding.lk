@@ -22,6 +22,8 @@ export const ROUTES = {
   GALLERY_POST: '/gallery/:postId',
   FORUM: '/forum',
   FORUM_THREAD: '/forum/:id',
+  // Login needed; ranks above /forum/:id
+  FORUM_MY_POSTS: '/forum/my-posts',
   RSVP: '/rsvp/:token',
 
   // Auth
@@ -49,6 +51,7 @@ export const ROUTES = {
   COUPLE_PAYMENTS: '/couple/payments',
   COUPLE_FORUM: '/couple/forum',
   COUPLE_FORUM_THREAD: '/couple/forum/:id',
+  COUPLE_FORUM_MY_POSTS: '/couple/forum/my-posts',
   COUPLE_GALLERY: '/couple/gallery',
   COUPLE_GALLERY_POST: '/couple/gallery/:postId',
   COUPLE_PROFILE: '/couple/profile',
