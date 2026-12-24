@@ -7,6 +7,7 @@ import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { ROUTES } from '../../../constants/routes'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
+import CoupleTaskBooking from '../../bookings/components/CoupleTaskBooking'
 import TaskActions from '../components/TaskActions'
 import TaskDetails from '../components/TaskDetails'
 import TaskDetailsSkeleton from '../components/TaskDetailsSkeleton'
@@ -70,6 +71,7 @@ export default function TaskDetailsPage() {
               onDone={() => titleRef.current?.focus({ preventScroll: true })}
             />
           </header>
+          <CoupleTaskBooking task={task.data} />
           <TaskDetails task={task.data} />
         </>
       ) : (

@@ -14,11 +14,16 @@ type TaskRowProps = {
   task: Task
   // Or "No longer offered"; undefined while the names load, or if they failed
   categoryName?: string
+  // Only for a task with a vendor package
+  bookedVendor?: string
   onDone?: (task: Task) => void
 }
 
-// Outside vendor's price first, then the couple's own estimate. Package price stays hidden
+// The real price first (package or outside vendor), then the couple's own estimate
 function amountOf(task: Task) {
+  if (task.selectedVendorPackageId !== null && task.selectedPrice !== null) {
+    return { text: formatMoney(task.selectedPrice), caption: 'Package price' }
+  }
   if (task.externalPrice !== null) {
     return { text: formatMoney(task.externalPrice), caption: 'Outside vendor price' }
   }
@@ -28,10 +33,10 @@ function amountOf(task: Task) {
   return null
 }
 
-export default function TaskRow({ task, categoryName, onDone }: TaskRowProps) {
+export default function TaskRow({ task, categoryName, bookedVendor, onDone }: TaskRowProps) {
   const { filter } = useTaskFilter()
   const details = [categoryName, task.dueDate && `Due ${formatDate(task.dueDate)}`].filter(Boolean)
-  const vendor = getVendorText(task)
+  const vendor = getVendorText(task) ?? bookedVendor
   const amount = amountOf(task)
 
   return (
