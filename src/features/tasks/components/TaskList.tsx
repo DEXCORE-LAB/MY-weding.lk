@@ -13,7 +13,7 @@ type TaskListProps = {
 // Backend order; no reordering in SMW-108
 export default function TaskList({ tasks, getCategoryText, getBookedVendor, onDone }: TaskListProps) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="divide-y divide-line-default border-t border-line-default">
       {tasks.map((task) => (
         <TaskRow
           key={task.id}

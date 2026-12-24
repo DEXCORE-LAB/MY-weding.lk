@@ -129,7 +129,10 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
   } else {
     list = (
       <>
-        <ul className="flex flex-col gap-3" aria-busy={isPlaceholderData}>
+        <ul
+          className="divide-y divide-line-default border-t border-line-default"
+          aria-busy={isPlaceholderData}
+        >
           {data.content.map((expense) => (
             <ExpenseRow
               key={expense.id}
@@ -149,7 +152,10 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
   }
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-5 rounded-card border border-line-subtle bg-surface p-4 sm:p-6"
+    >
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-3">
           <h2
@@ -207,13 +213,15 @@ export default function BudgetExpenses({ categories }: { categories: CategorySum
       </div>
 
       {isOutOfDate && (
-        <ListUpdateError
-          message={EXPENSE_TEXTS.updateError}
-          failures={expenses.errorUpdateCount}
-          isRetrying={expenses.isFetching}
-          onRetry={expenses.refetch}
-          nextFocusRef={headingRef}
-        />
+        <div className="rounded-card-sm border border-line-default">
+          <ListUpdateError
+            message={EXPENSE_TEXTS.updateError}
+            failures={expenses.errorUpdateCount}
+            isRetrying={expenses.isFetching}
+            onRetry={expenses.refetch}
+            nextFocusRef={headingRef}
+          />
+        </div>
       )}
 
       {list}

@@ -40,22 +40,22 @@ export default function TaskRow({ task, categoryName, bookedVendor, onDone }: Ta
   const amount = amountOf(task)
 
   return (
-    <li className="flex items-start gap-3 rounded-card-sm border border-line-subtle bg-surface p-4 lg:items-center">
+    <li className="flex items-start gap-3 py-4 last:pb-0 lg:items-center">
       <TaskDoneButton task={task} onDone={onDone} />
 
       {/* Stacked on mobile, columns from lg */}
-      <div className="grid min-w-0 flex-1 gap-3 lg:grid-cols-12 lg:items-center lg:gap-6">
-        <div className="min-w-0 lg:col-span-6">
+      <div className="grid min-w-0 flex-1 gap-3 lg:grid-cols-12 lg:items-center lg:gap-4">
+        <div className="min-w-0 lg:col-span-5">
           <h3 className="text-body font-semibold break-words text-fg">{task.title}</h3>
           {details.length > 0 && (
             <p className="text-small text-fg-secondary">{details.join(' · ')}</p>
           )}
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-2 lg:col-span-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 lg:col-span-4 lg:flex-col lg:items-start lg:gap-1">
           {/* Skip the text when the badge already says the same thing */}
           {vendor && vendor !== getTaskStatusLabel(task) && (
-            <span className="text-body break-words text-fg">{vendor}</span>
+            <span className="max-w-full text-body break-words text-fg">{vendor}</span>
           )}
           <TaskStatusBadge task={task} />
         </div>

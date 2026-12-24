@@ -13,6 +13,7 @@ import BudgetExpenses from '../components/BudgetExpenses'
 import BudgetNumbersError from '../components/BudgetNumbersError'
 import BudgetStatCards from '../components/BudgetStatCards'
 import BudgetWarnings from '../components/BudgetWarnings'
+import PlanningBanner from '../components/PlanningBanner'
 import TotalBudgetModal from '../components/TotalBudgetModal'
 import { useBudgetSummary } from '../hooks/useBudgetSummary'
 
@@ -46,12 +47,14 @@ export default function BudgetPage() {
           />
         )}
         {data.totalBudget === null ? (
-          <EmptyState
-            icon={PiggyBank}
-            title="Set your budget"
-            description="Add your total budget to see what you've spent and what's left."
-            action={{ label: 'Set budget', onClick: () => setEditing(true) }}
-          />
+          <div className="rounded-card border border-line-subtle bg-surface p-4 sm:p-6">
+            <EmptyState
+              icon={PiggyBank}
+              title="Set your budget"
+              description="Add your total budget to see what you've spent and what's left."
+              action={{ label: 'Set budget', onClick: () => setEditing(true) }}
+            />
+          </div>
         ) : (
           <div className="flex flex-col gap-8">
             <section aria-label="Overview" className={CARDS_GRID}>
@@ -93,25 +96,19 @@ export default function BudgetPage() {
         Back to tasks
       </Link>
 
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 ref={titleRef} tabIndex={-1} className="text-h2 text-fg outline-none">
-            Wedding budget
-          </h1>
-          <p className="text-body text-fg-secondary">
-            Your total budget, what you've spent and what's left.
-          </p>
-        </div>
-        {data && data.totalBudget !== null && (
-          <Button
-            leftIcon={<Pencil />}
-            onClick={() => setEditing(true)}
-            className="shrink-0 self-start sm:self-auto"
-          >
-            Change budget
-          </Button>
-        )}
-      </header>
+      <PlanningBanner
+        title="Wedding budget"
+        text="Your total budget, what you've spent and what's left."
+        titleRef={titleRef}
+        actions={
+          data &&
+          data.totalBudget !== null && (
+            <Button variant="secondary" leftIcon={<Pencil />} onClick={() => setEditing(true)}>
+              Change budget
+            </Button>
+          )
+        }
+      />
 
       {content}
 

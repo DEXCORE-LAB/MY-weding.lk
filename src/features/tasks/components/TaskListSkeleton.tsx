@@ -7,12 +7,12 @@ export default function TaskListSkeleton() {
   return (
     <div>
       <Loader label="Loading tasks" className="sr-only" />
-      <ul className="flex flex-col gap-3" aria-hidden="true">
+      <ul
+        className="divide-y divide-line-default border-t border-line-default"
+        aria-hidden="true"
+      >
         {Array.from({ length: ROWS }, (_, i) => (
-          <li
-            key={i}
-            className="flex items-center gap-3 rounded-card-sm border border-line-subtle bg-surface p-4"
-          >
+          <li key={i} className="flex items-center gap-3 py-4 last:pb-0">
             <Skeleton className="size-9 shrink-0 rounded-pill" />
             <div className="flex flex-1 flex-col gap-2">
               <Skeleton className="h-4 w-3/5 rounded-pill" />

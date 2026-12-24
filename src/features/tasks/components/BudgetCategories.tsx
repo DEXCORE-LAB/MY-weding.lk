@@ -35,7 +35,10 @@ export default function BudgetCategories({ summary }: { summary: BudgetSummary }
   }
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-5 rounded-card border border-line-subtle bg-surface p-4 sm:p-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
           id={headingId}
@@ -54,11 +57,13 @@ export default function BudgetCategories({ summary }: { summary: BudgetSummary }
         <StatCard
           label={BUDGET_CATEGORY_TEXTS.planned}
           value={<MoneyText amount={plannedTotal} />}
+          className="border border-line-default"
         />
         {unallocated !== null && (
           <StatCard
             label={BUDGET_CATEGORY_TEXTS.unallocated}
             value={<MoneyText amount={unallocated} />}
+            className="border border-line-default"
           />
         )}
       </div>
@@ -78,7 +83,7 @@ export default function BudgetCategories({ summary }: { summary: BudgetSummary }
       )}
 
       {(categories.length > 0 || hasUncategorised) && (
-        <ul className="flex flex-col gap-3">
+        <ul className="divide-y divide-line-default border-t border-line-default">
           {categories.map((category) => (
             <BudgetCategoryRow
               key={category.id}
