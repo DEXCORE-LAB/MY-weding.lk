@@ -47,7 +47,7 @@ type TaskDetailsProps = {
   task: Task
 }
 
-// No package or booking fields here until Sprint 3 (LP)
+// The package and its vendor are in the booking card above
 export default function TaskDetails({ task }: TaskDetailsProps) {
   const { categories, getCategoryText } = useVendorCategoryNames()
   const budgetCategories = useBudgetCategories()

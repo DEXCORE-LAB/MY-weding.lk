@@ -5,7 +5,8 @@ const STATUS_LABELS: Record<TaskStatus, string> = {
   NO_VENDOR: 'No vendor yet',
   EXTERNAL_VENDOR: 'Outside vendor',
   AWAITING_VENDOR: 'Awaiting vendor',
-  AWAITING_PAYMENT: 'Awaiting payment',
+  // The vendor accepted; "Awaiting payment" once payments exist (LP, SMW-135)
+  AWAITING_PAYMENT: 'Accepted',
   CONFIRMED: 'Confirmed',
   COMPLETED: 'Done',
   CANCELLED: 'Cancelled',

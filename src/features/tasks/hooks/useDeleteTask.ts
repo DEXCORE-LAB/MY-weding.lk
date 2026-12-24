@@ -5,6 +5,7 @@ import type { Task } from '../types/task'
 import { notify } from '../../../lib/notify'
 import { getErrorCode } from '../../../utils/getErrorCode'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
+import { coupleBookingKeys } from '../../bookings/hooks/coupleBookingKeys'
 import { planningKeys } from './planningKeys'
 import { useTaskGone } from './useTaskGone'
 
@@ -40,6 +41,8 @@ export function useDeleteTask({ onGone }: Options) {
       if (getErrorCode(error) !== TASK_ERROR_CODES.TASK_DELETE_NOT_ALLOWED) return
       void queryClient.invalidateQueries({ queryKey: planningKeys.taskDetail(task.id) })
       void queryClient.invalidateQueries({ queryKey: planningKeys.taskList() })
+      // Blocked by a request sent somewhere else, so its card has to show up
+      void queryClient.invalidateQueries({ queryKey: coupleBookingKeys.all })
     },
   })
 }

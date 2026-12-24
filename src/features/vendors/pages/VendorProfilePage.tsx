@@ -9,6 +9,8 @@ import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
 import { cn } from '../../../utils/cn'
 import { formatPrice } from '../../../utils/formatPrice'
 import { getErrorStatus } from '../../../utils/getErrorStatus'
+// Booking button (SMW-135, agreed with LP)
+import CoupleRequestBookingButton from '../../bookings/components/CoupleRequestBookingButton'
 import AddToCompareButton from '../components/AddToCompareButton'
 import CompareBar from '../components/CompareBar'
 import PackageCard from '../components/PackageCard'
@@ -77,11 +79,22 @@ function VendorProfile({ vendor }: { vendor: VendorDetail }) {
                     <PackageCard
                       vendorPackage={vendorPackage}
                       footer={
-                        <AddToCompareButton
-                          packageId={vendorPackage.id}
-                          packageName={vendorPackage.name}
-                          categoryCode={category.code}
-                        />
+                        <div className="flex flex-wrap gap-3">
+                          <CoupleRequestBookingButton
+                            bookablePackage={{
+                              id: vendorPackage.id,
+                              name: vendorPackage.name,
+                              price: vendorPackage.price,
+                              vendorName: businessName,
+                              category,
+                            }}
+                          />
+                          <AddToCompareButton
+                            packageId={vendorPackage.id}
+                            packageName={vendorPackage.name}
+                            categoryCode={category.code}
+                          />
+                        </div>
                       }
                     />
                   </li>
