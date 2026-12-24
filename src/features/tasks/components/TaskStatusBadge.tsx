@@ -4,9 +4,9 @@ import {
   CircleDashed,
   CircleX,
   Clock,
+  Handshake,
   Store,
   UserRound,
-  Wallet,
   type LucideIcon,
 } from 'lucide-react'
 import { getTaskStatusLabel } from '../constants/taskStatus'
@@ -20,7 +20,7 @@ const STYLES: Record<TaskStatus, BadgeStyle> = {
   NO_VENDOR: { icon: CircleDashed, badge: 'bg-subtle', iconColor: 'text-fg-secondary' },
   EXTERNAL_VENDOR: { icon: Store, badge: 'bg-soft', iconColor: 'text-fg-brand' },
   AWAITING_VENDOR: { icon: Clock, badge: 'bg-warning-bg', iconColor: 'text-warning' },
-  AWAITING_PAYMENT: { icon: Wallet, badge: 'bg-warning-bg', iconColor: 'text-warning' },
+  AWAITING_PAYMENT: { icon: Handshake, badge: 'bg-soft', iconColor: 'text-fg-brand' },
   CONFIRMED: { icon: BadgeCheck, badge: 'bg-success-bg', iconColor: 'text-success' },
   COMPLETED: { icon: CircleCheck, badge: 'bg-success-bg', iconColor: 'text-success' },
   CANCELLED: { icon: CircleX, badge: 'bg-error-bg', iconColor: 'text-error' },

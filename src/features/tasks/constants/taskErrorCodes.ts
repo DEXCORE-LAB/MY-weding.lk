@@ -16,6 +16,8 @@ export const TASK_ERROR_CODES = {
   BUDGET_CATEGORY_NAME_TAKEN: 'BUDGET_CATEGORY_NAME_TAKEN',
   // delete category, 400: it still has expenses
   CATEGORY_HAS_EXPENSES: 'CATEGORY_HAS_EXPENSES',
+  // save wedding details, 409: the date can't be cleared with open booking requests (SMW-133)
+  WEDDING_DATE_HAS_OPEN_REQUESTS: 'WEDDING_DATE_HAS_OPEN_REQUESTS',
 } as const
 
 // Our own text for TASK_STATUS_CHANGE_NOT_ALLOWED: the server's can hold raw status names (LP)

@@ -7,5 +7,7 @@ export function useTasks() {
   return useQuery({
     queryKey: planningKeys.taskList(),
     queryFn: ({ signal }) => getTasks(signal),
+    // A vendor's answer changes the task too, so keep it in step with the bookings
+    refetchOnMount: 'always',
   })
 }

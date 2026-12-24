@@ -1,7 +1,7 @@
 import type { Task } from '../types/task'
 
 // Who does the task, for the list and the details page.
-// null with a package: package details stay hidden until Sprint 3 (LP)
+// null with a package: that vendor's name comes from the booking
 export function getVendorText(
   task: Pick<Task, 'externalVendorName' | 'selectedVendorPackageId' | 'vendorCategoryId'>,
 ) {
