@@ -11,5 +11,7 @@ export const guestKeys = {
   guests: () => [...all, 'guests'] as const,
   guestLists: () => [...guestKeys.guests(), 'list'] as const,
   guestList: (params: GuestListParams) => [...guestKeys.guestLists(), params] as const,
+  // The RSVPs page (GET /couple/rsvps). Here, so refreshing `all` covers it too
+  replies: () => [...all, 'replies'] as const,
   summary: () => [...all, 'summary'] as const,
 }

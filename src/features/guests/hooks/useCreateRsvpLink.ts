@@ -9,9 +9,11 @@ export function useCreateRsvpLink(householdId: number) {
 
   return useMutation({
     mutationFn: () => createRsvpLink(householdId),
-    // The response is the new link, so no refetch
+    // The response is the new link, so no refetch for the window itself
     onSuccess: (link) => {
       queryClient.setQueryData(guestKeys.rsvpLink(householdId), link)
+      // The RSVPs page shows if there's a link
+      void queryClient.invalidateQueries({ queryKey: guestKeys.replies() })
     },
     onError: (error) => {
       // The household was deleted somewhere else
