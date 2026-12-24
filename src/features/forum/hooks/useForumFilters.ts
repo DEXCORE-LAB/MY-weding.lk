@@ -41,12 +41,20 @@ function toSearchParams(filters: ForumFilters, page: number) {
   return params
 }
 
-// Forum category, search and page live in the URL, like the vendor directory
-export function useForumFilters() {
+// Forum category, search and page live in the URL, like the vendor directory.
+// keepParam: another URL param of the page (the admin tabs), kept when the filters change
+export function useForumFilters(keepParam?: string) {
   const [searchParams, setSearchParams] = useSearchParams()
   const urlKey = searchParams.toString()
   const filters = parseFilters(searchParams)
   const page = parsePage(searchParams)
+
+  const buildParams = (next: ForumFilters, nextPage: number) => {
+    const params = toSearchParams(next, nextPage)
+    const kept = keepParam && searchParams.get(keepParam)
+    if (kept) params.set(keepParam, kept)
+    return params
+  }
 
   // What the search box shows; it reaches the URL after the debounce
   const [searchDraft, setSearchDraft] = useState(filters.q ?? '')
@@ -68,7 +76,7 @@ export function useForumFilters() {
     clearTimeout(timer.current)
     const cleaned = { category: next.category, q: cleanSearch(next.q) }
     if (cleaned.category === filters.category && cleaned.q === filters.q) return
-    setSearchParams(toSearchParams(cleaned, 0), { preventScrollReset: true, replace })
+    setSearchParams(buildParams(cleaned, 0), { preventScrollReset: true, replace })
   }
 
   const setSearch = (text: string) => {
@@ -87,7 +95,7 @@ export function useForumFilters() {
   // 0-based page; replace = no new history entry (used when fixing a page past the end)
   const setPage = (nextPage: number, options?: { replace?: boolean }) => {
     clearTimeout(timer.current)
-    setSearchParams(toSearchParams(filters, nextPage), {
+    setSearchParams(buildParams(filters, nextPage), {
       preventScrollReset: true,
       replace: options?.replace,
     })
@@ -96,7 +104,7 @@ export function useForumFilters() {
   const reset = () => {
     clearTimeout(timer.current)
     setSearchDraft('')
-    if (urlKey !== '') setSearchParams(new URLSearchParams(), { preventScrollReset: true })
+    if (urlKey !== '') setSearchParams(buildParams({}, 0), { preventScrollReset: true })
   }
 
   return {

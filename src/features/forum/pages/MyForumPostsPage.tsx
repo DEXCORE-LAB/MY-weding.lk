@@ -8,6 +8,7 @@ import Loader from '../../../components/ui/Loader'
 import Pagination from '../../../components/ui/Pagination'
 import PromoBanner from '../../../components/ui/PromoBanner'
 import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
+import ForumHiddenBadge from '../components/ForumHiddenBadge'
 import ForumPostCard from '../components/ForumPostCard'
 import ForumPostCardSkeleton from '../components/ForumPostCardSkeleton'
 import StartDiscussionButton from '../components/StartDiscussionButton'
@@ -91,7 +92,11 @@ export default function MyForumPostsPage() {
         <ul className="flex flex-col gap-4" aria-busy={isPlaceholderData}>
           {data.content.map((post) => (
             <li key={post.id}>
-              <ForumPostCard post={post} from="myPosts" />
+              <ForumPostCard
+                post={post}
+                from="myPosts"
+                notice={post.hidden && <ForumHiddenBadge />}
+              />
             </li>
           ))}
         </ul>

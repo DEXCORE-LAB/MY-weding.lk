@@ -71,7 +71,8 @@ import VendorApprovalsPage from '../../features/admin/pages/VendorApprovalsPage'
 import VendorApplicationDetailPage from '../../features/admin/pages/VendorApplicationDetailPage'
 import UserAccountsPage from '../../features/admin/pages/UserAccountsPage'
 import PayoutsPage from '../../features/admin/pages/PayoutsPage'
-import ContentModerationPage from '../../features/admin/pages/ContentModerationPage'
+import AdminForumPage from '../../features/forum/pages/AdminForumPage'
+import AdminForumPostPage from '../../features/forum/pages/AdminForumPostPage'
 import AdminSupportPage from '../../features/support/pages/AdminSupportPage'
 
 // Shared file — add paths to ROUTES first
@@ -213,7 +214,8 @@ const appRoutes: RouteObject[] = [
           },
           { path: ROUTES.ADMIN_USERS, element: <UserAccountsPage /> },
           { path: ROUTES.ADMIN_PAYOUTS, element: <PayoutsPage /> },
-          { path: ROUTES.ADMIN_MODERATION, element: <ContentModerationPage /> },
+          { path: ROUTES.ADMIN_FORUM, element: <AdminForumPage /> },
+          { path: ROUTES.ADMIN_FORUM_POST, element: <AdminForumPostPage /> },
           { path: ROUTES.ADMIN_SUPPORT, element: <AdminSupportPage /> },
           { path: ROUTES.ADMIN_SUPPORT_TICKET, element: <AdminSupportPage /> },
           {

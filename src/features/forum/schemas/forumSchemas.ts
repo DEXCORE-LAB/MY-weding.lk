@@ -1,6 +1,10 @@
 import { z } from 'zod'
 import { POSTABLE_CATEGORIES } from '../constants/forumPermissions'
-import type { CreateForumCommentRequest, CreateForumPostRequest } from '../types/forum'
+import type {
+  CreateForumCommentRequest,
+  CreateForumPostRequest,
+  HideForumPostRequest,
+} from '../types/forum'
 
 // Same limits as the backend; text is trimmed first, like the backend does
 export const forumPostSchema = z.object({
@@ -34,3 +38,15 @@ export const forumReplySchema= z.object({
 }) satisfies z.ZodType<CreateForumCommentRequest, ForumReplyFormValues>
 
 export type ForumReplyFormValues = { body: string }
+
+export const MAX_HIDE_REASON_LENGTH = 200
+
+export const hidePostSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(1, 'Write a reason first')
+    .max(MAX_HIDE_REASON_LENGTH, `Use ${MAX_HIDE_REASON_LENGTH} characters or fewer`),
+}) satisfies z.ZodType<HideForumPostRequest, HidePostFormValues>
+
+export type HidePostFormValues = { reason: string }
