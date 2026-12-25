@@ -10,6 +10,7 @@ import { ROUTES } from '../../../constants/routes'
 import { getErrorCode } from '../../../utils/getErrorCode'
 import BusinessDetailsCard from '../components/BusinessDetailsCard'
 import BusinessProfileForm from '../components/BusinessProfileForm'
+import PortfolioManagerCard from '../components/PortfolioManagerCard'
 import { PACKAGE_ERROR_CODES } from '../constants/packageErrorCodes'
 import { useVendorMe } from '../hooks/useVendorMe'
 
@@ -59,6 +60,7 @@ export default function BusinessProfilePage() {
       <>
         <BusinessDetailsCard me={me.data} />
         <BusinessProfileForm me={me.data} />
+        <PortfolioManagerCard vendorId={me.data.id} />
       </>
     )
   } else if (me.isError) {
