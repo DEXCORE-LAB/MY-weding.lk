@@ -1,6 +1,12 @@
 import { api } from '../../../lib/axios'
 import type { PageResponse } from '../../../types/page'
-import type { Category, VendorDetail, VendorListFilters, VendorSummary } from '../types/vendor'
+import type {
+  Category,
+  PortfolioPhoto,
+  VendorDetail,
+  VendorListFilters,
+  VendorSummary,
+} from '../types/vendor'
 
 export async function getCategories(signal?: AbortSignal) {
   const { data } = await api.get<Category[]>('/categories', { signal })
@@ -28,5 +34,11 @@ export async function getVendors(
 // 404 when the vendor is unknown, pending or suspended
 export async function getVendor(id: number, signal?: AbortSignal) {
   const { data } = await api.get<VendorDetail>(`/vendors/${id}`, { signal })
+  return data
+}
+
+// Oldest first; 404 like getVendor. No token needed
+export async function getVendorPortfolio(id: number, signal?: AbortSignal) {
+  const { data } = await api.get<PortfolioPhoto[]>(`/vendors/${id}/portfolio`, { signal })
   return data
 }
