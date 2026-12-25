@@ -10,6 +10,7 @@ import { useDeletePortfolioPhoto } from '../hooks/useDeletePortfolioPhoto'
 import { useVendorPortfolio } from '../hooks/useVendorPortfolio'
 import type { PortfolioPhoto } from '../types/vendor'
 import PortfolioPhotoTile from './PortfolioPhotoTile'
+import PortfolioUploadForm from './PortfolioUploadForm'
 
 type PortfolioManagerCardProps = {
   // The logged-in vendor's id (GET /vendor/me)
@@ -18,8 +19,7 @@ type PortfolioManagerCardProps = {
 
 const gridClasses = 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'
 
-// /vendor/profile (SMW-122): the vendor's own portfolio photos.
-// TODO(M2): upload form once preparePhoto.ts is in dev (SMW-122 part 2)
+// /vendor/profile (SMW-122): the vendor's own portfolio photos, upload and delete
 export default function PortfolioManagerCard({ vendorId }: PortfolioManagerCardProps) {
   const headingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -114,6 +114,10 @@ export default function PortfolioManagerCard({ vendorId }: PortfolioManagerCardP
       </div>
 
       {content}
+
+      {/* Hidden at 12 (the count says to delete one). Stays while a reload fails, so a
+          failed upload keeps its photo and caption */}
+      {portfolio.data && !atLimit && <PortfolioUploadForm vendorId={vendorId} />}
 
       <ConfirmModal
         open={deleting !== null}
