@@ -87,12 +87,12 @@ export type VendorDetail = {
   packages: VendorPackage[]
 }
 
-// Sample data until Sprint 2: best-guess shape, check it when the portfolio API exists
-export type PortfolioItem = {
+// GET /vendors/{id}/portfolio (SMW-122). url is full; on S3 it expires after 60 minutes
+export type PortfolioPhoto = {
   id: number
-  title: string
-  // Null in the sample data (placeholder tile)
-  imageUrl: string | null
+  url: string
+  caption: string | null
+  createdAt: string
 }
 
 export type VendorFilters = {
