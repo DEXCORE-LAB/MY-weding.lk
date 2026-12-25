@@ -20,6 +20,8 @@ export type ForumPostSummary = {
   createdAt: string
   // The logged-in user's vote; null when logged out or not voted
   myVote: ForumVoteValue | null
+  // Hidden by an admin; only the author still gets the post
+  hidden: boolean
 }
 
 // Up or down
@@ -89,6 +91,38 @@ export type ForumCommentListParams = {
   page: number
   // Max size 50
   size: number
+}
+
+// Who hid a post, when and why; admin responses only
+export type ForumHiddenInfo = {
+  // ISO date string
+  at: string
+  // null = that admin's account is gone
+  byName: string | null
+  reason: string
+}
+
+// One row of GET /admin/forum/posts
+export type AdminForumPostSummary = Omit<ForumPostSummary, 'myVote' | 'hidden'> & {
+  // null = visible
+  hidden: ForumHiddenInfo | null
+}
+
+// GET /admin/forum/posts/{id}
+export type AdminForumPostDetail = Omit<AdminForumPostSummary, 'excerpt'> & {
+  body: string
+}
+
+export type ForumPostVisibility = 'VISIBLE' | 'HIDDEN'
+
+// Query params for GET /admin/forum/posts; no visibility = all posts
+export type AdminForumPostListParams = ForumPostListParams & {
+  visibility?: ForumPostVisibility
+}
+
+// POST /admin/forum/posts/{id}/hide
+export type HideForumPostRequest = {
+  reason: string
 }
 
 // The list a thread was opened from
