@@ -79,7 +79,8 @@ export const ROUTES = {
   ADMIN_VENDOR_APPROVAL_DETAIL: '/admin/vendor-approvals/:id',
   ADMIN_USERS: '/admin/users',
   ADMIN_PAYOUTS: '/admin/payouts',
-  ADMIN_MODERATION: '/admin/moderation',
+  ADMIN_FORUM: '/admin/forum',
+  ADMIN_FORUM_POST: '/admin/forum/:postId',
   ADMIN_SUPPORT: '/admin/support',
   ADMIN_SUPPORT_TICKET: '/admin/support/:ticketId',
 
@@ -108,6 +109,7 @@ export const ROUTES = {
   vendorSupportTicket: (id: string | number) => `/vendor/support/${encodeURIComponent(id)}`,
   adminVendorApproval: (id: string | number) =>
     `/admin/vendor-approvals/${encodeURIComponent(id)}`,
+  adminForumPost: (postId: string) => `/admin/forum/${encodeURIComponent(postId)}`,
   adminSupportTicket: (id: string | number) => `/admin/support/${encodeURIComponent(id)}`,
 
   // Login that comes back to `redirect` (a path like /couple/tasks) afterwards

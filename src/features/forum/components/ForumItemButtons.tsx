@@ -5,7 +5,8 @@ import Button from '../../../components/ui/Button'
 type ForumItemButtonsProps = {
   // For screen readers: "Edit your post"
   item: 'post' | 'reply'
-  onEdit: () => void
+  // Left out = no Edit button
+  onEdit?: () => void
   onDelete: () => void
   editRef?: RefObject<HTMLButtonElement | null>
 }
@@ -19,15 +20,17 @@ export default function ForumItemButtons({
 }: ForumItemButtonsProps) {
   return (
     <div className="flex shrink-0 gap-2">
-      <Button
-        ref={editRef}
-        variant="outline"
-        leftIcon={<Pencil aria-hidden="true" />}
-        aria-label={`Edit your ${item}`}
-        onClick={onEdit}
-      >
-        Edit
-      </Button>
+      {onEdit && (
+        <Button
+          ref={editRef}
+          variant="outline"
+          leftIcon={<Pencil aria-hidden="true" />}
+          aria-label={`Edit your ${item}`}
+          onClick={onEdit}
+        >
+          Edit
+        </Button>
+      )}
       <Button
         variant="outline"
         leftIcon={<Trash2 aria-hidden="true" />}
