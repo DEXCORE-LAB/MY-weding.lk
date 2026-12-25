@@ -7,56 +7,18 @@ import ButtonLink from '../../../components/ui/ButtonLink'
 import ConfirmModal from '../../../components/ui/ConfirmModal'
 import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
-import { districtLabel } from '../../../constants/districts'
 import { ROUTES } from '../../../constants/routes'
 import { notify } from '../../../lib/notify'
-import PhotoGrid from '../components/PhotoGrid'
 import PostStatus from '../components/PostStatus'
 import ShareBlocked from '../components/ShareBlocked'
 import SharePostForm from '../components/SharePostForm'
-import StyleChip from '../components/StyleChip'
+import VersionPreview from '../components/VersionPreview'
 import { useCouplePost } from '../hooks/useCouplePost'
 import { useDeletePost } from '../hooks/useDeletePost'
-import type { CoupleGalleryPost, CouplePostVersion } from '../types/coupleGallery'
+import type { CoupleGalleryPost } from '../types/coupleGallery'
 import { getCouplePostState } from '../utils/couplePost'
-import { formatWeddingDate } from '../utils/formatWeddingDate'
 
 const cardClasses = 'rounded-card border border-line-subtle bg-surface p-4 sm:p-6'
-
-function VersionPreview({ version }: { version: CouplePostVersion }) {
-  const { brideName, groomName, weddingDate, district, style, story, photos } = version
-
-  return (
-    <section
-      aria-labelledby="version-heading"
-      className={`${cardClasses} grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start`}
-    >
-      <PhotoGrid
-        photoUrls={photos.map((photo) => photo.url)}
-        brideName={brideName}
-        groomName={groomName}
-      />
-      <div className="flex min-w-0 flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <p className="text-label text-fg-brand uppercase">
-            {version.status === 'APPROVED' ? 'Public version' : 'Version you sent'}
-          </p>
-          <h2 id="version-heading" className="text-h3 wrap-break-word text-fg">
-            {brideName} &amp; {groomName}
-          </h2>
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-body text-fg-secondary">
-              {districtLabel(district)} ·{' '}
-              <time dateTime={weddingDate}>{formatWeddingDate(weddingDate)}</time>
-            </p>
-            <StyleChip style={style} />
-          </div>
-        </div>
-        <p className="text-body-lg wrap-break-word whitespace-pre-line text-fg">{story}</p>
-      </div>
-    </section>
-  )
-}
 
 function ManagePost({ post, onEdit }: { post: CoupleGalleryPost; onEdit: () => void }) {
   const [isDeleting, setIsDeleting] = useState(false)
@@ -100,7 +62,12 @@ function ManagePost({ post, onEdit }: { post: CoupleGalleryPost; onEdit: () => v
         </div>
       )}
 
-      {version && <VersionPreview version={version} />}
+      {version && (
+        <VersionPreview
+          version={version}
+          label={version.status === 'APPROVED' ? 'Public version' : 'Version you sent'}
+        />
+      )}
 
       <ConfirmModal
         open={isDeleting}
