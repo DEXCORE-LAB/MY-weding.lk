@@ -23,6 +23,8 @@ import VendorProfilePage from '../../features/vendors/pages/VendorProfilePage'
 import ComparePackagesPage from '../../features/vendors/pages/ComparePackagesPage'
 import GalleryPage from '../../features/gallery/pages/GalleryPage'
 import GalleryPostPage from '../../features/gallery/pages/GalleryPostPage'
+import GalleryReviewsPage from '../../features/gallery/pages/GalleryReviewsPage'
+import GalleryReviewDetailPage from '../../features/gallery/pages/GalleryReviewDetailPage'
 import ShareWeddingPage from '../../features/gallery/pages/ShareWeddingPage'
 import ForumPage from '../../features/forum/pages/ForumPage'
 import ForumThreadPage from '../../features/forum/pages/ForumThreadPage'
@@ -214,6 +216,8 @@ const appRoutes: RouteObject[] = [
             path: ROUTES.ADMIN_VENDOR_APPROVAL_DETAIL,
             element: <VendorApplicationDetailPage />,
           },
+          { path: ROUTES.ADMIN_GALLERY, element: <GalleryReviewsPage /> },
+          { path: ROUTES.ADMIN_GALLERY_REVIEW, element: <GalleryReviewDetailPage /> },
           { path: ROUTES.ADMIN_USERS, element: <UserAccountsPage /> },
           { path: ROUTES.ADMIN_PAYOUTS, element: <PayoutsPage /> },
           { path: ROUTES.ADMIN_FORUM, element: <AdminForumPage /> },
