@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router'
-import { LayoutDashboard, LifeBuoy, Store } from 'lucide-react'
+import { Images, LayoutDashboard, LifeBuoy, Store } from 'lucide-react'
 import DashboardSidebar, { type SidebarLink } from '../components/layout/DashboardSidebar'
 import { ROUTES } from '../constants/routes'
 import { useForceLightTheme } from '../hooks/useTheme'
@@ -8,6 +8,7 @@ import { useForceLightTheme } from '../hooks/useTheme'
 const ADMIN_LINKS: SidebarLink[] = [
   { label: 'Overview', to: ROUTES.ADMIN, icon: LayoutDashboard, end: true },
   { label: 'Vendor approvals', to: ROUTES.ADMIN_VENDOR_APPROVALS, icon: Store },
+  { label: 'Gallery reviews', to: ROUTES.ADMIN_GALLERY, icon: Images },
   { label: 'Support center', to: ROUTES.ADMIN_SUPPORT, icon: LifeBuoy },
 ]
 
