@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router'
 import {
+  Images,
   LayoutDashboard,
   LifeBuoy,
   ListChecks,
@@ -27,6 +28,7 @@ const COUPLE_LINKS: SidebarLink[] = [
   { label: 'Invitations', to: ROUTES.COUPLE_INVITATIONS, icon: Mail },
   { label: 'RSVPs', to: ROUTES.COUPLE_RSVP, icon: MailCheck },
   { label: 'Forum', to: ROUTES.COUPLE_FORUM, icon: MessagesSquare },
+  { label: 'Gallery', to: ROUTES.COUPLE_GALLERY, icon: Images },
   { label: 'Profile', to: ROUTES.COUPLE_PROFILE, icon: UserRound },
   { label: 'Support', to: ROUTES.COUPLE_SUPPORT, icon: LifeBuoy },
 ]

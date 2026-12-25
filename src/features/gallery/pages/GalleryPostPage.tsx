@@ -21,7 +21,7 @@ const cardClasses =
   'rounded-card border border-line-subtle bg-surface p-5 shadow-card sm:p-6 dark:shadow-none'
 
 function GalleryPost({ post }: { post: GalleryPostDetail }) {
-  const { brideName, groomName, weddingDate, district, style, story, photoUrls, vendors } = post
+  const { brideName, groomName, weddingDate, district, style, story, photoUrls, vendors = [] } = post
 
   return (
     <article className="flex flex-col gap-6">
@@ -56,6 +56,7 @@ function GalleryPost({ post }: { post: GalleryPostDetail }) {
           <PhotoGrid photoUrls={photoUrls} brideName={brideName} groomName={groomName} />
         </section>
 
+        {/* Hidden until posts have vendors (Sprint 4) */}
         {vendors.length > 0 && (
           <section
             aria-labelledby="gallery-vendors-heading"
