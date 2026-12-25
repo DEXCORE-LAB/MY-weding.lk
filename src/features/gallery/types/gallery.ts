@@ -1,9 +1,7 @@
 import type { District } from '../../../constants/districts'
 
-// Proposed, needs backend owner
 export type WeddingStyle = 'PORUWA' | 'BEACH' | 'GARDEN' | 'BALLROOM' | 'DESTINATION'
 
-// Proposed, needs backend owner
 type GalleryPostBase = {
   id: number
   brideName: string
@@ -14,22 +12,23 @@ type GalleryPostBase = {
   style: WeddingStyle
 }
 
-// Proposed, needs backend owner
+// GET /gallery/posts (SMW-137)
 export type GalleryPostSummary = GalleryPostBase & {
   coverUrl: string
 }
 
-// Proposed, needs backend owner
+// Proposed: tagging vendors comes in Sprint 4
 export type GalleryVendor = {
   id: number
   businessName: string
   categoryName: string
 }
 
-// Proposed, needs backend owner
+// GET /gallery/posts/{id} (SMW-137)
 export type GalleryPostDetail = GalleryPostBase & {
   story: string
   // First one is the cover
   photoUrls: string[]
-  vendors: GalleryVendor[]
+  // Not sent yet, see GalleryVendor
+  vendors?: GalleryVendor[]
 }

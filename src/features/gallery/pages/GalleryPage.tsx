@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Images } from 'lucide-react'
+import { Camera, Images } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import PageContainer from '../../../components/layout/PageContainer'
 import EmptyState from '../../../components/ui/EmptyState'
@@ -7,7 +7,12 @@ import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
 import Pagination from '../../../components/ui/Pagination'
 import PromoBanner from '../../../components/ui/PromoBanner'
+import { ROUTES } from '../../../constants/routes'
+import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
+import { useAuth } from '../../../hooks/useAuth'
 import GalleryCard from '../components/GalleryCard'
+import OwnPostCard from '../components/OwnPostCard'
+import { useCouplePost } from '../hooks/useCouplePost'
 import { useGalleryPosts } from '../hooks/useGalleryPosts'
 
 const PAGE_SIZE = 9
@@ -18,11 +23,16 @@ function parsePage(raw: string | null) {
   return page >= 1 ? page - 1 : 0
 }
 
-// Shown at /gallery and /couple/gallery; GalleryCard picks the right link itself
+// Shown at /gallery and /couple/gallery; GalleryCard picks the right link itself.
+// Couples can share from both; their own post is pinned on /couple/gallery only
 export default function GalleryPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const page = parsePage(searchParams.get('page'))
   const posts = useGalleryPosts(page, PAGE_SIZE)
+  const { inCouple } = useAreaRoutes()
+  const isCouple = useAuth().user?.role === 'COUPLE'
+  // If this fails the gallery still works: no pinned post, and the share page shows the error
+  const { data: ownPost } = useCouplePost({ enabled: inCouple && isCouple })
   const { data, isPlaceholderData } = posts
   const resultsRef = useRef<HTMLElement>(null)
 
@@ -63,8 +73,8 @@ export default function GalleryPage() {
     content = (
       <EmptyState
         icon={Images}
-        title="No wedding stories yet"
-        description="Stories shared by couples will show up here soon."
+        title="No weddings shared yet"
+        description="Weddings shared by couples will show up here."
       />
     )
   } else {
@@ -102,8 +112,14 @@ export default function GalleryPage() {
         eyebrow="Wedding gallery"
         title="Real weddings, real stories"
         description="Photos and stories shared by couples who planned on Start My Wedding. Open one to read about their day."
-        // share button comes back when posting is built
+        action={
+          isCouple
+            ? { label: 'Share your wedding', to: ROUTES.COUPLE_GALLERY_SHARE, icon: Camera }
+            : undefined
+        }
       />
+
+      {ownPost && <OwnPostCard post={ownPost} />}
 
       <section
         ref={resultsRef}
