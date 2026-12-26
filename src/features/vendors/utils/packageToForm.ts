@@ -4,7 +4,7 @@ import type { PackageFormInput } from '../schemas/packageSchema'
 import type { OwnPackage } from '../types/package'
 import type { CategoryAttribute } from '../types/vendor'
 
-// Fills the edit form. Only the category's current fields are used: saving replaces
+// Fills the edit form (and a private copy, SMW-134). Only the category's current fields are used: saving replaces
 // every attribute, so a value for a field the category no longer has is dropped
 export function packageToForm(
   ownPackage: OwnPackage,
@@ -24,5 +24,7 @@ export function packageToForm(
     price: toMoneyInput(ownPackage.price),
     advancePercent: String(ownPackage.advancePercent),
     attributes,
+    visibility: ownPackage.visibility,
+    coupleUserId: ownPackage.coupleUserId === null ? '' : String(ownPackage.coupleUserId),
   }
 }

@@ -7,6 +7,8 @@ export const packageKeys = {
   own: () => [...all, 'own'] as const,
   // One own package, under own() so reloading the list reloads it too
   ownOne: (id: number) => [...packageKeys.own(), id] as const,
+  // Couples who sent the logged-in vendor a request (private package picker, SMW-134)
+  bookingCouples: () => [...all, 'booking-couples'] as const,
   // Private packages made for the logged-in couple
   couple: () => [...all, 'couple'] as const,
   compares: () => [...all, 'compare'] as const,

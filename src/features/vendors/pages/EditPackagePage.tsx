@@ -1,12 +1,4 @@
-import {
-  ArrowLeft,
-  CalendarClock,
-  CircleSlash,
-  Lock,
-  PackageX,
-  ShieldAlert,
-  UserRound,
-} from 'lucide-react'
+import { ArrowLeft, CalendarClock, CircleSlash, Lock, PackageX, ShieldAlert } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
 import PageContainer from '../../../components/layout/PageContainer'
@@ -26,7 +18,9 @@ import { useCategories } from '../hooks/useCategories'
 import { useOwnPackage } from '../hooks/useOwnPackage'
 import { useUpdatePackage } from '../hooks/useUpdatePackage'
 import { useVendorMe } from '../hooks/useVendorMe'
-import type { OwnPackage, PackageFields } from '../types/package'
+import { toPackageFields, type PackageFormValues } from '../schemas/packageSchema'
+import type { OwnPackage } from '../types/package'
+import { packageCoupleText } from '../utils/coupleLabel'
 import { nextEditDate } from '../utils/nextEditDate'
 import { packageToForm } from '../utils/packageToForm'
 import { parseVendorId } from '../utils/parseVendorId'
@@ -41,7 +35,11 @@ function editsWord(count: number) {
 }
 
 // What saving costs, from the backend's editsLeftThisMonth (null = edits don't count)
-function editNote({ status, editsLeftThisMonth }: OwnPackage) {
+function editNote({ status, visibility, editsLeftThisMonth }: OwnPackage) {
+  if (visibility === 'PRIVATE') {
+    const when = 'Private packages can be edited any time.'
+    return status === 'PUBLISHED' ? `${when} Changes show to the couple straight away.` : when
+  }
   if (editsLeftThisMonth === null) return 'Drafts can be edited any time.'
   const cost =
     editsLeftThisMonth === 1
@@ -50,7 +48,8 @@ function editNote({ status, editsLeftThisMonth }: OwnPackage) {
   return status === 'PUBLISHED' ? `${cost} Changes show to couples straight away.` : cost
 }
 
-// /vendor/packages/:id/edit (SMW-110). Public packages only (LP: private ones in Sprint 3)
+// /vendor/packages/:id/edit (SMW-110; private packages too, SMW-134). Visibility and the
+// couple stay as created, so they're shown, never sent
 export default function EditPackagePage() {
   const { id: rawId } = useParams()
   // Same rule as a vendor id: a positive whole number, else "not found" without a request
@@ -76,9 +75,9 @@ export default function EditPackagePage() {
     if (categories.isError) void categories.refetch()
   }
 
-  const save = async (values: PackageFields) => {
+  const save = async (values: PackageFormValues) => {
     if (id === undefined) return
-    const saved = await updatePackage.mutateAsync({ id, values })
+    const saved = await updatePackage.mutateAsync({ id, values: toPackageFields(values) })
     const left = saved.editsLeftThisMonth
     notify.success(
       left === null
@@ -144,15 +143,6 @@ export default function EditPackagePage() {
         isRetrying={ownPackage.isFetching || me.isFetching || categories.isFetching}
       />
     )
-  } else if (pkg.visibility === 'PRIVATE') {
-    // LP (19 Dec 2026): private create, edit and the couple notification come in Sprint 3
-    content = (
-      <EmptyState
-        icon={UserRound}
-        title="Private packages can't be edited here yet"
-        actionSlot={backToPackages}
-      />
-    )
   } else if (pkg.locked) {
     content = (
       <EmptyState
@@ -196,7 +186,7 @@ export default function EditPackagePage() {
     )
   }
 
-  const showNote = pkg && !notFound && !notApproved && pkg.visibility === 'PUBLIC' && !pkg.locked
+  const showNote = pkg && !notFound && !notApproved && !pkg.locked
 
   return (
     <PageContainer className="flex flex-col gap-6 py-10">
@@ -208,6 +198,13 @@ export default function EditPackagePage() {
         <h1 className="text-h2 text-fg">
           {pkg && !notFound ? `Edit ${pkg.name}` : 'Edit package'}
         </h1>
+        {pkg && !notFound && !notApproved && pkg.visibility === 'PRIVATE' && (
+          <p className="text-body text-fg-secondary">
+            Private, for{' '}
+            <span className="font-medium text-fg">{packageCoupleText(pkg.coupleNames)}</span>.
+            This and the couple can&apos;t be changed.
+          </p>
+        )}
         {showNote && pkg.editsLeftThisMonth !== 0 && (
           <p className="text-body text-fg-secondary">{editNote(pkg)}</p>
         )}

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 // N's shared field rules, reused as LP asked (rule 5); no tasks file changes
 import { optionalText, positiveMoney, requiredText } from '../../tasks/schemas/formFields'
-import type { PackageFields } from '../types/package'
+import type { PackageFields, PackageVisibility } from '../types/package'
 import type { CategoryAttribute } from '../types/vendor'
 
 // Same limits as the backend PackageCreateRequest
@@ -18,6 +18,27 @@ export type PackageFormInput = {
   // '' until one is chosen in the Select
   advancePercent: string
   attributes: Record<string, string | boolean>
+  // Chosen on create only; edit shows them read only (SMW-134)
+  visibility: PackageVisibility
+  // '' until a couple is chosen
+  coupleUserId: string
+}
+
+// What the form gives the page: the fields plus who it's for
+export type PackageFormValues = PackageFields & {
+  visibility: PackageVisibility
+  coupleUserId: number | null
+}
+
+// The PUT body and the shared part of the POST body: never visibility or couple
+export function toPackageFields({
+  name,
+  description,
+  price,
+  advancePercent,
+  attributes,
+}: PackageFormValues): PackageFields {
+  return { name, description, price, advancePercent, attributes }
 }
 
 // Format checks only; the backend's fieldErrors cover the rest (SN)
@@ -68,30 +89,56 @@ const advanceOptions = new Set(
   Array.from({ length: ADVANCE_MAX - ADVANCE_MIN + 1 }, (_, i) => String(ADVANCE_MIN + i)),
 )
 
-// Built from the vendor's category fields (GET /categories, matched by /vendor/me's code).
-// Gives the fields only; the create page adds visibility PUBLIC itself
+// Built from the vendor's category fields (GET /categories, matched by /vendor/me's code)
 export function buildPackageSchema(
   fields: readonly CategoryAttribute[],
-): z.ZodType<PackageFields, PackageFormInput> {
-  return z.object({
-    name: requiredText(PACKAGE_NAME_MAX, 'Enter a package name'),
-    description: optionalText(PACKAGE_DESCRIPTION_MAX),
-    // Whole rupees only (LP's rule 5)
-    price: positiveMoney('Enter the price').refine(
-      (value) => Number.isInteger(value),
-      'Use whole rupees, no cents',
-    ),
-    advancePercent: z
-      .string()
-      .refine((value) => advanceOptions.has(value), 'Choose the advance')
-      .transform(Number),
-    attributes: attributesSchema(fields),
-  })
+): z.ZodType<PackageFormValues, PackageFormInput> {
+  return z
+    .object({
+      name: requiredText(PACKAGE_NAME_MAX, 'Enter a package name'),
+      description: optionalText(PACKAGE_DESCRIPTION_MAX),
+      // Whole rupees only (LP's rule 5)
+      price: positiveMoney('Enter the price').refine(
+        (value) => Number.isInteger(value),
+        'Use whole rupees, no cents',
+      ),
+      advancePercent: z
+        .string()
+        .refine((value) => advanceOptions.has(value), 'Choose the advance')
+        .transform(Number),
+      attributes: attributesSchema(fields),
+      visibility: z.enum(['PUBLIC', 'PRIVATE']),
+      coupleUserId: z.string(),
+    })
+    // Runs even when another field is wrong, so all errors show at once; it only reads
+    // fields without a transform, so their values are safe there (N's pattern)
+    .superRefine(
+      (values, ctx) => {
+        if (values.visibility === 'PRIVATE' && values.coupleUserId === '') {
+          ctx.addIssue({ code: 'custom', path: ['coupleUserId'], message: 'Choose the couple' })
+        }
+      },
+      {
+        when: (payload) => typeof payload.value === 'object' && payload.value !== null,
+      },
+    )
+    .transform((values) => ({
+      ...values,
+      coupleUserId: values.coupleUserId === '' ? null : Number(values.coupleUserId),
+    }))
 }
 
 // Empty form: checkboxes start unticked, everything else empty
 export function emptyPackageForm(fields: readonly CategoryAttribute[]): PackageFormInput {
   const attributes: Record<string, string | boolean> = {}
   for (const field of fields) attributes[field.key] = field.dataType === 'BOOLEAN' ? false : ''
-  return { name: '', description: '', price: '', advancePercent: '', attributes }
+  return {
+    name: '',
+    description: '',
+    price: '',
+    advancePercent: '',
+    attributes,
+    visibility: 'PUBLIC',
+    coupleUserId: '',
+  }
 }

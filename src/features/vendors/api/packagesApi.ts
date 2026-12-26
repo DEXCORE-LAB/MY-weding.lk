@@ -1,5 +1,6 @@
 import { api } from '../../../lib/axios'
 import type {
+  BookingCouple,
   OwnPackage,
   PackageCreateRequest,
   PackageListing,
@@ -28,7 +29,8 @@ export async function getOwnPackages(signal?: AbortSignal) {
   return data
 }
 
-// 201 with the new package, always a DRAFT. 400 PACKAGE_LIMIT_REACHED at the limit
+// 201 with the new package, always a DRAFT. 400 PACKAGE_LIMIT_REACHED at the public limit;
+// private: 400 fieldErrors[coupleUserId] "Unknown couple" if that couple never sent a request
 export async function createPackage(body: PackageCreateRequest) {
   const { data } = await api.post<OwnPackage>('/vendor/packages', body)
   return data
@@ -61,6 +63,13 @@ export async function updatePackage(id: number, body: PackageUpdateRequest) {
 // 400 PACKAGE_LOCKED when it has a confirmed booking
 export async function deletePackage(id: number) {
   await api.delete(`/vendor/packages/${id}`)
+}
+
+// Couples who sent this vendor a booking request, any status (SMW-134), for the private
+// package couple picker. 403 VENDOR_NOT_APPROVED like the package calls
+export async function getBookingCouples(signal?: AbortSignal) {
+  const { data } = await api.get<BookingCouple[]>('/vendor/booking-couples', { signal })
+  return data
 }
 
 // Couple: private packages made for them

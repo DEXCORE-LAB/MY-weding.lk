@@ -1,8 +1,9 @@
-import { Lock, Pencil, UserRound, type LucideIcon } from 'lucide-react'
+import { Copy, Lock, Pencil, UserRound, type LucideIcon } from 'lucide-react'
 import ButtonLink from '../../../components/ui/ButtonLink'
 import { ROUTES } from '../../../constants/routes'
 import { MONTHLY_EDIT_LIMIT } from '../constants/packageLimits'
 import type { OwnPackage } from '../types/package'
+import { packageCoupleText } from '../utils/coupleLabel'
 import PackageActions from './PackageActions'
 import PackageCard from './PackageCard'
 import PackageStatusBadge from './PackageStatusBadge'
@@ -29,10 +30,10 @@ type OwnPackageCardProps = {
 
 // The public card plus what only the vendor sees
 export default function OwnPackageCard({ ownPackage, onListChange }: OwnPackageCardProps) {
-  const { id, name, status, visibility, locked, editsLeftThisMonth } = ownPackage
-  // LP: no editing of private packages here until Sprint 3. Locked = confirmed booking.
+  const { id, name, status, visibility, coupleNames, locked, editsLeftThisMonth } = ownPackage
+  // Private ones too (SMW-134). Locked = confirmed booking.
   // At 0 edits left the line above the buttons already says "No edits left this month"
-  const canEdit = visibility === 'PUBLIC' && !locked && editsLeftThisMonth !== 0
+  const canEdit = !locked && editsLeftThisMonth !== 0
 
   return (
     <PackageCard
@@ -46,6 +47,11 @@ export default function OwnPackageCard({ ownPackage, onListChange }: OwnPackageC
       }
       footer={
         <div className="flex flex-col gap-3 border-t border-line-subtle pt-4">
+          {visibility === 'PRIVATE' && (
+            <p className="text-small text-fg-secondary">
+              For: <span className="font-medium text-fg">{packageCoupleText(coupleNames)}</span>
+            </p>
+          )}
           {/* Null = edits don't count for this package */}
           {editsLeftThisMonth !== null && (
             <p className="text-small text-fg-secondary">{editsText(editsLeftThisMonth)}</p>
@@ -66,6 +72,18 @@ export default function OwnPackageCard({ ownPackage, onListChange }: OwnPackageC
               )
             }
           />
+          {/* Only fills in the new package form (SMW-134) */}
+          {visibility === 'PUBLIC' && (
+            <ButtonLink
+              to={{ pathname: ROUTES.VENDOR_PACKAGES_NEW, search: `?copy=${id}` }}
+              variant="outline"
+              leftIcon={<Copy />}
+              className="self-start"
+            >
+              Make a private copy
+              <span className="sr-only"> of &quot;{name}&quot;</span>
+            </ButtonLink>
+          )}
         </div>
       }
     />

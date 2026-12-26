@@ -7,7 +7,8 @@ const REQUEST_ERRORS: Record<string, string> = {
   PACKAGE_ALREADY_ON_TASK: 'You already have an open request for this package.',
   PACKAGE_NOT_AVAILABLE: "This package isn't available any more.",
   PACKAGE_CATEGORY_MISMATCH: 'This task needs a different kind of vendor. Choose another task.',
-  TASK_PACKAGE_CHANGE_NOT_ALLOWED: 'This task already has a vendor. Choose another task.',
+  TASK_PACKAGE_CHANGE_NOT_ALLOWED:
+    "This task can't take a new request now. If it has an open request, cancel it first, or choose another task.",
 }
 
 export function getRequestErrorText(error: unknown) {

@@ -72,16 +72,14 @@ export default function PackagesPage() {
               Your packages
             </h2>
             <p className="text-body text-fg-secondary">
-              {used} of {PUBLIC_PACKAGE_LIMIT} packages used.
-              {used >= PUBLIC_PACKAGE_LIMIT && ' Delete one to add another.'}
+              {used} of {PUBLIC_PACKAGE_LIMIT} public packages used. Private ones don&apos;t count.
+              {used >= PUBLIC_PACKAGE_LIMIT && ' Delete one to add another public package.'}
             </p>
           </div>
-          {/* At the limit the text above says what to do instead */}
-          {used < PUBLIC_PACKAGE_LIMIT && (
-            <ButtonLink to={ROUTES.VENDOR_PACKAGES_NEW} leftIcon={<Plus />}>
-              New package
-            </ButtonLink>
-          )}
+          {/* Also at the limit: private packages are still possible (SMW-134) */}
+          <ButtonLink to={ROUTES.VENDOR_PACKAGES_NEW} leftIcon={<Plus />}>
+            New package
+          </ButtonLink>
         </div>
 
         {packages.isError && (

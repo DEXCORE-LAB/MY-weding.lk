@@ -6,6 +6,8 @@ import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { ROUTES } from '../../../constants/routes'
+// Navodya's booking button, used as it is (SMW-134, agreed with LP)
+import CoupleRequestBookingButton from '../../bookings/components/CoupleRequestBookingButton'
 import AddToCompareButton from '../components/AddToCompareButton'
 import CompareBar from '../components/CompareBar'
 import OwnPackagesSkeleton from '../components/OwnPackagesSkeleton'
@@ -17,14 +19,14 @@ import { useCouplePackages } from '../hooks/useCouplePackages'
 const linkClasses =
   'self-start text-body font-medium text-fg-brand underline-offset-4 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary'
 
-// /couple/packages (SMW-110)
+// /couple/packages (SMW-110; booking from here, SMW-134)
 export default function CouplePackagesPage() {
   const packages = useCouplePackages()
   const categories = useCategories()
   const { data } = packages
 
   // No name when categories fail: better nothing than a raw code
-  const categoryName = (code: string) => categories.data?.find((c) => c.code === code)?.name
+  const categoryFor = (code: string) => categories.data?.find((c) => c.code === code)
 
   let content
   if (packages.isPending) {
@@ -55,7 +57,7 @@ export default function CouplePackagesPage() {
         )}
         <ul className={packageGridClasses}>
           {data.map((listing) => {
-            const category = categoryName(listing.categoryCode)
+            const category = categoryFor(listing.categoryCode)
             return (
               <li key={listing.id}>
                 <PackageCard
@@ -63,11 +65,23 @@ export default function CouplePackagesPage() {
                   badges={
                     <p className="text-small text-fg-secondary">
                       <span className="font-medium text-fg">{listing.vendorBusinessName}</span>
-                      {category && ` · ${category}`}
+                      {category && ` · ${category.name}`}
                     </p>
                   }
                   footer={
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      {/* The modal needs the category; without it the button waits */}
+                      {category && (
+                        <CoupleRequestBookingButton
+                          bookablePackage={{
+                            id: listing.id,
+                            name: listing.name,
+                            price: listing.price,
+                            vendorName: listing.vendorBusinessName,
+                            category: { id: category.id, name: category.name },
+                          }}
+                        />
+                      )}
                       <AddToCompareButton
                         packageId={listing.id}
                         packageName={listing.name}
