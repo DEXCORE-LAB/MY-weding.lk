@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { useForm, useWatch, type Path } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import CharacterCount from '../../../components/form/CharacterCount'
@@ -16,15 +16,18 @@ import { getErrorMessage } from '../../../utils/getErrorMessage'
 // N's money field and rules, reused as LP asked (rule 5); no tasks file changes
 import MoneyField from '../../tasks/components/MoneyField'
 import { optionalMoney } from '../../tasks/schemas/formFields'
+import { PUBLIC_PACKAGE_LIMIT } from '../constants/packageLimits'
 import {
   ADVANCE_MAX,
   ADVANCE_MIN,
   PACKAGE_DESCRIPTION_MAX,
   buildPackageSchema,
   type PackageFormInput,
+  type PackageFormValues,
 } from '../schemas/packageSchema'
-import type { PackageFields } from '../types/package'
+import type { BookingCouple } from '../types/package'
 import type { CategoryAttribute } from '../types/vendor'
+import { bookingCoupleLabel, bookingCoupleSummary } from '../utils/coupleLabel'
 import PackageAttributeFields from './PackageAttributeFields'
 
 type PackageFormProps = {
@@ -34,8 +37,16 @@ type PackageFormProps = {
   // Read once, when the form first renders
   defaultValues: PackageFormInput
   submitLabel: string
+  // Create only (SMW-134): shows "Who can see it" and the couple picker. The page makes sure
+  // at least one choice is possible
+  audience?: {
+    // Couples who sent a booking request and still have an account
+    couples: readonly BookingCouple[]
+    // False at the public package limit
+    publicAllowed: boolean
+  }
   // Throws on failure; the page shows its own success toast and moves on
-  onSave: (values: PackageFields) => Promise<unknown>
+  onSave: (values: PackageFormValues) => Promise<unknown>
   // The page's own error codes: a string goes in the alert, true = handled,
   // false = let the form handle it (fieldErrors or the backend message)
   onSaveError: (error: unknown) => string | boolean
@@ -46,12 +57,30 @@ const ADVANCE_OPTIONS = Array.from({ length: ADVANCE_MAX - ADVANCE_MIN + 1 }, (_
   return { value: percent, label: `${percent}%` }
 })
 
-// The package form for both create and edit (SMW-110)
+// Hint under "Who can see it": why a choice is missing, and that it's final
+function audienceHint(publicAllowed: boolean, hasCouples: boolean) {
+  const notes: string[] = []
+  if (!publicAllowed) {
+    notes.push(
+      `You've used all ${PUBLIC_PACKAGE_LIMIT} public packages, so this one can only be private.`,
+    )
+  }
+  if (!hasCouples) {
+    notes.push(
+      'Private packages are for couples who sent you a booking request. No couple has sent you one yet.',
+    )
+  }
+  notes.push("You can't change this or the couple after saving.")
+  return notes.join(' ')
+}
+
+// The package form for both create and edit (SMW-110, private packages SMW-134)
 export default function PackageForm({
   categoryName,
   fields,
   defaultValues,
   submitLabel,
+  audience,
   onSave,
   onSaveError,
 }: PackageFormProps) {
@@ -62,6 +91,8 @@ export default function PackageForm({
   // In form order, for the focus after server errors
   const fieldNames = useMemo<Path<PackageFormInput>[]>(
     () => [
+      'visibility',
+      'coupleUserId',
       'name',
       'description',
       'price',
@@ -77,13 +108,42 @@ export default function PackageForm({
     handleSubmit,
     setError,
     setFocus,
+    setValue,
     getFieldState,
     formState: { errors, isSubmitting },
-  } = useForm<PackageFormInput, unknown, PackageFields>({ resolver, defaultValues })
+  } = useForm<PackageFormInput, unknown, PackageFormValues>({ resolver, defaultValues })
 
   const priceText = useWatch({ control, name: 'price' })
   const advanceText = useWatch({ control, name: 'advancePercent' })
   const descriptionText = useWatch({ control, name: 'description' })
+  const visibility = useWatch({ control, name: 'visibility' })
+  const coupleUserId = useWatch({ control, name: 'coupleUserId' })
+  const chosenCouple = audience?.couples.find(
+    (couple) => String(couple.coupleUserId) === coupleUserId,
+  )
+
+  const audienceOptions = audience
+    ? [
+        ...(audience.publicAllowed ? [{ value: 'PUBLIC', label: 'Public, for every couple' }] : []),
+        ...(audience.couples.length > 0
+          ? [{ value: 'PRIVATE', label: 'Private, for one couple' }]
+          : []),
+      ]
+    : []
+  // "Public" goes away when another tab used the last place: switch to what's left,
+  // so the form never holds a choice the list doesn't show
+  const firstAudience = audienceOptions[0]?.value
+  const audienceShown = audienceOptions.some((option) => option.value === visibility)
+  useEffect(() => {
+    if (audience && !audienceShown && (firstAudience === 'PUBLIC' || firstAudience === 'PRIVATE')) {
+      setValue('visibility', firstAudience)
+    }
+  }, [audience, audienceShown, firstAudience, setValue])
+
+  const coupleOptions = (audience?.couples ?? []).map((couple) => ({
+    value: String(couple.coupleUserId),
+    label: bookingCoupleLabel(couple),
+  }))
 
   const price = optionalMoney.safeParse(priceText).data ?? null
   const advanceHint =
@@ -91,7 +151,7 @@ export default function PackageForm({
       ? `${formatPrice(Math.round((price * Number(advanceText)) / 100))} paid at booking`
       : `${ADVANCE_MIN}% to ${ADVANCE_MAX}% of the price, paid at booking`
 
-  const onSubmit = async (values: PackageFields) => {
+  const onSubmit = async (values: PackageFormValues) => {
     setFormError(null)
     try {
       await onSave(values)
@@ -118,6 +178,37 @@ export default function PackageForm({
       className="flex max-w-2xl flex-col gap-5 rounded-card-sm border border-line-subtle bg-surface p-4 sm:p-6"
     >
       {formError && <FormAlert>{formError}</FormAlert>}
+
+      {audience && (
+        <>
+          <FormField
+            label="Who can see it"
+            hint={audienceHint(audience.publicAllowed, audience.couples.length > 0)}
+            error={errors.visibility?.message}
+          >
+            <Select options={audienceOptions} {...register('visibility')} />
+          </FormField>
+          {visibility === 'PRIVATE' && (
+            <FormField
+              label="Couple"
+              hint="Couples who sent you a booking request. The date is the wedding date of their latest one."
+              error={errors.coupleUserId?.message}
+            >
+              <Select
+                options={coupleOptions}
+                placeholder="Choose a couple"
+                {...register('coupleUserId')}
+              />
+              {/* Screen readers already get the whole option text from the select */}
+              {chosenCouple && (
+                <p aria-hidden="true" className="text-body font-medium break-words text-fg">
+                  {bookingCoupleSummary(chosenCouple)}
+                </p>
+              )}
+            </FormField>
+          )}
+        </>
+      )}
 
       <FormField label="Package name" error={errors.name?.message}>
         <Input autoComplete="off" {...register('name')} />
