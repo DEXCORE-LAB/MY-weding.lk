@@ -24,7 +24,7 @@ const BLOCKED_TEXTS: Record<GalleryBlockedReason, BlockedText> = {
     icon: CalendarHeart,
     title: 'Add your wedding date and district',
     description: 'Your post shows both, so we need them before you share your wedding.',
-    to: ROUTES.COUPLE,
+    to: ROUTES.COUPLE_PROFILE,
     linkLabel: 'Add wedding details',
   },
   // Accounts from before SMW-94; the text is LP's
