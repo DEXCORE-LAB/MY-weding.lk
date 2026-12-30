@@ -3,7 +3,7 @@ import { ROUTES } from '../constants/routes'
 import PageContainer from '../components/layout/PageContainer'
 import ThemeToggle from '../components/layout/ThemeToggle'
 
-// Login, register, password pages: logo home + theme toggle, page content centred
+// Password pages and guest RSVP: logo home + theme toggle, page content centred
 export default function AuthLayout() {
   return (
     <div className="flex min-h-svh flex-col">

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { ArrowLeft } from 'lucide-react'
 import { ROUTES } from '../../../constants/routes'
 import { useAuth } from '../../../hooks/useAuth'
 import { applyFieldErrors } from '../../../utils/applyFieldErrors'
@@ -14,7 +15,8 @@ import FormAlert from '../../../components/form/FormAlert'
 import FormField from '../../../components/form/FormField'
 import Input from '../../../components/form/Input'
 import PasswordInput from '../../../components/form/PasswordInput'
-import AuthCard from '../components/AuthCard'
+import AuthSplitCard from '../components/AuthSplitCard'
+import GoogleLoginButton from '../components/GoogleLoginButton'
 import RateLimitAlert from '../components/RateLimitAlert'
 import { authLinkClasses } from '../components/authLinkClasses'
 import { AUTH_ERROR_CODES } from '../constants/authErrorCodes'
@@ -22,6 +24,11 @@ import { useRateLimit } from '../hooks/useRateLimit'
 import { useResendVerification } from '../hooks/useResendVerification'
 import { loginSchema, type LoginFormValues } from '../schemas/loginSchema'
 import { savePendingVerification } from '../utils/pendingVerification'
+import loginPhoto from '../../../assets/auth/login.webp'
+
+// Black underlined links, as in Figma
+const linkClasses =
+  'font-semibold text-fg underline underline-offset-4 hover:text-fg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary'
 
 // The code page sends { email, emailVerified } in the navigation state (kept out of the URL)
 function readLoginState(state: unknown) {
@@ -137,60 +144,83 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthCard
-      title="Welcome back"
-      description="Log in to keep planning your wedding."
-      footer={
-        <>
-          Don't have an account?{' '}
-          <Link to={ROUTES.REGISTER} className={authLinkClasses}>
-            Register
-          </Link>
-        </>
-      }
+    <AuthSplitCard
+      wide
+      image={loginPhoto}
+      imagePosition="center 30%"
+      imageTitle="Plan beautifully. Celebrate together."
+      imageText="Pick up right where you left off — vendors, budget and bookings, all in one place."
     >
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
-        {formError && <FormAlert>{formError}</FormAlert>}
-        {formInfo && <FormAlert variant="info">{formInfo}</FormAlert>}
-        {/* SMW-93: came from the code page */}
-        {emailVerified && !formError && !formInfo && !rateLimit.limit && (
-          <FormAlert variant="success">Your email is verified. Log in to continue.</FormAlert>
-        )}
-
-        <FormField label="Email" error={errors.email?.message}>
-          <Input
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            placeholder="you@example.com"
-            {...register('email')}
-          />
-        </FormField>
-
-        <div className="flex flex-col gap-2">
-          <FormField label="Password" error={errors.password?.message}>
-            <PasswordInput autoComplete="current-password" {...register('password')} />
-          </FormField>
-          <Link
-            to={ROUTES.FORGOT_PASSWORD}
-            className={`self-end text-small ${authLinkClasses}`}
-          >
-            Forgot password?
-          </Link>
+      <div className="mx-auto flex w-full max-w-md flex-col gap-5">
+        <div className="flex flex-col gap-2 text-center">
+          <h1 className="text-h1 text-fg">Welcome back</h1>
+          <p className="text-body-lg text-fg">Log in to continue planning your dream wedding.</p>
         </div>
 
-        <RateLimitAlert rateLimit={rateLimit} />
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+          {formError && <FormAlert>{formError}</FormAlert>}
+          {formInfo && <FormAlert variant="info">{formInfo}</FormAlert>}
+          {/* SMW-93: came from the code page */}
+          {emailVerified && !formError && !formInfo && !rateLimit.limit && (
+            <FormAlert variant="success">Your email is verified. Log in to continue.</FormAlert>
+          )}
 
-        <Button
-          type="submit"
-          variant="gradient"
-          fullWidth
-          isLoading={isSubmitting}
-          disabled={rateLimit.isBlocked}
-        >
-          Log in
-        </Button>
-      </form>
-    </AuthCard>
+          <FormField label="Email address" error={errors.email?.message}>
+            <Input
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              placeholder="name@example.com"
+              {...register('email')}
+            />
+          </FormField>
+
+          <div className="flex flex-col gap-2">
+            <FormField label="Password" error={errors.password?.message}>
+              <PasswordInput
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                {...register('password')}
+              />
+            </FormField>
+            <Link to={ROUTES.FORGOT_PASSWORD} className={`self-end text-body ${linkClasses}`}>
+              Forgot password?
+            </Link>
+          </div>
+
+          <RateLimitAlert rateLimit={rateLimit} />
+
+          <Button
+            type="submit"
+            variant="gradient"
+            fullWidth
+            isLoading={isSubmitting}
+            disabled={rateLimit.isBlocked}
+          >
+            Log In
+          </Button>
+        </form>
+
+        <div className="flex items-center gap-3 text-small text-fg-secondary">
+          <span aria-hidden="true" className="h-px flex-1 bg-soft" />
+          or
+          <span aria-hidden="true" className="h-px flex-1 bg-soft" />
+        </div>
+        <GoogleLoginButton />
+
+        <div className="flex flex-col items-center gap-3 text-body">
+          <p className="text-fg-brand">
+            New here?{' '}
+            <Link to={ROUTES.REGISTER} className={linkClasses}>
+              Create an account
+            </Link>
+          </p>
+          <Link to={ROUTES.HOME} className={`inline-flex items-center gap-2 ${linkClasses}`}>
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Back to home
+          </Link>
+        </div>
+      </div>
+    </AuthSplitCard>
   )
 }

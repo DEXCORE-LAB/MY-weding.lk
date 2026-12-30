@@ -125,6 +125,7 @@ const appRoutes: RouteObject[] = [
           { path: ROUTES.VERIFY_EMAIL, element: <VerifyEmailPage /> },
         ],
       },
+      { path: ROUTES.LOGIN, element: <LoginPage /> },
       // Each dashboard has its own * below, so its sidebar stays
       { path: ROUTES.NOT_FOUND, element: <NotFoundPage /> },
     ],
@@ -133,7 +134,6 @@ const appRoutes: RouteObject[] = [
   {
     element: <AuthLayout />,
     children: [
-      { path: ROUTES.LOGIN, element: <LoginPage /> },
       { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
       { path: ROUTES.RESET_PASSWORD, element: <ResetPasswordPage /> },
       // Guest RSVP (SMW-72): no redirect for logged-in users, so couples can preview it

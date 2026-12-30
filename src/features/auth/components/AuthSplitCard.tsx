@@ -51,6 +51,8 @@ type AuthSplitCardProps = {
   // White text at the bottom of the photo, e.g. "Your account is protected."
   imageTitle?: string
   imageText?: string
+  // Full page width with a taller card (login page)
+  wide?: boolean
 }
 
 // AuthCard with a photo beside the form from lg up (SMW-93). Below lg it looks exactly like
@@ -66,6 +68,7 @@ export default function AuthSplitCard({
   imagePosition,
   imageTitle,
   imageText,
+  wide = false,
 }: AuthSplitCardProps) {
   const onWhitePage = useOnWhiteAuthPage()
 
@@ -73,12 +76,13 @@ export default function AuthSplitCard({
     <PageContainer className="flex flex-1 flex-col items-center justify-center py-10">
       <div
         className={cn(
-          'flex w-full max-w-md overflow-hidden rounded-card border border-line-subtle bg-surface lg:max-w-4xl',
+          'flex w-full max-w-md overflow-hidden rounded-card border border-line-subtle bg-surface',
+          wide ? 'lg:max-w-none' : 'lg:max-w-4xl',
           // The border is invisible on a white page: same soft shadow as the chooser cards
           onWhitePage && 'shadow-card dark:shadow-none',
         )}
       >
-        <div className="relative hidden w-1/2 shrink-0 lg:block">
+        <div className={cn('relative hidden shrink-0 lg:block', wide ? 'w-2/5' : 'w-1/2')}>
           {/* Absolute, so the tall photo is cropped to the form's height instead of
               stretching the card */}
           <img
@@ -110,13 +114,20 @@ export default function AuthSplitCard({
               className="absolute inset-x-0 bottom-0 flex flex-col gap-2 px-10 pb-8"
               style={TEXT_SHADOW_STYLE}
             >
-              {imageTitle && <p className="text-h3 text-on-brand">{imageTitle}</p>}
+              {imageTitle && (
+                <p className={cn('text-on-brand', wide ? 'text-h2' : 'text-h3')}>{imageTitle}</p>
+              )}
               {imageText && <p className="text-body text-on-brand">{imageText}</p>}
             </div>
           )}
         </div>
         {/* min-h: a short view (e.g. one button) still shows a decent slice of photo */}
-        <div className="flex min-w-0 flex-1 flex-col justify-center p-6 sm:p-8 lg:min-h-120 lg:p-10">
+        <div
+          className={cn(
+            'flex min-w-0 flex-1 flex-col justify-center p-6 sm:p-8 lg:p-10',
+            wide ? 'lg:min-h-160' : 'lg:min-h-120',
+          )}
+        >
           {title && (
             <AuthCardHeader
               title={title}
