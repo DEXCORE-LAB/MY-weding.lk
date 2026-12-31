@@ -12,10 +12,16 @@ export const GUEST_TEXTS = {
   readyToInvite: 'Ready to invite',
   readyNote: 'Households with a phone or email',
 
+  // Bulk upload: no backend yet, so the button is off
+  uploadHeading: 'Bulk upload CSV',
+  uploadDescription: 'Add many guests at once from a CSV file.',
+  uploadButton: 'Upload CSV',
+  comingSoon: 'Coming soon',
+
   heading: 'Guests',
   intro: 'Everyone you invite, with their reply.',
   searchLabel: 'Search guests',
-  searchPlaceholder: 'Name, phone or email',
+  searchPlaceholder: 'Search by name',
   search: 'Search',
   filterLabel: 'Filter by reply',
   sideLabel: 'Side',
@@ -49,8 +55,6 @@ export const GUEST_TEXTS = {
   householdPlaceholder: 'Choose a household',
   sideHint: "Filled in from the household. Change it if this guest is on the other side.",
   sidePlaceholder: 'Choose a side',
-  phoneLabel: 'Phone (optional)',
-  emailLabel: 'Email (optional)',
   replyLabel: 'Reply',
   replyHint: "Guests can also answer through their household's RSVP link.",
   tableLabel: 'Table (optional)',

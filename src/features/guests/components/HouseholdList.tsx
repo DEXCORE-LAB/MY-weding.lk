@@ -77,7 +77,8 @@ export default function HouseholdList({ onShowGuests }: HouseholdListProps) {
     )
   } else {
     list = (
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      // grid-cols-1, so a long name or note can't make the only column wider than the phone
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {data.map((household) => (
           <HouseholdCard
             key={household.id}
@@ -141,11 +142,14 @@ export default function HouseholdList({ onShowGuests }: HouseholdListProps) {
         <RsvpLinkModal household={linkFor} onClose={() => setLinkFor(null)} onGone={onGone} />
       )}
       {deleting && (
-        <DeleteHouseholdModal
-          household={deleting}
-          onClose={() => setDeleting(null)}
-          onGone={onGone}
-        />
+        // Long names wrap in the window too, like in RsvpLinkModal
+        <div className="contents wrap-anywhere">
+          <DeleteHouseholdModal
+            household={deleting}
+            onClose={() => setDeleting(null)}
+            onGone={onGone}
+          />
+        </div>
       )}
     </section>
   )

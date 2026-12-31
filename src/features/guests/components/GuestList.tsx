@@ -213,7 +213,7 @@ export default function GuestList({ headingRef }: GuestListProps) {
       <div className="flex flex-col gap-4">
         <GuestSearch value={params.search} onSearch={setSearch} />
         <GuestFilterChips value={filter} onChange={setFilter} />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormField label={TEXTS.sideLabel}>
             <Select
               value={params.side?.toLowerCase() ?? ALL}
@@ -272,7 +272,10 @@ export default function GuestList({ headingRef }: GuestListProps) {
         />
       )}
       {deleting && (
-        <DeleteGuestModal guest={deleting} onClose={() => setDeleting(null)} onGone={onGone} />
+        // Long names wrap in the window too, like in RsvpLinkModal
+        <div className="contents wrap-anywhere">
+          <DeleteGuestModal guest={deleting} onClose={() => setDeleting(null)} onGone={onGone} />
+        </div>
       )}
     </section>
   )

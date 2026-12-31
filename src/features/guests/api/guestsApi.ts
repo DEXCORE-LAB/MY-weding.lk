@@ -5,7 +5,7 @@ import type { Guest, GuestListParams, GuestRequest, GuestSummary } from '../type
 // Backend allows 1 to 50
 export const GUESTS_PAGE_SIZE = 20
 
-// Search matches name, phone or email. A householdId that isn't the couple's gives 404
+// The backend search also matches saved phones and emails until SMW-159. A householdId that isn't the couple's gives 404
 export async function getGuests(
   { page, search, side, rsvpStatus, householdId }: GuestListParams,
   signal?: AbortSignal,
