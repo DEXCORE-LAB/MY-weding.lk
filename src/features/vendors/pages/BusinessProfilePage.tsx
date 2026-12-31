@@ -96,7 +96,7 @@ export default function BusinessProfilePage() {
               variant="secondary"
               leftIcon={<Eye aria-hidden="true" />}
             >
-              See Public Profile
+              View public profile
             </ButtonLink>
           )
         }

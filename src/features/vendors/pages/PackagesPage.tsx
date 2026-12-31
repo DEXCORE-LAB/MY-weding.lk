@@ -170,7 +170,7 @@ export default function PackagesPage() {
               variant="secondary"
               leftIcon={<Eye aria-hidden="true" />}
             >
-              Preview Public Page
+              View public profile
             </ButtonLink>
           )
         }
