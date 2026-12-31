@@ -10,38 +10,74 @@ type TicketMessagesProps = {
   userName?: string
 }
 
+// This close to the end counts as reading the newest message
+const NEAR_END = 40
+
+// From xl the list itself scrolls. Smaller screens: the box around it, with the ticket's header
+function scrollBoxes(list: HTMLElement | null) {
+  return list?.parentElement ? [list, list.parentElement] : []
+}
+
+function showNewest(boxes: HTMLElement[]) {
+  boxes.forEach((box) => {
+    box.scrollTop = box.scrollHeight
+  })
+}
+
 // Oldest first; the reader's own side is on the right.
-// From xl only this list scrolls, so the reply box stays in view
+// Only the messages scroll, so the reply box stays in view
 export default function TicketMessages({ messages, userName }: TicketMessagesProps) {
   const readerIsSupport = userName !== undefined
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const endRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const atNewest = useRef(true)
   const count = messages.length
-  const shownCount = useRef(count)
 
   // Start at the newest message, and go to each new one
   useLayoutEffect(() => {
-    const box = scrollRef.current
-    if (box) box.scrollTop = box.scrollHeight
-    // Smaller screens scroll the whole page instead
-    if (count > shownCount.current) endRef.current?.scrollIntoView({ block: 'nearest' })
-    shownCount.current = count
+    atNewest.current = true
+    showNewest(scrollBoxes(listRef.current))
   }, [count])
+
+  // Less room (keyboard, a longer reply): keep the newest message in view if it was
+  useLayoutEffect(() => {
+    const boxes = scrollBoxes(listRef.current)
+    const heights = new Map(boxes.map((box) => [box, box.clientHeight]))
+
+    const onScroll = (event: Event) => {
+      const box = event.currentTarget as HTMLElement
+      // Just resized: the observer below handles it
+      if (box.clientHeight !== heights.get(box)) return
+      atNewest.current = box.scrollHeight - box.scrollTop - box.clientHeight < NEAR_END
+    }
+    const observer = new ResizeObserver(() => {
+      boxes.forEach((box) => heights.set(box, box.clientHeight))
+      if (atNewest.current) showNewest(boxes)
+    })
+
+    boxes.forEach((box) => {
+      box.addEventListener('scroll', onScroll, { passive: true })
+      observer.observe(box)
+    })
+    return () => {
+      observer.disconnect()
+      boxes.forEach((box) => box.removeEventListener('scroll', onScroll))
+    }
+  }, [])
 
   return (
     <div
-      ref={scrollRef}
+      ref={listRef}
       // log: screen readers hear new messages
       role="log"
       aria-label="Messages"
       tabIndex={0}
       className={cn(
-        'focus-visible:outline-2 focus-visible:outline-line-secondary xl:flex xl:min-h-0 xl:flex-1 xl:flex-col xl:overflow-y-auto',
+        'flex shrink-0 grow flex-col focus-visible:outline-2 focus-visible:outline-line-secondary xl:min-h-0 xl:flex-1 xl:overflow-y-auto',
         // Admin: tinted from edge to edge, so the outline goes inside
         readerIsSupport ? 'bg-subtle p-5 focus-visible:-outline-offset-2' : 'rounded-card-sm xl:pr-2',
       )}
     >
-      <ol className="flex flex-col gap-4 xl:mt-auto xl:shrink-0">
+      <ol className="mt-auto flex shrink-0 flex-col gap-4">
         {messages.map(({ id, fromSupport, message, createdAt }) => (
           <li
             key={id}
@@ -77,8 +113,6 @@ export default function TicketMessages({ messages, userName }: TicketMessagesPro
           </li>
         ))}
       </ol>
-      {/* The margin keeps the last message above the sticky reply box */}
-      <div ref={endRef} aria-hidden="true" className="scroll-mb-24 xl:scroll-mb-0" />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, Inbox } from 'lucide-react'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { Inbox } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
@@ -15,9 +15,11 @@ import AdminTicketPanel from '../components/AdminTicketPanel'
 import AdminTicketRow from '../components/AdminTicketRow'
 import AdminTicketStats from '../components/AdminTicketStats'
 import AdminTicketTabs from '../components/AdminTicketTabs'
+import TicketBackLink from '../components/TicketBackLink'
 import TicketListSkeleton from '../components/TicketListSkeleton'
 import { useAdminTicketCounts } from '../hooks/useAdminTicketCounts'
 import { useAdminTickets } from '../hooks/useAdminTickets'
+import { useTicketScreen } from '../hooks/useTicketScreen'
 import type { AdminTicketFilter } from '../types/support'
 import { adminTicketQuery, parseAdminTicketFilter } from '../utils/adminTicketList'
 import { parseTicketPage } from '../utils/ticketPage'
@@ -60,6 +62,7 @@ export default function AdminSupportPage() {
   const panelRef = useRef<HTMLElement>(null)
 
   const hasTicket = ticketId !== undefined
+  const contentRef = useTicketScreen(hasTicket && !sideBySide)
   // Changing the list page keeps the ticket open
   const here = hasTicket ? ROUTES.adminSupportTicket(ticketId) : ROUTES.ADMIN_SUPPORT
 
@@ -130,8 +133,14 @@ export default function AdminSupportPage() {
   }
 
   return (
-    // Side by side: the page is one screen high; the list and the messages scroll on their own
-    <PageContainer className="flex flex-col gap-5 py-10 xl:h-svh xl:min-h-160 xl:py-6">
+    // Side by side: the page is one screen high; the list and the messages scroll on their own.
+    // Small screens do the same for an open ticket (useTicketScreen sets the height)
+    <PageContainer
+      className={cn(
+        'group/ticket flex flex-col xl:h-svh xl:min-h-160 xl:gap-5 xl:py-6',
+        hasTicket ? 'relative gap-3 bg-canvas py-3' : 'gap-5 py-10',
+      )}
+    >
       <title>Support center – Start My Wedding</title>
 
       {/* Small screens: an open ticket has the page for itself */}
@@ -144,17 +153,13 @@ export default function AdminSupportPage() {
         className={cn('shrink-0', hasTicket ? 'hidden xl:grid' : 'grid')}
       />
 
-      {hasTicket && (
-        <Link
-          to={ROUTES.ADMIN_SUPPORT + adminTicketQuery(status, page)}
-          className="inline-flex items-center gap-1.5 self-start rounded-input text-body font-medium text-fg-brand hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary xl:hidden"
-        >
-          <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-          Back to tickets
-        </Link>
-      )}
-
-      <div className="grid items-start gap-5 xl:min-h-0 xl:flex-1 xl:grid-cols-[19rem_minmax(0,1fr)] xl:grid-rows-1 min-[90rem]:grid-cols-[19rem_minmax(0,1fr)_16rem]">
+      <div
+        ref={contentRef}
+        className={cn(
+          'gap-5 xl:grid xl:min-h-0 xl:flex-1 xl:grid-cols-[19rem_minmax(0,1fr)] xl:grid-rows-1 xl:items-start min-[90rem]:grid-cols-[19rem_minmax(0,1fr)_16rem]',
+          hasTicket ? 'flex min-h-0 flex-1 flex-col' : 'grid items-start',
+        )}
+      >
         <section
           aria-labelledby="admin-ticket-list-heading"
           className={cn(
@@ -204,12 +209,22 @@ export default function AdminSupportPage() {
           aria-label="Ticket"
           className={cn(
             // Its bars go to the edges, so no padding here
-            'min-w-0 rounded-card-sm border border-line-subtle bg-surface outline-none xl:h-full xl:overflow-y-auto',
-            // No info column yet: use its space
-            !hasTicket && 'hidden xl:block min-[90rem]:col-span-2',
+            'min-w-0 overflow-y-auto rounded-card-sm border border-line-subtle bg-surface outline-none xl:block xl:h-full',
+            // Fills the screen only with a reply box, so a closed ticket has no empty space.
+            // No ticket, no info column: use its space
+            hasTicket ? 'flex min-h-0 flex-col has-[form]:grow' : 'hidden min-[90rem]:col-span-2',
           )}
         >
-          <AdminTicketPanel key={ticketId} ticketId={ticketId} />
+          <AdminTicketPanel
+            key={ticketId}
+            ticketId={ticketId}
+            backLink={
+              <TicketBackLink
+                to={ROUTES.ADMIN_SUPPORT + adminTicketQuery(status, page)}
+                place="tickets"
+              />
+            }
+          />
         </section>
 
         {hasTicket && (

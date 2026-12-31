@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { SUPPORT_CATEGORY_LABELS } from '../constants/supportTexts'
 import { useAdminTicket } from '../hooks/useAdminTicket'
 import { useAdminTicketActions } from '../hooks/useAdminTicketActions'
@@ -8,11 +9,12 @@ import TicketThread from './TicketThread'
 type AdminTicketPanelProps = {
   // Straight from the URL; undefined = nothing picked yet
   ticketId: string | undefined
+  backLink: ReactNode
 }
 
 // Anyone's ticket, answered as "Support team".
 // Give it key={ticketId}: a half-written reply must not move to another ticket
-export default function AdminTicketPanel({ ticketId }: AdminTicketPanelProps) {
+export default function AdminTicketPanel({ ticketId, backLink }: AdminTicketPanelProps) {
   const id = parseTicketId(ticketId)
   const query = useAdminTicket(id)
   const { reply, close } = useAdminTicketActions()
@@ -24,6 +26,7 @@ export default function AdminTicketPanel({ ticketId }: AdminTicketPanelProps) {
       ticketId={ticketId}
       id={id}
       query={query}
+      backLink={backLink}
       userName={ticket?.userName}
       person={
         ticket &&

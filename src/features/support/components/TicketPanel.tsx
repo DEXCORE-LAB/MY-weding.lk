@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useCloseSupportTicket } from '../hooks/useCloseSupportTicket'
 import { useSendSupportMessage } from '../hooks/useSendSupportMessage'
 import { parseTicketId, useSupportTicket } from '../hooks/useSupportTicket'
@@ -14,11 +15,12 @@ const TEXTS = {
 type TicketPanelProps = {
   // Straight from the URL; undefined = nothing picked yet
   ticketId: string | undefined
+  backLink: ReactNode
 }
 
 // The user's own ticket.
 // Give it key={ticketId}: a half-written reply must not move to another ticket
-export default function TicketPanel({ ticketId }: TicketPanelProps) {
+export default function TicketPanel({ ticketId, backLink }: TicketPanelProps) {
   const id = parseTicketId(ticketId)
   const query = useSupportTicket(id)
   const sendMessage = useSendSupportMessage()
@@ -29,6 +31,7 @@ export default function TicketPanel({ ticketId }: TicketPanelProps) {
       ticketId={ticketId}
       id={id}
       query={query}
+      backLink={backLink}
       texts={TEXTS}
       onSend={(ticket, body) => sendMessage.mutateAsync({ ticketId: ticket, body })}
       onCloseTicket={closeTicket.mutateAsync}

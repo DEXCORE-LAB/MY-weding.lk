@@ -82,10 +82,9 @@ export default function TicketReplyForm({ userName, onSend }: TicketReplyFormPro
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit)}
-      // Smaller screens: sticks to the bottom while the page scrolls
       className={cn(
-        'sticky bottom-0 flex flex-col gap-2 border-t border-line-subtle bg-surface xl:static',
-        isAdmin ? 'rounded-b-card-sm p-4' : '-mb-4 py-4 xl:mb-0 xl:pb-0',
+        'flex shrink-0 flex-col gap-2 border-t border-line-subtle bg-surface',
+        isAdmin ? 'rounded-b-card-sm p-4' : 'pt-4',
       )}
     >
       {formError && <FormAlert>{formError}</FormAlert>}
@@ -100,8 +99,9 @@ export default function TicketReplyForm({ userName, onSend }: TicketReplyFormPro
             [error && errorId, showCount && countId].filter(Boolean).join(' ') || undefined
           }
           // One line, as tall as the button; grows with the text, then scrolls.
-          // "!" because the shared Textarea is taller by default
-          className="field-sizing-content max-h-32 min-h-9! min-w-0 flex-1 resize-none! py-1! sm:py-1.5!"
+          // "!" because the shared Textarea is taller by default.
+          // data-short (useTicketScreen): fewer lines, so the messages stay visible
+          className="field-sizing-content max-h-32 group-data-short/ticket:max-h-20 min-h-9! min-w-0 flex-1 resize-none! py-1! sm:py-1.5!"
           onKeyDown={onKeyDown}
           {...register('message')}
         />
