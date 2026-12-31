@@ -2,8 +2,17 @@ import { formatDayMonthYear } from '../utils/formatRsvpDates'
 
 // Every text on the couple's Invitations page. Never say "sent": we can't know if they pressed send
 export const INVITATION_TEXTS = {
-  title: 'Invitations',
+  // Banner
+  eyebrow: 'Invitations',
+  title: 'Share your invitations',
   intro: 'Share an RSVP link with each household, so your guests can reply online.',
+
+  // Summary cards
+  summaryLabel: 'Summary of invitations',
+  totalGuests: 'Total guests',
+  linksMade: 'RSVP links made',
+  linksNote: 'Households with a link',
+
   listHeading: 'Your households',
 
   // Cards
