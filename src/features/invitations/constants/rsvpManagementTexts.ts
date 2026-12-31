@@ -5,8 +5,16 @@ const number = (value: number) => value.toLocaleString('en-LK')
 
 // Every text on the couple's RSVPs page
 export const RSVP_MANAGEMENT_TEXTS = {
-  title: 'RSVPs',
-  intro: "See who has replied, who hasn't, and the messages from your guests.",
+  // Banner
+  eyebrow: 'RSVP',
+  title: 'Guest responses',
+  intro: "See who is coming, who hasn't replied yet, and the messages from your guests.",
+
+  // Summary cards
+  summaryLabel: 'Summary of answers',
+  shareOfGuests: (count: number, total: number) =>
+    `${Math.round((count / total) * 100)}% of ${number(total)} ${total === 1 ? 'guest' : 'guests'}`,
+
   listHeading: 'Replies by household',
   loadError: "Couldn't load your replies",
   updateError: "Couldn't update your replies.",
@@ -37,10 +45,11 @@ export const RSVP_MANAGEMENT_TEXTS = {
   // Card
   replied: 'Replied',
   noReply: 'No reply',
-  answered: (answered: number, total: number) =>
-    `${number(answered)} of ${number(total)} answered`,
+  partlyReplied: (answered: number, total: number) =>
+    `Partly replied: ${number(answered)} of ${number(total)} answered`,
   addGuestsFirst: 'Add guests first',
   guestsOf: (name: string) => `Guests of "${name}"`,
+  waitingGuestsOf: (name: string) => `Guests of "${name}" who haven't replied`,
   addedByYou: 'Added by you',
   message: 'Message',
   lastReply: 'Last reply through the link:',
