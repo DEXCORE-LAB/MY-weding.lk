@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import PageContainer from '../../../components/layout/PageContainer'
 import PromoBanner from '../../../components/ui/PromoBanner'
+import BulkUploadCard from '../components/BulkUploadCard'
 import GuestList from '../components/GuestList'
 import GuestStatCards from '../components/GuestStatCards'
 import HouseholdList from '../components/HouseholdList'
@@ -48,6 +49,8 @@ export default function GuestManagementPage() {
         refetch={summary.refetch}
         nextFocusRef={bannerRef}
       />
+
+      <BulkUploadCard />
 
       <HouseholdList onShowGuests={showGuestsOf} />
 
