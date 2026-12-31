@@ -6,20 +6,25 @@ import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import ListUpdateError from '../../../components/ui/ListUpdateError'
+import PromoBanner from '../../../components/ui/PromoBanner'
 import { ROUTES } from '../../../constants/routes'
 import HouseholdListSkeleton from '../../guests/components/HouseholdListSkeleton'
 import { HOUSEHOLD_TEXTS } from '../../guests/constants/householdTexts'
 import { useHouseholds } from '../../guests/hooks/useHouseholds'
 import type { Household } from '../../guests/types/guest'
 import HouseholdInvitationCard from '../components/HouseholdInvitationCard'
+import InvitationStatCards from '../components/InvitationStatCards'
 import ShareInvitationModal from '../components/ShareInvitationModal'
 import { INVITATION_TEXTS as TEXTS } from '../constants/invitationTexts'
+import { useCoupleRsvps } from '../hooks/useCoupleRsvps'
 
 // /couple/invitations (SMW-126): share each household's RSVP link.
 // Households and guests are managed on /couple/guests; the link window is the same one
 export default function InvitationsPage() {
   const households = useHouseholds()
   const { data } = households
+  // Only for the card that counts the links
+  const rsvps = useCoupleRsvps()
   const [sharing, setSharing] = useState<Household | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
@@ -71,10 +76,20 @@ export default function InvitationsPage() {
     <PageContainer className="flex flex-col gap-8 py-10">
       <title>Invitations – Start My Wedding</title>
 
-      <header className="flex flex-col gap-1">
-        <h1 className="text-h2 text-fg">{TEXTS.title}</h1>
-        <p className="text-body text-fg-secondary">{TEXTS.intro}</p>
-      </header>
+      <PromoBanner
+        titleAs="h1"
+        eyebrow={TEXTS.eyebrow}
+        title={TEXTS.title}
+        description={TEXTS.intro}
+      />
+
+      {/* Couldn't load: the list below shows the error */}
+      {(data || households.isPending) && (
+        <InvitationStatCards
+          households={data}
+          rsvps={rsvps.data ?? (rsvps.isError ? null : undefined)}
+        />
+      )}
 
       <section aria-labelledby="invitation-households" className="flex flex-col gap-4">
         <h2

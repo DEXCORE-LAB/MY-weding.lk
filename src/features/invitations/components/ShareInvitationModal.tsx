@@ -3,7 +3,7 @@ import { useMe } from '../../auth/hooks/useMe'
 import RsvpLinkModal from '../../guests/components/RsvpLinkModal'
 import type { Household, RsvpLink } from '../../guests/types/guest'
 import { INVITATION_TEXTS as TEXTS } from '../constants/invitationTexts'
-import { invitationMessage } from '../utils/invitationMessage'
+import { defaultInvitationText, replyLines } from '../utils/invitationMessage'
 import ShareMessage from './ShareMessage'
 
 type ShareInvitationModalProps = {
@@ -29,11 +29,12 @@ export default function ShareInvitationModal({
       brideName: me.data?.brideName ?? null,
       groomName: me.data?.groomName ?? null,
     }
-    const message = invitationMessage(names, link.url, link.deadline)
     return (
       <ShareMessage
-        key={message}
-        message={message}
+        // Another household starts with the default text; a new link or deadline keeps the couple's
+        key={household.id}
+        defaultText={defaultInvitationText(names)}
+        reply={replyLines(link.url, link.deadline)}
         phone={household.contactPhone}
         deadline={link.deadline}
       />
