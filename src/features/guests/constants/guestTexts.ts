@@ -1,6 +1,17 @@
 // Texts for the guest list page's numbers and guests section
 export const GUEST_TEXTS = {
+  // Banner
+  eyebrow: 'Guest management',
+  pageTitle: 'Guest list',
+  pageIntro: "Your households, their guests and who's coming, in one place.",
+
+  // Summary cards
   summaryError: "Couldn't load your guest numbers.",
+  inHouseholds: (total: number) =>
+    `in ${total.toLocaleString('en-LK')} ${total === 1 ? 'household' : 'households'}`,
+  readyToInvite: 'Ready to invite',
+  readyNote: 'Households with a phone or email',
+
   heading: 'Guests',
   intro: 'Everyone you invite, with their reply.',
   searchLabel: 'Search guests',
