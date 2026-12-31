@@ -7,6 +7,7 @@ import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import ListUpdateError from '../../../components/ui/ListUpdateError'
+import PromoBanner from '../../../components/ui/PromoBanner'
 import { ROUTES } from '../../../constants/routes'
 import HouseholdListSkeleton from '../../guests/components/HouseholdListSkeleton'
 import { HOUSEHOLD_TEXTS } from '../../guests/constants/householdTexts'
@@ -14,6 +15,7 @@ import { useHouseholds } from '../../guests/hooks/useHouseholds'
 import type { Household } from '../../guests/types/guest'
 import HouseholdRsvpCard from '../components/HouseholdRsvpCard'
 import RsvpFilterChips from '../components/RsvpFilterChips'
+import RsvpStatCards from '../components/RsvpStatCards'
 import ShareInvitationModal from '../components/ShareInvitationModal'
 import { RSVP_MANAGEMENT_TEXTS as TEXTS } from '../constants/rsvpManagementTexts'
 import { useCoupleRsvps } from '../hooks/useCoupleRsvps'
@@ -142,10 +144,15 @@ export default function RsvpManagementPage() {
     <PageContainer className="flex flex-col gap-8 py-10">
       <title>RSVPs – Start My Wedding</title>
 
-      <header className="flex flex-col gap-1">
-        <h1 className="text-h2 text-fg">{TEXTS.title}</h1>
-        <p className="text-body text-fg-secondary">{TEXTS.intro}</p>
-      </header>
+      <PromoBanner
+        titleAs="h1"
+        eyebrow={TEXTS.eyebrow}
+        title={TEXTS.title}
+        description={TEXTS.intro}
+      />
+
+      {/* Couldn't load: the list below shows the error */}
+      {(data || rsvps.isPending) && <RsvpStatCards households={data} />}
 
       <section aria-labelledby="rsvp-households" className="flex flex-col gap-4">
         <h2

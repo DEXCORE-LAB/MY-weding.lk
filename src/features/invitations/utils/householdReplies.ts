@@ -1,3 +1,4 @@
+import type { RsvpStatus } from '../../guests/types/guest'
 import type { HouseholdRsvp, HouseholdRsvpGuest } from '../types/householdRsvp'
 
 export const RSVP_FILTERS = ['all', 'replied', 'not-replied'] as const
@@ -50,4 +51,17 @@ export function countReplies(households: HouseholdRsvp[]) {
     replied: states.filter((state) => state === 'replied').length,
     total: states.filter((state) => state !== 'no-guests').length,
   }
+}
+
+// Every guest of every household, per answer
+export function countAnswers(households: HouseholdRsvp[]) {
+  const counts: Record<RsvpStatus, number> = { ACCEPTED: 0, DECLINED: 0, MAYBE: 0, PENDING: 0 }
+  let total = 0
+  for (const { guests } of households) {
+    for (const { rsvpStatus } of guests) {
+      counts[rsvpStatus] += 1
+      total += 1
+    }
+  }
+  return { counts, total }
 }
