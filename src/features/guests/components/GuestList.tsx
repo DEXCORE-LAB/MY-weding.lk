@@ -213,7 +213,7 @@ export default function GuestList({ headingRef }: GuestListProps) {
       <div className="flex flex-col gap-4">
         <GuestSearch value={params.search} onSearch={setSearch} />
         <GuestFilterChips value={filter} onChange={setFilter} />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormField label={TEXTS.sideLabel}>
             <Select
               value={params.side?.toLowerCase() ?? ALL}

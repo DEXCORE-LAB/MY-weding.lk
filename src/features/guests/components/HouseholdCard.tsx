@@ -29,7 +29,7 @@ export default function HouseholdCard({
     <li className="flex flex-col gap-3 rounded-card-sm border border-line-subtle bg-surface p-4">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="text-body font-semibold break-words text-fg">{name}</h3>
+          <h3 className="text-body font-semibold wrap-anywhere text-fg">{name}</h3>
           <p className="text-small text-fg-secondary">
             {SIDE_LABELS[side]} · {TEXTS.guestCount(guestCount)}
           </p>
@@ -74,7 +74,7 @@ export default function HouseholdCard({
           {notes && (
             <div>
               <dt className="sr-only">{TEXTS.notes}</dt>
-              <dd className="break-words whitespace-pre-line text-fg-secondary">{notes}</dd>
+              <dd className="wrap-anywhere whitespace-pre-line text-fg-secondary">{notes}</dd>
             </div>
           )}
         </dl>
