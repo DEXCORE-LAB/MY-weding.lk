@@ -119,23 +119,27 @@ export default function RsvpLinkModal({
   }
 
   return (
-    <Modal
-      open
-      onClose={onClose}
-      icon={Link2}
-      title={TEXTS.title}
-      description={TEXTS.intro(household.name)}
-      dismissible={!isBusy}
-      footer={
-        <Button variant="secondary" onClick={onClose} disabled={isBusy}>
-          {TEXTS.done}
-        </Button>
-      }
-    >
-      <div className="flex flex-col gap-4 pb-2">
-        {household.guestCount === 0 && <FormAlert variant="info">{TEXTS.noGuests}</FormAlert>}
-        {body}
-      </div>
-    </Modal>
+    // The window inherits wrap-anywhere, so a very long household name isn't cut off on a phone.
+    // contents: the wrapper itself takes no space on the page
+    <div className="contents wrap-anywhere">
+      <Modal
+        open
+        onClose={onClose}
+        icon={Link2}
+        title={TEXTS.title}
+        description={TEXTS.intro(household.name)}
+        dismissible={!isBusy}
+        footer={
+          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
+            {TEXTS.done}
+          </Button>
+        }
+      >
+        <div className="flex flex-col gap-4 pb-2">
+          {household.guestCount === 0 && <FormAlert variant="info">{TEXTS.noGuests}</FormAlert>}
+          {body}
+        </div>
+      </Modal>
+    </div>
   )
 }

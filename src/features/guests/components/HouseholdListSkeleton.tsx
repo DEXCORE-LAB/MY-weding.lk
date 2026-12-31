@@ -8,7 +8,7 @@ export default function HouseholdListSkeleton() {
   return (
     <div>
       <Loader label={HOUSEHOLD_TEXTS.loading} className="sr-only" />
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
         {Array.from({ length: CARDS }, (_, i) => (
           <li
             key={i}

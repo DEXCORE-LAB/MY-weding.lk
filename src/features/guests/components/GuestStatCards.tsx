@@ -52,7 +52,8 @@ export default function GuestStatCards({
     <section aria-label="Overview" className="flex flex-col gap-3">
       {/* A failed refresh keeps the older numbers */}
       {isError && error}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      {/* "Total chairs in hall" comes with SMW-159 and "Invitations sent" with SMW-160 */}
+      <div className="grid grid-cols-2 gap-3">
         <StatCard
           label="Total guests"
           value={number(data?.totalGuests)}
@@ -65,10 +66,6 @@ export default function GuestStatCards({
             note={households && GUEST_TEXTS.readyNote}
           />
         )}
-        <StatCard label="People coming" value={number(data?.peopleComing)} />
-        <StatCard label="Not attending" value={number(data?.declined)} />
-        <StatCard label="Maybe" value={number(data?.maybe)} />
-        <StatCard label="No reply" value={number(data?.pending)} />
       </div>
     </section>
   )

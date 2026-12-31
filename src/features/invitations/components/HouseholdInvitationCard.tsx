@@ -20,7 +20,7 @@ export default function HouseholdInvitationCard({
   return (
     <li className="flex flex-col gap-3 rounded-card-sm border border-line-subtle bg-surface p-4">
       <div>
-        <h3 className="text-body font-semibold break-words text-fg">{name}</h3>
+        <h3 className="text-body font-semibold wrap-anywhere text-fg">{name}</h3>
         <p className="text-small text-fg-secondary">{HOUSEHOLD_TEXTS.guestCount(guestCount)}</p>
       </div>
 

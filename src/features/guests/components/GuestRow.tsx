@@ -14,14 +14,13 @@ type GuestRowProps = {
 
 // The buttons go under the text on a phone
 export default function GuestRow({ guest, onEdit, onDelete }: GuestRowProps) {
-  const { fullName, householdName, side, phone, email, rsvpStatus, tableLabel } = guest
-  const contact = [phone, email].filter(Boolean).join(' · ')
+  const { fullName, householdName, side, rsvpStatus, tableLabel } = guest
 
   return (
     <li className="flex flex-wrap items-start gap-x-3 gap-y-2 py-4 first:pt-0 last:pb-0 sm:flex-nowrap sm:items-center">
       <div className="min-w-0 flex-1 basis-full sm:basis-auto">
-        <h3 className="text-body font-semibold break-words text-fg">{fullName}</h3>
-        <p className="text-small break-words text-fg-secondary">
+        <h3 className="text-body font-semibold wrap-anywhere text-fg">{fullName}</h3>
+        <p className="text-small wrap-anywhere text-fg-secondary">
           {householdName} · {SIDE_LABELS[side]}
           {tableLabel && (
             <>
@@ -31,8 +30,6 @@ export default function GuestRow({ guest, onEdit, onDelete }: GuestRowProps) {
             </>
           )}
         </p>
-        {/* Long emails wrap anywhere instead of pushing the row wider */}
-        {contact && <p className="text-small break-all text-fg-secondary">{contact}</p>}
       </div>
 
       <GuestStatusBadge status={rsvpStatus} />
