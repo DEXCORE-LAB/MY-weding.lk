@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router'
-import { BadgeCheck, CalendarCheck, LifeBuoy, Package, Store } from 'lucide-react'
+import { BadgeCheck, CalendarCheck, LayoutDashboard, LifeBuoy, Package, Store } from 'lucide-react'
 import DashboardSidebar, { type SidebarLink } from '../components/layout/DashboardSidebar'
 import EmailVerificationBanner from '../components/layout/EmailVerificationBanner'
 import ThemeToggle from '../components/layout/ThemeToggle'
@@ -9,6 +9,8 @@ import { useVendorMe } from '../features/vendors/hooks/useVendorMe'
 
 // Built pages only. Support stays last
 const VENDOR_LINKS: SidebarLink[] = [
+  // end: only highlighted on /vendor itself (SMW-149)
+  { label: 'Overview', to: ROUTES.VENDOR, icon: LayoutDashboard, end: true },
   { label: 'Business profile', to: ROUTES.VENDOR_BUSINESS_PROFILE, icon: Store },
   { label: 'Packages', to: ROUTES.VENDOR_PACKAGES, icon: Package },
   { label: 'Bookings', to: ROUTES.VENDOR_BOOKINGS, icon: CalendarCheck },
