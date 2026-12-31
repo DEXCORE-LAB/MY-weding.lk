@@ -7,11 +7,18 @@ import { INVITATION_TEXTS } from '../constants/invitationTexts'
 import { RSVP_MANAGEMENT_TEXTS as TEXTS } from '../constants/rsvpManagementTexts'
 import type { HouseholdRsvp } from '../types/householdRsvp'
 import { formatDateTime } from '../utils/formatRsvpDates'
-import { answeredCount, replyState } from '../utils/householdReplies'
+import {
+  answeredCount,
+  guestsToShow,
+  replyState,
+  type RsvpFilter,
+} from '../utils/householdReplies'
 import { isDeadlinePassed } from '../utils/invitationMessage'
 
 type HouseholdRsvpCardProps = {
   household: HouseholdRsvp
+  // Under "Not replied" the card lists only the guests we still wait for
+  filter: RsvpFilter
   // Missing while the household's contact details aren't loaded
   onShare?: () => void
 }
@@ -20,8 +27,8 @@ function replyText(household: HouseholdRsvp) {
   const state = replyState(household)
   if (state === 'no-guests') return TEXTS.addGuestsFirst
   if (state === 'replied') return TEXTS.replied
-  const answered = answeredCount(household)
-  return answered === 0 ? TEXTS.noReply : TEXTS.answered(answered, household.guests.length)
+  if (state === 'not-replied') return TEXTS.noReply
+  return TEXTS.partlyReplied(answeredCount(household), household.guests.length)
 }
 
 function LinkStatus({ hasLink, deadline }: Pick<HouseholdRsvp, 'hasLink' | 'deadline'>) {
@@ -44,9 +51,10 @@ function LinkStatus({ hasLink, deadline }: Pick<HouseholdRsvp, 'hasLink' | 'dead
   )
 }
 
-export default function HouseholdRsvpCard({ household, onShare }: HouseholdRsvpCardProps) {
+export default function HouseholdRsvpCard({ household, filter, onShare }: HouseholdRsvpCardProps) {
   const { householdId, householdName, hasLink, deadline, lastRespondedAt, message, guests } =
     household
+  const shownGuests = guestsToShow(household, filter)
   const guestListUrl = `${ROUTES.COUPLE_GUESTS}?household=${householdId}`
 
   return (
@@ -58,12 +66,16 @@ export default function HouseholdRsvpCard({ household, onShare }: HouseholdRsvpC
 
       <LinkStatus hasLink={hasLink} deadline={deadline} />
 
-      {guests.length > 0 && (
+      {shownGuests.length > 0 && (
         <ul
-          aria-label={TEXTS.guestsOf(householdName)}
+          aria-label={
+            filter === 'not-replied'
+              ? TEXTS.waitingGuestsOf(householdName)
+              : TEXTS.guestsOf(householdName)
+          }
           className="flex flex-col divide-y divide-line-subtle"
         >
-          {guests.map((guest) => (
+          {shownGuests.map((guest) => (
             <li key={guest.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <div className="min-w-0">
                 <p className="text-body wrap-anywhere text-fg">{guest.fullName}</p>

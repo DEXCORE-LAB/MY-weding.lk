@@ -96,6 +96,7 @@ export default function RsvpManagementPage() {
               <HouseholdRsvpCard
                 key={rsvp.householdId}
                 household={rsvp}
+                filter={filter}
                 onShare={household && (() => setSharing(household))}
               />
             )
