@@ -38,9 +38,8 @@ export default function TicketRow({
         )}
       >
         <div className="flex items-start justify-between gap-3">
-          <h3 className="min-w-0 text-body font-semibold wrap-anywhere text-fg">
-            {ticket.subject}
-          </h3>
+          {/* One line, so every row is the same height; the open ticket shows it in full */}
+          <h3 className="min-w-0 truncate text-body font-semibold text-fg">{ticket.subject}</h3>
           <TicketStatusBadge status={ticket.status} />
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, LifeBuoy, Plus } from 'lucide-react'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { LifeBuoy, Plus } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import Button from '../../../components/ui/Button'
 import EmptyState from '../../../components/ui/EmptyState'
@@ -12,11 +12,13 @@ import PromoBanner from '../../../components/ui/PromoBanner'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { cn } from '../../../utils/cn'
 import NewTicketModal from '../components/NewTicketModal'
+import TicketBackLink from '../components/TicketBackLink'
 import TicketListSkeleton from '../components/TicketListSkeleton'
 import TicketPanel from '../components/TicketPanel'
 import TicketRow from '../components/TicketRow'
 import { useSupportRoutes } from '../hooks/useSupportRoutes'
 import { useSupportTickets } from '../hooks/useSupportTickets'
+import { useTicketScreen } from '../hooks/useTicketScreen'
 import { parseTicketPage, ticketPageQuery } from '../utils/ticketPage'
 
 const PAGE_SIZE = 10
@@ -49,6 +51,7 @@ export default function SupportPage() {
   const panelRef = useRef<HTMLElement>(null)
 
   const hasTicket = ticketId !== undefined
+  const contentRef = useTicketScreen(hasTicket && !sideBySide)
   // Changing the list page keeps the ticket open
   const here = hasTicket ? links.ticket(ticketId) : links.list
 
@@ -122,8 +125,14 @@ export default function SupportPage() {
   }
 
   return (
-    // Side by side: the page is one screen high; the list and the messages scroll on their own
-    <PageContainer className="flex flex-col gap-6 py-10 xl:h-svh xl:min-h-160 xl:py-6">
+    // Side by side: the page is one screen high; the list and the messages scroll on their own.
+    // Small screens do the same for an open ticket (useTicketScreen sets the height)
+    <PageContainer
+      className={cn(
+        'group/ticket flex flex-col xl:h-svh xl:min-h-160 xl:gap-6 xl:py-6',
+        hasTicket ? 'relative gap-3 bg-canvas py-3' : 'gap-6 py-10',
+      )}
+    >
       <title>Support – Start My Wedding</title>
 
       {/* Small screens: an open ticket has the page for itself */}
@@ -142,23 +151,20 @@ export default function SupportPage() {
 
       {creating && <NewTicketModal onClose={() => setCreating(false)} />}
 
-      {hasTicket && (
-        <Link
-          to={links.list + ticketPageQuery(page)}
-          className="inline-flex items-center gap-1.5 self-start rounded-input text-body font-medium text-fg-brand hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary xl:hidden"
-        >
-          <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-          Back to support
-        </Link>
-      )}
-
-      <div className="grid items-start gap-6 xl:min-h-0 xl:flex-1 xl:grid-cols-3 xl:grid-rows-1">
+      <div
+        ref={contentRef}
+        className={cn(
+          'gap-6 xl:grid xl:min-h-0 xl:flex-1 xl:grid-cols-3 xl:grid-rows-1 xl:items-start',
+          hasTicket ? 'flex min-h-0 flex-1 flex-col' : 'grid items-start',
+        )}
+      >
         <section
           aria-labelledby="ticket-list-heading"
           className={cn(
-            'min-w-0 flex-col gap-4 rounded-card border border-line-subtle bg-surface p-4 sm:p-5 xl:max-h-full xl:overflow-y-auto',
+            'min-w-0 flex-col gap-4 rounded-card border border-line-subtle bg-surface p-4 sm:p-5 xl:overflow-y-auto',
             hasTicket ? 'hidden xl:flex' : 'flex',
-            !showPanel && 'xl:col-span-3',
+            // As high as the ticket next to it; alone (no tickets yet) only as high as its text
+            showPanel ? 'xl:h-full' : 'xl:col-span-3 xl:max-h-full',
           )}
         >
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -193,11 +199,16 @@ export default function SupportPage() {
             tabIndex={-1}
             aria-label="Ticket"
             className={cn(
-              'min-w-0 rounded-card border border-line-subtle bg-surface p-4 outline-none sm:p-5 xl:col-span-2 xl:h-full xl:overflow-y-auto',
-              !hasTicket && 'hidden xl:block',
+              'min-w-0 overflow-y-auto rounded-card border border-line-subtle bg-surface p-4 outline-none sm:p-5 xl:col-span-2 xl:block xl:h-full',
+              // Fills the screen only with a reply box, so a closed ticket has no empty space
+              hasTicket ? 'flex min-h-0 flex-col has-[form]:grow' : 'hidden',
             )}
           >
-            <TicketPanel key={ticketId} ticketId={ticketId} />
+            <TicketPanel
+              key={ticketId}
+              ticketId={ticketId}
+              backLink={<TicketBackLink to={links.list + ticketPageQuery(page)} place="support" />}
+            />
           </section>
         )}
       </div>
