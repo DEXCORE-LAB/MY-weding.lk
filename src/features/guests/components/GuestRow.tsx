@@ -18,7 +18,7 @@ export default function GuestRow({ guest, onEdit, onDelete }: GuestRowProps) {
   const contact = [phone, email].filter(Boolean).join(' · ')
 
   return (
-    <li className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-card-sm border border-line-subtle bg-surface p-4 sm:flex-nowrap sm:items-center">
+    <li className="flex flex-wrap items-start gap-x-3 gap-y-2 py-4 first:pt-0 last:pb-0 sm:flex-nowrap sm:items-center">
       <div className="min-w-0 flex-1 basis-full sm:basis-auto">
         <h3 className="text-body font-semibold break-words text-fg">{fullName}</h3>
         <p className="text-small break-words text-fg-secondary">
