@@ -7,13 +7,13 @@ import Button from '../../../components/ui/Button'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
+import PromoBanner from '../../../components/ui/PromoBanner'
 import { ROUTES } from '../../../constants/routes'
 import BudgetCategories from '../components/BudgetCategories'
 import BudgetExpenses from '../components/BudgetExpenses'
 import BudgetNumbersError from '../components/BudgetNumbersError'
 import BudgetStatCards from '../components/BudgetStatCards'
 import BudgetWarnings from '../components/BudgetWarnings'
-import PlanningBanner from '../components/PlanningBanner'
 import TotalBudgetModal from '../components/TotalBudgetModal'
 import { useBudgetSummary } from '../hooks/useBudgetSummary'
 
@@ -24,13 +24,14 @@ export default function BudgetPage() {
   const summary = useBudgetSummary()
   const { data } = summary
   const [editing, setEditing] = useState(false)
-  const titleRef = useRef<HTMLHeadingElement>(null)
+  // On the banner's wrapper: PromoBanner takes no ref
+  const bannerRef = useRef<HTMLDivElement>(null)
 
   const onSaved = (firstTime: boolean) => {
     // Closed right away: nothing behind an open modal can take the focus
     flushSync(() => setEditing(false))
     // The "Set budget" button is gone after the first save
-    if (firstTime) titleRef.current?.focus({ preventScroll: true })
+    if (firstTime) bannerRef.current?.focus({ preventScroll: true })
   }
 
   let content
@@ -96,19 +97,21 @@ export default function BudgetPage() {
         Back to tasks
       </Link>
 
-      <PlanningBanner
-        title="Wedding budget"
-        text="Your total budget, what you've spent and what's left."
-        titleRef={titleRef}
-        actions={
-          data &&
-          data.totalBudget !== null && (
-            <Button variant="secondary" leftIcon={<Pencil />} onClick={() => setEditing(true)}>
-              Change budget
-            </Button>
-          )
-        }
-      />
+      <div ref={bannerRef} tabIndex={-1} className="outline-none">
+        <PromoBanner
+          titleAs="h1"
+          title="Wedding budget"
+          description="Your total budget, what you've spent and what's left."
+          actionSlot={
+            data &&
+            data.totalBudget !== null && (
+              <Button variant="secondary" leftIcon={<Pencil />} onClick={() => setEditing(true)}>
+                Change budget
+              </Button>
+            )
+          }
+        />
+      </div>
 
       {content}
 

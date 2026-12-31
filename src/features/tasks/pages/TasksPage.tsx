@@ -3,13 +3,13 @@ import { CircleAlert, ListChecks, ListFilter, Plus, Wallet } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import Button from '../../../components/ui/Button'
 import ButtonLink from '../../../components/ui/ButtonLink'
+import PromoBanner from '../../../components/ui/PromoBanner'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { ROUTES } from '../../../constants/routes'
 import ListUpdateError from '../../../components/ui/ListUpdateError'
 import { useCoupleBookings } from '../../bookings/hooks/useCoupleBookings'
 import { findBookingForTask } from '../../bookings/utils/coupleBookingForTask'
-import PlanningBanner from '../components/PlanningBanner'
 import TaskFilterChips from '../components/TaskFilterChips'
 import TaskFormModal from '../components/TaskFormModal'
 import TaskList from '../components/TaskList'
@@ -93,10 +93,11 @@ export default function TasksPage() {
 
   return (
     <PageContainer className="flex flex-col gap-8 py-10">
-      <PlanningBanner
+      <PromoBanner
+        titleAs="h1"
         title="Wedding task list"
-        text="Everything to do before the big day, in one place."
-        actions={
+        description="Everything to do before the big day, in one place."
+        actionSlot={
           <>
             <ButtonLink to={ROUTES.COUPLE_BUDGET} variant="secondary" leftIcon={<Wallet />}>
               Budget
