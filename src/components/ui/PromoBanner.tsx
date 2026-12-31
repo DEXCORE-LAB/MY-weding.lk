@@ -57,14 +57,15 @@ export default function PromoBanner({
       )}
     >
       {/* Fixed bubbles, the same on every page and screen size. Their colour keeps white
-          text >= 4.5:1 (light: tertiary/50, dark: primary/60), so text may sit over them. */}
+          text >= 4.5:1 (light: tertiary/50; dark: primary/60, and tertiary/40 bottom-left,
+          where the gradient is primary and primary/60 can't be seen), so text may sit over them. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-12 -right-12 size-32 rounded-pill bg-tertiary/50 dark:bg-primary/60"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-12 -left-12 size-24 rounded-pill bg-tertiary/50 dark:bg-primary/60"
+        className="pointer-events-none absolute -bottom-12 -left-12 size-24 rounded-pill bg-tertiary/50 dark:bg-tertiary/40"
       />
       <div
         aria-hidden="true"

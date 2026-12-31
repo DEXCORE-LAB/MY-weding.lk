@@ -99,12 +99,12 @@ export default function TasksPage() {
         description="Everything to do before the big day, in one place."
         actionSlot={
           <>
-            <ButtonLink to={ROUTES.COUPLE_BUDGET} variant="secondary" leftIcon={<Wallet />}>
-              Budget
-            </ButtonLink>
             <Button variant="secondary" leftIcon={<Plus />} onClick={() => setAdding(true)}>
               Add task manually
             </Button>
+            <ButtonLink to={ROUTES.COUPLE_BUDGET} variant="secondary" leftIcon={<Wallet />}>
+              Budget
+            </ButtonLink>
           </>
         }
       />
