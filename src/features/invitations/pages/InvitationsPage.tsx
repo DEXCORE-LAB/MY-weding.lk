@@ -60,7 +60,8 @@ export default function InvitationsPage() {
     )
   } else {
     list = (
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      // grid-cols-1, so a very long name can't make the only column wider than the phone
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {data.map((household) => (
           <HouseholdInvitationCard
             key={household.id}

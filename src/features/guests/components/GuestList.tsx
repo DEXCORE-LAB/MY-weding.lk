@@ -272,7 +272,10 @@ export default function GuestList({ headingRef }: GuestListProps) {
         />
       )}
       {deleting && (
-        <DeleteGuestModal guest={deleting} onClose={() => setDeleting(null)} onGone={onGone} />
+        // Long names wrap in the window too, like in RsvpLinkModal
+        <div className="contents wrap-anywhere">
+          <DeleteGuestModal guest={deleting} onClose={() => setDeleting(null)} onGone={onGone} />
+        </div>
       )}
     </section>
   )

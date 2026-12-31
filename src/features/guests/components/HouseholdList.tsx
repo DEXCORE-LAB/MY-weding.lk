@@ -142,11 +142,14 @@ export default function HouseholdList({ onShowGuests }: HouseholdListProps) {
         <RsvpLinkModal household={linkFor} onClose={() => setLinkFor(null)} onGone={onGone} />
       )}
       {deleting && (
-        <DeleteHouseholdModal
-          household={deleting}
-          onClose={() => setDeleting(null)}
-          onGone={onGone}
-        />
+        // Long names wrap in the window too, like in RsvpLinkModal
+        <div className="contents wrap-anywhere">
+          <DeleteHouseholdModal
+            household={deleting}
+            onClose={() => setDeleting(null)}
+            onGone={onGone}
+          />
+        </div>
       )}
     </section>
   )
