@@ -39,7 +39,6 @@ export const GUEST_TEXTS = {
   sideHint: "Filled in from the household. Change it if this guest is on the other side.",
   sidePlaceholder: 'Choose a side',
   phoneLabel: 'Phone (optional)',
-  phoneHint: 'e.g. +94771234567',
   emailLabel: 'Email (optional)',
   replyLabel: 'Reply',
   replyHint: "Guests can also answer through their household's RSVP link.",

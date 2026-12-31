@@ -25,7 +25,6 @@ export const HOUSEHOLD_TEXTS = {
   sidePlaceholder: 'Choose a side',
   emailLabel: 'Contact email (optional)',
   phoneLabel: 'Contact phone (optional)',
-  phoneHint: 'e.g. +94771234567',
   notesLabel: 'Notes (optional)',
   notesHint: 'Only you can see these.',
   added: (name: string) => `"${name}" added`,

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { House } from 'lucide-react'
 import FormAlert from '../../../components/form/FormAlert'
@@ -22,6 +22,8 @@ import {
   type HouseholdFormValues,
 } from '../schemas/householdSchema'
 import type { Household } from '../types/guest'
+import { toPhoneInput } from '../utils/phone'
+import PhoneField from './PhoneField'
 
 // In form order, for the focus
 const FIELDS = ['name', 'side', 'contactEmail', 'contactPhone', 'notes'] as const
@@ -41,6 +43,7 @@ export default function HouseholdModal({ household, onClose, onGone }: Household
   const formId = useId()
   const saveHousehold = useSaveHousehold()
   const [formError, setFormError] = useState<string | null>(null)
+  const savedPhone = household?.contactPhone ?? null
 
   const {
     register,
@@ -48,17 +51,20 @@ export default function HouseholdModal({ household, onClose, onGone }: Household
     getFieldState,
     setError,
     setFocus,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<HouseholdFormInput, unknown, HouseholdFormValues>({
-    resolver: zodResolver(householdSchema),
+    resolver: zodResolver(householdSchema(savedPhone)),
     defaultValues: {
       name: household?.name ?? '',
       side: household?.side ?? '',
       contactEmail: household?.contactEmail ?? '',
-      contactPhone: household?.contactPhone ?? '',
+      contactPhone: toPhoneInput(savedPhone),
       notes: household?.notes ?? '',
     },
   })
+
+  const contactPhone = useWatch({ control, name: 'contactPhone' })
 
   // Save loses focus while it's disabled, so go back to the first field
   useEffect(() => {
@@ -129,13 +135,13 @@ export default function HouseholdModal({ household, onClose, onGone }: Household
           <FormField label={TEXTS.emailLabel} error={errors.contactEmail?.message}>
             <Input type="email" autoComplete="off" {...register('contactEmail')} />
           </FormField>
-          <FormField
+          <PhoneField
             label={TEXTS.phoneLabel}
-            hint={TEXTS.phoneHint}
             error={errors.contactPhone?.message}
-          >
-            <Input type="tel" autoComplete="off" {...register('contactPhone')} />
-          </FormField>
+            value={contactPhone}
+            saved={savedPhone}
+            field={register('contactPhone')}
+          />
         </div>
 
         <FormField label={TEXTS.notesLabel} hint={TEXTS.notesHint} error={errors.notes?.message}>
