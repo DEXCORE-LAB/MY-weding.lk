@@ -114,9 +114,9 @@ export default function DashboardSidebar({ label, links, header, footer }: Dashb
       ref={rootRef}
       className="sticky top-0 z-40 md:h-svh md:w-64 md:shrink-0 md:self-start"
     >
-      {/* Phone top bar */}
-      <div className="flex h-16 items-center justify-between gap-4 border-b border-line-subtle bg-surface px-4 md:hidden">
-        <Logo className="text-h1" />
+      {/* Phone top bar: full width, logo same size as the desktop column so it fits at 320px (SMW-147) */}
+      <div className="flex h-16 w-full items-center justify-between gap-4 border-b border-line-subtle bg-surface px-4 md:hidden">
+        <Logo className="min-w-0 text-h2" />
         <Button
           ref={menuButtonRef}
           variant="secondary"
@@ -187,7 +187,7 @@ export default function DashboardSidebar({ label, links, header, footer }: Dashb
         <div className="flex shrink-0 items-center gap-2 border-t border-line-subtle p-4">
           {footer}
           <Button
-            variant="secondary"
+            variant="danger"
             leftIcon={<LogOut />}
             isLoading={loggingOut}
             onClick={handleLogout}
