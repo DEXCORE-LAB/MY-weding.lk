@@ -15,8 +15,6 @@ export default function RsvpStatCards({
   households?: HouseholdRsvp[]
 }) {
   const answers = households && countAnswers(households)
-  // The list below already says there are no guests
-  if (answers?.total === 0) return null
 
   return (
     <section aria-label={TEXTS.summaryLabel} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -25,7 +23,12 @@ export default function RsvpStatCards({
           key={status}
           label={RSVP_STATUS_LABELS[status]}
           value={answers?.counts[status].toLocaleString('en-LK')}
-          note={answers && TEXTS.shareOfGuests(answers.counts[status], answers.total)}
+          note={
+            // No guests: just the zeros, there's no share to show
+            answers &&
+            answers.total > 0 &&
+            TEXTS.shareOfGuests(answers.counts[status], answers.total)
+          }
         />
       ))}
     </section>
