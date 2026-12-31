@@ -31,7 +31,7 @@ export default function VendorOverviewPage() {
         titleAs="h1"
         eyebrow={vendor && `${vendor.category.name} · ${districtLabel(vendor.district)}`}
         title={vendor ? `Welcome back, ${vendor.businessName}` : 'Overview'}
-        description="Your packages and new booking requests at a glance."
+        description="Here is how your business is doing today."
         actionSlot={
           vendor && (
             <ButtonLink

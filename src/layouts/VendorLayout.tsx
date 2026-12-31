@@ -17,9 +17,9 @@ const VENDOR_LINKS: SidebarLink[] = [
   { label: 'Support', to: ROUTES.VENDOR_SUPPORT, icon: LifeBuoy },
 ]
 
-// GET /vendor/me only answers approved vendors (403 VENDOR_NOT_APPROVED otherwise),
-// so a loaded name always means an approved vendor (SMW-147)
-function VendorHeaderCard({ businessName }: { businessName?: string }) {
+// "Verified vendor" only with verifiedDocument, the badge rule from SMW-98 (LP, SMW-150).
+// Others get just the name, centred next to the icon
+function VendorHeaderCard({ businessName, verified }: { businessName?: string; verified: boolean }) {
   return (
     // Same shape as the admin card: icon left, label on top, name below (Figma)
     <div className="flex items-center gap-3 rounded-card-sm border border-line-subtle p-3">
@@ -35,12 +35,20 @@ function VendorHeaderCard({ businessName }: { businessName?: string }) {
         <>
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-success-bg"
+            className={
+              verified
+                ? 'flex size-10 shrink-0 items-center justify-center rounded-pill bg-success-bg'
+                : 'flex size-10 shrink-0 items-center justify-center rounded-pill bg-soft'
+            }
           >
-            <BadgeCheck className="size-5 text-success" />
+            {verified ? (
+              <BadgeCheck className="size-5 text-success" />
+            ) : (
+              <Store className="size-5 text-fg-brand" />
+            )}
           </span>
           <div className="min-w-0">
-            <p className="text-small text-fg-secondary">Verified vendor</p>
+            {verified && <p className="text-small text-fg-secondary">Verified vendor</p>}
             <p className="truncate text-body font-semibold text-fg" title={businessName}>
               {businessName}
             </p>
@@ -54,7 +62,7 @@ function VendorHeaderCard({ businessName }: { businessName?: string }) {
 export default function VendorLayout() {
   const me = useVendorMe()
   // No card when the call fails; the pages show their own error states
-  const header = me.isError ? undefined : <VendorHeaderCard businessName={me.data?.businessName} />
+  const header = me.isError ? undefined : <VendorHeaderCard businessName={me.data?.businessName} verified={me.data?.verifiedDocument === true} />
 
   return (
     <div className="min-h-svh md:flex">

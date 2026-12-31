@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { ShieldAlert } from 'lucide-react'
+import { Eye, ShieldAlert } from 'lucide-react'
 import PageContainer from '../../../components/layout/PageContainer'
 import ButtonLink from '../../../components/ui/ButtonLink'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
+import PromoBanner from '../../../components/ui/PromoBanner'
 import Skeleton from '../../../components/ui/Skeleton'
 import { ROUTES } from '../../../constants/routes'
 import { getErrorCode } from '../../../utils/getErrorCode'
@@ -13,6 +14,7 @@ import BusinessProfileForm from '../components/BusinessProfileForm'
 import PortfolioManagerCard from '../components/PortfolioManagerCard'
 import { PACKAGE_ERROR_CODES } from '../constants/packageErrorCodes'
 import { useVendorMe } from '../hooks/useVendorMe'
+import { isVerified } from '../utils/vendorTrust'
 
 function ProfileSkeleton() {
   return (
@@ -81,12 +83,24 @@ export default function BusinessProfilePage() {
     <PageContainer className="flex flex-col gap-8 py-10">
       <title>Business profile – Start My Wedding</title>
 
-      <header className="flex flex-col gap-1">
-        <h1 className="text-h2 text-fg">Business profile</h1>
-        <p className="text-body text-fg-secondary">
-          What couples see about your business on your public profile.
-        </p>
-      </header>
+      {/* SMW-150: badge only with verifiedDocument (SMW-98 rule). Without /vendor/me just the title */}
+      <PromoBanner
+        titleAs="h1"
+        eyebrow={me.data && isVerified(me.data) ? 'Verified vendor' : undefined}
+        title="Business profile"
+        description="What couples see about your business on your public profile."
+        actionSlot={
+          me.data && (
+            <ButtonLink
+              to={ROUTES.vendorDetail(me.data.id)}
+              variant="secondary"
+              leftIcon={<Eye aria-hidden="true" />}
+            >
+              See Public Profile
+            </ButtonLink>
+          )
+        }
+      />
 
       {content}
     </PageContainer>
