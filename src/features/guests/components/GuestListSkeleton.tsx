@@ -8,11 +8,11 @@ export default function GuestListSkeleton() {
   return (
     <div>
       <Loader label={GUEST_TEXTS.loading} className="sr-only" />
-      <ul className="flex flex-col gap-3" aria-hidden="true">
+      <ul className="flex flex-col divide-y divide-line-subtle" aria-hidden="true">
         {Array.from({ length: ROWS }, (_, i) => (
           <li
             key={i}
-            className="flex items-center gap-3 rounded-card-sm border border-line-subtle bg-surface p-4"
+            className="flex items-center gap-3 py-4 first:pt-0 last:pb-0"
           >
             <div className="flex flex-1 flex-col gap-2">
               <Skeleton className="h-4 w-3/5 rounded-pill" />

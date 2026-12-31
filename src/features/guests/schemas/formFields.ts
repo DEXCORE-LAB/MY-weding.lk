@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { GUEST_SIDES } from '../constants/guestOptions'
+import { PHONE_TEXTS } from '../constants/phoneTexts'
+import { toSavedPhone } from '../utils/phone'
 
 // Field rules shared by the guest list schemas. Inputs are strings (what the form holds);
 // outputs are what the API expects. Same limits as the backend
@@ -32,15 +34,18 @@ export const optionalEmail = z
   .refine((value) => value === '' || emailFormat.safeParse(value).success, 'Enter a valid email address')
   .transform((value) => (value === '' ? null : value))
 
-// Backend: 9 to 15 digits, optional leading +. Spaces and dashes are removed first
-export const optionalPhone = z
-  .string()
-  .transform((value) => value.replace(/[\s-]/g, ''))
-  .refine(
-    (value) => value === '' || /^\+?\d{9,15}$/.test(value),
-    'Enter 9 to 15 digits, with an optional + at the start',
-  )
-  .transform((value) => (value === '' ? null : value))
+// Holds the 9 digits after +94 and gives the full number; empty = null. The backend takes any
+// 9 to 15 digits, so a foreign number that's already saved can stay
+export function optionalPhone(saved: string | null) {
+  return z.string().transform((value, ctx) => {
+    const phone = toSavedPhone(value, saved)
+    if (phone === undefined) {
+      ctx.addIssue({ code: 'custom', message: PHONE_TEXTS.invalid })
+      return z.NEVER
+    }
+    return phone
+  })
+}
 
 // Select value; '' = nothing chosen yet
 export const requiredSide = z.string().pipe(z.enum(GUEST_SIDES, 'Choose a side'))

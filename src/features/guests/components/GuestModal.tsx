@@ -23,6 +23,8 @@ import { GUEST_TEXTS as TEXTS } from '../constants/guestTexts'
 import { GuestGoneError, HouseholdGoneError, useSaveGuest } from '../hooks/useSaveGuest'
 import { guestSchema, type GuestFormInput, type GuestFormValues } from '../schemas/guestSchema'
 import type { Guest, Household } from '../types/guest'
+import { toPhoneInput } from '../utils/phone'
+import PhoneField from './PhoneField'
 
 // In form order, for the focus
 const FIELDS = [
@@ -63,6 +65,7 @@ export default function GuestModal({
   const formId = useId()
   const saveGuest = useSaveGuest()
   const [formError, setFormError] = useState<string | null>(null)
+  const savedPhone = guest?.phone ?? null
   // Not in the list (page out of date): start empty, so we never send a household nobody sees
   const initialHousehold = households.find((h) => h.id === initialHouseholdId)
 
@@ -76,18 +79,19 @@ export default function GuestModal({
     control,
     formState: { errors, isSubmitting },
   } = useForm<GuestFormInput, unknown, GuestFormValues>({
-    resolver: zodResolver(guestSchema),
+    resolver: zodResolver(guestSchema(savedPhone)),
     defaultValues: {
       fullName: guest?.fullName ?? '',
       householdId: initialHousehold ? String(initialHousehold.id) : '',
       side: guest?.side ?? initialHousehold?.side ?? '',
-      phone: guest?.phone ?? '',
+      phone: toPhoneInput(savedPhone),
       email: guest?.email ?? '',
       rsvpStatus: guest?.rsvpStatus ?? 'PENDING',
       tableLabel: guest?.tableLabel ?? '',
     },
   })
   const rsvpStatus = useWatch({ control, name: 'rsvpStatus' })
+  const phone = useWatch({ control, name: 'phone' })
   const isAttending = rsvpStatus === 'ACCEPTED'
 
   // Save loses focus while it's disabled, so go back to the first field
@@ -191,9 +195,13 @@ export default function GuestModal({
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <FormField label={TEXTS.phoneLabel} hint={TEXTS.phoneHint} error={errors.phone?.message}>
-            <Input type="tel" autoComplete="off" {...register('phone')} />
-          </FormField>
+          <PhoneField
+            label={TEXTS.phoneLabel}
+            error={errors.phone?.message}
+            value={phone}
+            saved={savedPhone}
+            field={register('phone')}
+          />
           <FormField label={TEXTS.emailLabel} error={errors.email?.message}>
             <Input type="email" autoComplete="off" {...register('email')} />
           </FormField>

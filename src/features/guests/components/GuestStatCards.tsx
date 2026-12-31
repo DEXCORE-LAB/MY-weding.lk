@@ -1,11 +1,14 @@
 import type { RefObject } from 'react'
-import type { GuestSummary } from '../types/guest'
+import type { GuestSummary, Household } from '../types/guest'
 import { GUEST_TEXTS } from '../constants/guestTexts'
 import ListUpdateError from '../../../components/ui/ListUpdateError'
 import StatCard from '../../../components/ui/StatCard'
+import { countReachable } from '../utils/countReachable'
 
 type GuestStatCardsProps = {
   data?: GuestSummary
+  // undefined = still loading; null = couldn't load, the households section shows the error
+  households?: Household[] | null
   isError: boolean
   failures: number
   isFetching: boolean
@@ -16,8 +19,14 @@ type GuestStatCardsProps = {
 
 const number = (value: number | undefined) => value?.toLocaleString('en-LK')
 
+function readyText(households: Household[]) {
+  if (households.length === 0) return '0'
+  return `${number(countReachable(households))} of ${number(households.length)}`
+}
+
 export default function GuestStatCards({
   data,
+  households,
   isError,
   failures,
   isFetching,
@@ -44,12 +53,22 @@ export default function GuestStatCards({
       {/* A failed refresh keeps the older numbers */}
       {isError && error}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Guests" value={number(data?.totalGuests)} />
+        <StatCard
+          label="Total guests"
+          value={number(data?.totalGuests)}
+          note={data && GUEST_TEXTS.inHouseholds(data.households)}
+        />
+        {households !== null && (
+          <StatCard
+            label={GUEST_TEXTS.readyToInvite}
+            value={households && readyText(households)}
+            note={households && GUEST_TEXTS.readyNote}
+          />
+        )}
         <StatCard label="People coming" value={number(data?.peopleComing)} />
         <StatCard label="Not attending" value={number(data?.declined)} />
         <StatCard label="Maybe" value={number(data?.maybe)} />
         <StatCard label="No reply" value={number(data?.pending)} />
-        <StatCard label="Households" value={number(data?.households)} />
       </div>
     </section>
   )

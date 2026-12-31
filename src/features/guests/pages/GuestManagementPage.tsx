@@ -1,17 +1,22 @@
 import { useRef } from 'react'
 import PageContainer from '../../../components/layout/PageContainer'
+import PromoBanner from '../../../components/ui/PromoBanner'
 import GuestList from '../components/GuestList'
 import GuestStatCards from '../components/GuestStatCards'
 import HouseholdList from '../components/HouseholdList'
+import { GUEST_TEXTS as TEXTS } from '../constants/guestTexts'
 import { useGuestFilters } from '../hooks/useGuestFilters'
 import { useGuestSummary } from '../hooks/useGuestSummary'
+import { useHouseholds } from '../hooks/useHouseholds'
 
 // /couple/guests (SMW-114). Summary, households and guests load separately,
 // so one failing doesn't break the others
 export default function GuestManagementPage() {
   const summary = useGuestSummary()
+  // Shared cache with the households section: no extra request
+  const households = useHouseholds()
   const { setHousehold } = useGuestFilters()
-  const titleRef = useRef<HTMLHeadingElement>(null)
+  const bannerRef = useRef<HTMLDivElement>(null)
   const guestHeadingRef = useRef<HTMLHeadingElement>(null)
 
   const showGuestsOf = (householdId: number) => {
@@ -24,22 +29,24 @@ export default function GuestManagementPage() {
     <PageContainer className="flex flex-col gap-8 py-10">
       <title>Guest list – Start My Wedding</title>
 
-      <header className="flex flex-col gap-1">
-        <h1 ref={titleRef} tabIndex={-1} className="text-h2 text-fg outline-none">
-          Guest list
-        </h1>
-        <p className="text-body text-fg-secondary">
-          Your households, their guests and who's coming, in one place.
-        </p>
-      </header>
+      {/* The banner takes no ref, so this gets the focus after "Try again" */}
+      <div ref={bannerRef} tabIndex={-1} className="outline-none">
+        <PromoBanner
+          titleAs="h1"
+          eyebrow={TEXTS.eyebrow}
+          title={TEXTS.pageTitle}
+          description={TEXTS.pageIntro}
+        />
+      </div>
 
       <GuestStatCards
         data={summary.data}
+        households={households.data ?? (households.isError ? null : undefined)}
         isError={summary.isError}
         failures={summary.errorUpdateCount}
         isFetching={summary.isFetching}
         refetch={summary.refetch}
-        nextFocusRef={titleRef}
+        nextFocusRef={bannerRef}
       />
 
       <HouseholdList onShowGuests={showGuestsOf} />

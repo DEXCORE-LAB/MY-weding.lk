@@ -96,7 +96,10 @@ export default function HouseholdList({ onShowGuests }: HouseholdListProps) {
   }
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-5 rounded-card border border-line-subtle bg-surface p-4 sm:p-6"
+    >
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2
