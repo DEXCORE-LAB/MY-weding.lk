@@ -6,6 +6,7 @@ import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import Loader from '../../../components/ui/Loader'
 import Pagination from '../../../components/ui/Pagination'
+import PromoBanner from '../../../components/ui/PromoBanner'
 import { ROUTES } from '../../../constants/routes'
 import { useAreaRoutes } from '../../../hooks/useAreaRoutes'
 import { notify } from '../../../lib/notify'
@@ -113,23 +114,22 @@ export default function VendorDirectoryPage() {
 
   return (
     <PageContainer className="@container flex flex-col gap-6 py-8 sm:py-10">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-h2 text-fg sm:text-h1">Find your wedding vendors</h1>
-        <p className="max-w-2xl text-body-lg text-fg-secondary">
-          Browse photographers, halls, caterers, astrologers and more across Sri Lanka. Filter
-          by category, district and budget to find the right fit.
-        </p>
-        {/* TODO(M2): move to the couple sidebar once it exists */}
-        {inCouple && (
-          <Link
-            to={ROUTES.COUPLE_PACKAGES}
-            className="inline-flex items-center gap-1.5 self-start text-body font-medium text-fg-brand underline-offset-4 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
-          >
-            <Gift className="size-4" aria-hidden="true" />
-            Your private packages
-          </Link>
-        )}
-      </header>
+      {/* Marketplace banner (SMW-150); the filters stay right below it */}
+      <PromoBanner
+        titleAs="h1"
+        title="Find your wedding vendors"
+        description="Browse photographers, halls, caterers, astrologers and more across Sri Lanka. Filter by category, district and budget to find the right fit."
+      />
+      {/* TODO(M2): move to the couple sidebar once it exists */}
+      {inCouple && (
+        <Link
+          to={ROUTES.COUPLE_PACKAGES}
+          className="inline-flex items-center gap-1.5 self-start text-body font-medium text-fg-brand underline-offset-4 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary"
+        >
+          <Gift className="size-4" aria-hidden="true" />
+          Your private packages
+        </Link>
+      )}
 
       <div className="flex flex-col gap-6 lg:@4xl:flex-row lg:@4xl:items-start">
         <FilterSidebar
