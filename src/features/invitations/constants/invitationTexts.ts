@@ -20,7 +20,14 @@ export const INVITATION_TEXTS = {
 
   // Message, inside the link window
   messageHeading: 'Invitation message',
-  messageLabel: 'Message',
+  messageLabel: 'Your text',
+  messageHint: "Changes aren't saved. When you close this window, the default text comes back.",
+  messageSubject: 'Your text',
+  messageEmpty: 'Write a text first, or use "Reset text"',
+  messageTooLong: (max: number) => `Use ${max} characters or fewer`,
+  resetText: 'Reset text',
+  addedForYou: 'Added below your text for you:',
+  fullMessage: 'Full message',
   messageLoading: 'Preparing the message',
   deadlinePassed: (deadline: string) =>
     `The reply deadline was ${formatDayMonthYear(deadline)}, so guests can't reply now. Set a new deadline below before you share this message.`,

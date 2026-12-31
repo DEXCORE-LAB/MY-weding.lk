@@ -18,6 +18,8 @@ export function toWhatsAppNumber(phone: string | null) {
 
 // Opens WhatsApp with the message filled in; the couple still presses send
 export function whatsAppLink(phone: string | null, message: string) {
+  // Half an emoji (a broken paste) would make encodeURIComponent throw
+  const text = message.replace(/\p{Surrogate}/gu, '\uFFFD')
   // Encoded, or the & in "Nimali & Kasun" would cut the message off
-  return `https://wa.me/${toWhatsAppNumber(phone) ?? ''}?text=${encodeURIComponent(message)}`
+  return `https://wa.me/${toWhatsAppNumber(phone) ?? ''}?text=${encodeURIComponent(text)}`
 }
