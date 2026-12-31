@@ -18,8 +18,9 @@ const STYLES: Record<PackageStatus, BadgeStyle> = {
     badge: 'bg-success-bg',
     iconColor: 'text-success',
   },
+  // Unpublished shows as Draft; only the label changes (LP, SMW-148)
   UNPUBLISHED: {
-    label: 'Unpublished',
+    label: 'Draft',
     icon: EyeOff,
     badge: 'bg-warning-bg',
     iconColor: 'text-warning',

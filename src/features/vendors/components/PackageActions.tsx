@@ -79,15 +79,19 @@ export default function PackageActions({
           <span className="sr-only"> {name}</span>
         </Button>
         {!locked && (
+          // Icon only (LP, SMW-148). The after: area makes the tap target 44px without
+          // changing the 36px look; the 8px gap keeps it off the next button
           <Button
             variant="danger"
-            leftIcon={<Trash2 />}
+            iconOnly
+            aria-label={`Delete ${name}`}
+            title="Delete"
             isLoading={remove.isPending}
             disabled={busy}
             onClick={() => setConfirming('delete')}
+            className="relative after:absolute after:-inset-1 after:content-['']"
           >
-            {remove.isPending ? 'Deleting…' : 'Delete'}
-            <span className="sr-only"> {name}</span>
+            <Trash2 aria-hidden="true" />
           </Button>
         )}
       </div>
