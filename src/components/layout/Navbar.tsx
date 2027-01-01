@@ -19,8 +19,8 @@ const NAV_LINKS = [
   { to: ROUTES.CONTACT, label: 'Contact' },
 ]
 
-// Same as Tailwind's md breakpoint
-const DESKTOP_QUERY = '(min-width: 48rem)'
+// Same as Tailwind's lg breakpoint: below it the full menu is wider than the screen (SMW-155)
+const DESKTOP_QUERY = '(min-width: 64rem)'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-secondary'
@@ -102,12 +102,16 @@ export default function Navbar() {
       <PageContainer className="flex h-16 items-center justify-between gap-4">
         <Link
           to={ROUTES.HOME}
-          className={cn('font-script text-h1 font-normal leading-none text-fg-accent', focusRing)}
+          // Same size as the dashboard sidebar; bigger only when the full menu fits next to it
+          className={cn(
+            'font-script text-h2 font-normal leading-none whitespace-nowrap text-fg-accent xl:text-h1',
+            focusRing,
+          )}
         >
           Start My Wedding
         </Link>
 
-        <nav aria-label="Main" className="hidden md:block">
+        <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-6">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>
@@ -134,7 +138,7 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             <AuthButtons />
           </div>
           <Button
@@ -145,7 +149,7 @@ export default function Navbar() {
             aria-expanded={menuOpen}
             aria-controls={menuId}
             onClick={() => setMenuOpen((open) => !open)}
-            className="md:hidden"
+            className="lg:hidden"
           >
             {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </Button>
@@ -157,14 +161,14 @@ export default function Navbar() {
         <div
           aria-hidden="true"
           onClick={closeMenu}
-          className="fixed inset-x-0 top-16 bottom-0 bg-canvas/80 backdrop-blur-sm md:hidden"
+          className="fixed inset-x-0 top-16 bottom-0 bg-canvas/80 backdrop-blur-sm lg:hidden"
         />
       )}
       <div
         ref={panelRef}
         id={menuId}
         hidden={!menuOpen}
-        className="absolute inset-x-0 top-full border-b border-line-subtle bg-surface shadow-popup md:hidden"
+        className="absolute inset-x-0 top-full border-b border-line-subtle bg-surface shadow-popup lg:hidden"
       >
         <PageContainer as="nav" aria-label="Main" className="py-4">
           <ul className="flex flex-col gap-1">
