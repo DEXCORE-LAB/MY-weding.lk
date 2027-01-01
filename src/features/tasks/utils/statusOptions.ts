@@ -16,6 +16,8 @@ export type StatusOption = {
 }
 
 const SELF_TASK_HINT = 'Need a vendor? Turn off Self task in Edit task first.'
+// A default task can't be changed there (SMW-143)
+const DEFAULT_SELF_TASK_HINT = 'Need a vendor? Add your own task for it.'
 
 const openAgainToast = (title: string) => `"${title}" is open again`
 
@@ -31,7 +33,8 @@ function getOptionsFor(task: Task): StatusOption[] {
     case 'NO_VENDOR':
       // Self task
       if (task.vendorCategoryId === null) {
-        return [{ ...MARK_AS_DONE, hint: `${MARK_AS_DONE.hint} ${SELF_TASK_HINT}` }]
+        const hint = task.defaultTask ? DEFAULT_SELF_TASK_HINT : SELF_TASK_HINT
+        return [{ ...MARK_AS_DONE, hint: `${MARK_AS_DONE.hint} ${hint}` }]
       }
       return [
         {

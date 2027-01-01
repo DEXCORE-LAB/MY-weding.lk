@@ -29,7 +29,7 @@ import {
   getTaskFieldError,
   TASK_REQUEST_FIELDS,
 } from '../utils/taskFormErrors'
-import { canToggleSelfTask, hasActivePackage } from '../utils/taskMoves'
+import { canChangeVendorCategory, canToggleSelfTask } from '../utils/taskMoves'
 import TaskCommonFields from './TaskCommonFields'
 import VendorCategoryField from './VendorCategoryField'
 
@@ -44,6 +44,10 @@ const FIELDS = [
   'estimatedCost',
   'budgetCategoryId',
 ] as const
+
+const DEFAULT_TASK = 'This is a default task.'
+const DEFAULT_TASK_LOCK = 'To change this, delete the task and add your own.'
+const PACKAGE_LOCK = 'Locked while a vendor package is selected'
 
 function toFormValues(task: Task): EditTaskFormInput {
   return {
@@ -70,8 +74,9 @@ export default function EditTaskForm({ task, onClose }: EditTaskFormProps) {
   const budgetCategories = useBudgetCategories()
   const [formError, setFormError] = useState<string | null>(null)
 
-  const locked = hasActivePackage(task)
-  const canToggle = canToggleSelfTask(task)
+  const { defaultTask } = task
+  const locked = !canChangeVendorCategory(task)
+  const canToggle = !defaultTask && canToggleSelfTask(task)
 
   const {
     register,
@@ -92,6 +97,14 @@ export default function EditTaskForm({ task, onClose }: EditTaskFormProps) {
 
   const selfTask = useWatch({ control, name: 'selfTask' })
   const estimatedCost = useWatch({ control, name: 'estimatedCost' })
+
+  // With a vendor category the reason is under the select, so it isn't shown twice
+  let selfTaskHint: string | undefined
+  if (defaultTask) selfTaskHint = selfTask ? `${DEFAULT_TASK} ${DEFAULT_TASK_LOCK}` : DEFAULT_TASK
+  else if (!canToggle) selfTaskHint = 'Remove the vendor first'
+
+  let lockReason: string | undefined
+  if (locked) lockReason = defaultTask ? DEFAULT_TASK_LOCK : PACKAGE_LOCK
 
   const taskGone = async () => {
     notify.error('This task no longer exists.')
@@ -180,14 +193,15 @@ export default function EditTaskForm({ task, onClose }: EditTaskFormProps) {
           <div className="flex flex-col gap-1.5">
             <Checkbox
               label="Self task (no vendor needed)"
-              aria-describedby={canToggle ? undefined : selfTaskHintId}
-              {...register('selfTask')}
+              aria-describedby={selfTaskHint ? selfTaskHintId : undefined}
+              // Only shown on a default task: a disabled box that's registered reads as not ticked
+              {...(defaultTask ? { checked: selfTask, readOnly: true } : register('selfTask'))}
               disabled={!canToggle}
             />
-            {!canToggle && (
+            {selfTaskHint && (
               // ml-7 = box + gap, like the Checkbox error
               <p id={selfTaskHintId} className="ml-7 text-small text-fg-secondary">
-                Remove the vendor first
+                {selfTaskHint}
               </p>
             )}
           </div>
@@ -196,7 +210,7 @@ export default function EditTaskForm({ task, onClose }: EditTaskFormProps) {
             <VendorCategoryField
               registration={register('vendorCategoryId')}
               error={errors.vendorCategoryId?.message}
-              locked={locked}
+              lockReason={lockReason}
               currentId={task.vendorCategoryId}
             />
           )}

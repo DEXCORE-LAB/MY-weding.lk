@@ -7,8 +7,8 @@ import OptionsLoadError from './OptionsLoadError'
 type VendorCategoryFieldProps = {
   registration: UseFormRegisterReturn
   error?: string
-  // Active package: the backend won't allow a change
-  locked?: boolean
+  // Why it can't change; set = locked (the backend refuses it too)
+  lockReason?: string
   // Edit form: the task's category, kept as an option even if it's no longer offered
   currentId?: number | null
 }
@@ -16,7 +16,7 @@ type VendorCategoryFieldProps = {
 export default function VendorCategoryField({
   registration,
   error,
-  locked = false,
+  lockReason,
   currentId = null,
 }: VendorCategoryFieldProps) {
   const { categories, isNoLongerOffered } = useVendorCategoryNames()
@@ -32,7 +32,7 @@ export default function VendorCategoryField({
       <FormField
         label="Vendor category"
         error={error}
-        hint={locked ? 'Locked while a vendor package is selected' : undefined}
+        hint={lockReason}
       >
         {/* Mounted only with its options, so the form's value shows as selected */}
         {categories.isSuccess ? (
@@ -40,7 +40,7 @@ export default function VendorCategoryField({
             placeholder="Choose a category"
             options={options}
             {...registration}
-            disabled={locked}
+            disabled={lockReason !== undefined}
           />
         ) : (
           <Select
