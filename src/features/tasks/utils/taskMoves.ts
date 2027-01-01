@@ -51,11 +51,12 @@ export function canMarkDone(task: MoveCheck) {
   return canMoveTo(task, 'COMPLETED')
 }
 
-// Delete and vendor category changes are blocked by an active package too
+// Delete is blocked by an active package too
 export function canDeleteTask(task: MoveCheck) {
   return !hasActivePackage(task)
 }
 
-export function canChangeVendorCategory(task: MoveCheck) {
-  return !hasActivePackage(task)
+// Default tasks keep their category for good (SMW-143), the others while they have a package
+export function canChangeVendorCategory(task: MoveCheck & Pick<Task, 'defaultTask'>) {
+  return !task.defaultTask && !hasActivePackage(task)
 }
