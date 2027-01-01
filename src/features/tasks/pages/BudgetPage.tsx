@@ -14,14 +14,18 @@ import BudgetExpenses from '../components/BudgetExpenses'
 import BudgetNumbersError from '../components/BudgetNumbersError'
 import BudgetStatCards from '../components/BudgetStatCards'
 import BudgetWarnings from '../components/BudgetWarnings'
+import OutsideVendorPriceNote from '../components/OutsideVendorPriceNote'
 import TotalBudgetModal from '../components/TotalBudgetModal'
 import { useBudgetSummary } from '../hooks/useBudgetSummary'
+import { useTasks } from '../hooks/useTasks'
 
 const CARDS_GRID = 'grid gap-3 sm:grid-cols-2 xl:grid-cols-4'
 
 // /couple/budget (SMW-108). Same cached summary as the task list's cards
 export default function BudgetPage() {
   const summary = useBudgetSummary()
+  // Only for the missing prices; if it fails, the page works without that note
+  const tasks = useTasks()
   const { data } = summary
   const [editing, setEditing] = useState(false)
   // On the banner's wrapper: PromoBanner takes no ref
@@ -39,6 +43,7 @@ export default function BudgetPage() {
     content = (
       <div>
         <BudgetWarnings summary={data} />
+        {tasks.data && <OutsideVendorPriceNote tasks={tasks.data} />}
         {/* A failed refresh keeps the older numbers */}
         {summary.isError && (
           <BudgetNumbersError

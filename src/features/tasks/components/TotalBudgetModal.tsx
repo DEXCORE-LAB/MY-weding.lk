@@ -77,7 +77,7 @@ export default function TotalBudgetModal({ totalBudget, onClose, onSaved }: Tota
       onClose={onClose}
       icon={Wallet}
       title={firstTime ? 'Set your wedding budget' : 'Change your wedding budget'}
-      description="We use it to show what's left and warn you before you overspend."
+      description="We use it to show what's left and warn you if you go over budget."
       dismissible={!isSubmitting}
       footer={
         <>
