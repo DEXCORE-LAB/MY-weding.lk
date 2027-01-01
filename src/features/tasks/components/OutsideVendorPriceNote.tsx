@@ -28,6 +28,8 @@ export default function OutsideVendorPriceNote({ tasks }: { tasks: readonly Task
             </Link>
           </Fragment>
         ))}
+        {/* Easy to mix up with the estimate in Edit task */}
+        {'. To add a price, open the task and choose "Change status". Your estimate isn\'t counted.'}
       </span>
     </FormAlert>
   )
